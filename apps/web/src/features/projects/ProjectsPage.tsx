@@ -4,7 +4,6 @@ import type { Project } from '@cipherkeep/shared';
 import { BacklinksPanel } from '../../components/BacklinksPanel';
 import { EntityPicker } from '../../components/EntityPicker';
 import { MarkdownEditor } from '../../components/MarkdownEditor';
-import { MarkdownView } from '../../components/MarkdownView';
 import { MasterDetail } from '../../components/MasterDetail';
 import { openExternal } from '../../components/MarkdownView';
 import { QuickCreate } from '../../components/QuickCreate';
@@ -135,7 +134,6 @@ function ProjectEditor({ project }: { project: Project }) {
   const settings = useSettings();
   const { draft, set, dirty, reset, markSaved } = useDraft(project);
   const [confirm, setConfirm] = useState(false);
-  const [preview, setPreview] = useState(false);
   const p = draft ?? project;
   const save = async () => {
     if (!draft) return;
@@ -238,26 +236,15 @@ function ProjectEditor({ project }: { project: Project }) {
         </span>
       </label>
       <section className="stack" style={{ gap: 6 }}>
-        <div className="rowflex" style={{ justifyContent: 'space-between' }}>
-          <h2 style={{ margin: 0 }}>Notes</h2>
-          <button className="btn" onClick={() => setPreview(!preview)}>
-            {preview ? 'Edit' : 'Preview'}
-          </button>
-        </div>
-        {preview ? (
-          <div className="preview card" style={{ padding: 12 }}>
-            <MarkdownView source={p.notes} />
-          </div>
-        ) : (
-          <MarkdownEditor
-            label="Project notes"
-            value={p.notes}
-            onChange={(v) => set('notes', v)}
-            vimMode={settings.data?.vimMode}
-            onSave={() => void save()}
-            minHeight={160}
-          />
-        )}
+        <h2 style={{ margin: 0 }}>Notes</h2>
+        <MarkdownEditor
+          label="Project notes"
+          value={p.notes}
+          onChange={(v) => set('notes', v)}
+          vimMode={settings.data?.vimMode}
+          onSave={() => void save()}
+          minHeight={160}
+        />
       </section>
       <BacklinksPanel id={project.id} />
       <SaveBar

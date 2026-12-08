@@ -4,7 +4,6 @@ import type { Lab } from '@cipherkeep/shared';
 import { Dialog } from '../../components/Dialog';
 import { EntityPicker } from '../../components/EntityPicker';
 import { MarkdownEditor } from '../../components/MarkdownEditor';
-import { MarkdownView } from '../../components/MarkdownView';
 import { QuickCreate } from '../../components/QuickCreate';
 import { SaveBar } from '../../components/SaveBar';
 import { api } from '../../lib/api';
@@ -359,7 +358,6 @@ function LabEditor({
     invalidPatterns: string[];
   } | null>(null);
   const [confirm, setConfirm] = useState(false);
-  const [preview, setPreview] = useState(false);
   const l = draft ?? lab;
 
   const save = async () => {
@@ -562,9 +560,6 @@ function LabEditor({
             <span className="faint">(left out of exports unless you include it)</span>
           </label>
           <span className="rowflex">
-            <button className="btn" onClick={() => setPreview(!preview)}>
-              {preview ? 'Edit' : 'Preview'}
-            </button>
             <button className="btn" onClick={() => void exportSanitized()}>
               Export sanitized writeup
             </button>
@@ -575,21 +570,15 @@ function LabEditor({
             Flags are never stored by default. The sanitized export also redacts flags, IPs, emails
             and credentials you paste in.
           </span>
-          {preview ? (
-            <div className="preview card" style={{ padding: 12 }}>
-              <MarkdownView source={l.writeup} />
-            </div>
-          ) : (
-            <MarkdownEditor
-              label="Writeup"
-              value={l.writeup}
-              onChange={(v) => set('writeup', v)}
-              vimMode={settings.data?.vimMode}
-              onSave={() => void save()}
-              minHeight={220}
-              placeholder="Goal, process, solution, what I learned…"
-            />
-          )}
+          <MarkdownEditor
+            label="Writeup"
+            value={l.writeup}
+            onChange={(v) => set('writeup', v)}
+            vimMode={settings.data?.vimMode}
+            onSave={() => void save()}
+            minHeight={220}
+            placeholder="Goal, process, solution, what I learned…"
+          />
         </section>
         <BacklinksPanel id={lab.id} />
         <SaveBar

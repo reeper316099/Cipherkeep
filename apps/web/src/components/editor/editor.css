@@ -1,0 +1,135 @@
+.block-editor {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.block-editor:focus-within {
+  border-color: var(--accent);
+}
+.block-editor > div,
+.block-editor .milkdown {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.block-editor .milkdown {
+  --crepe-color-background: var(--surface);
+  --crepe-color-on-background: var(--text);
+  --crepe-color-surface: var(--surface-2);
+  --crepe-color-surface-low: var(--code-bg);
+  --crepe-color-on-surface: var(--text);
+  --crepe-color-on-surface-variant: var(--text-muted);
+  --crepe-color-outline: var(--text-muted);
+  --crepe-color-primary: var(--accent-text);
+  --crepe-color-secondary: var(--surface-2);
+  --crepe-color-on-secondary: var(--text);
+  --crepe-color-inverse: var(--text);
+  --crepe-color-on-inverse: var(--bg);
+  --crepe-color-inline-code: var(--warning);
+  --crepe-color-error: var(--danger);
+  --crepe-color-hover: rgb(var(--accent-rgb) / 0.1);
+  --crepe-color-selected: rgb(var(--accent-rgb) / 0.18);
+  --crepe-color-inline-area: var(--code-bg);
+  --crepe-font-title: var(--sans);
+  --crepe-font-default: var(--sans);
+  --crepe-font-code: var(--mono);
+  --crepe-shadow-1: var(--shadow-md);
+  --crepe-shadow-2: var(--shadow-md);
+}
+/* The left padding holds the "+" and drag handles. */
+.block-editor .milkdown .ProseMirror {
+  flex: 1;
+  outline: none;
+  padding: 12px 16px 12px 64px;
+}
+.block-editor .ProseMirror pre,
+.block-editor .ProseMirror .milkdown-code-block {
+  margin: 0.5em 0;
+}
+.block-editor .wikilink {
+  cursor: text;
+}
+.md-editor {
+  position: relative;
+}
+.md-source-toggle {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 5;
+  font: var(--text-xs) var(--mono);
+  padding: 2px 6px;
+}
+
+/* Compact reading typography, matching rendered Markdown elsewhere in the app. */
+.block-editor .milkdown .ProseMirror {
+  font-size: var(--text-base, 15px);
+  line-height: 1.6;
+}
+.block-editor .milkdown .ProseMirror p {
+  margin: 0.35em 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+.block-editor .milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0.8em 0 0.3em;
+  padding: 0;
+  font-size: 1.1em;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.block-editor .milkdown .ProseMirror h1 {
+  font-size: 1.6em;
+}
+.block-editor .milkdown .ProseMirror h2 {
+  font-size: 1.3em;
+}
+.block-editor .milkdown .ProseMirror > :first-child {
+  margin-top: 0;
+}
+.block-editor .milkdown .milkdown-list-item-block li .label-wrapper,
+.block-editor .milkdown .milkdown-list-item-block li .label-wrapper .label {
+  height: 1.6em;
+  padding: 0;
+}
+.block-editor .milkdown .milkdown-list-item-block p {
+  margin: 0.1em 0;
+}
+.block-editor .milkdown .milkdown-list-item-block li .label-wrapper,
+.block-editor .milkdown .milkdown-list-item-block li .label-wrapper svg {
+  color: var(--text-muted);
+  fill: var(--text-muted);
+}
+.block-editor .milkdown .milkdown-table-block th,
+.block-editor .milkdown .milkdown-table-block td {
+  padding: 2px 10px;
+}
+.block-editor .milkdown .milkdown-code-block {
+  margin: 0.6em 0;
+  padding: 6px 10px 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--code-bg);
+}
+.block-editor .milkdown blockquote {
+  margin: 0.6em 0;
+  padding: 2px 14px;
+}
+.block-editor .milkdown blockquote::before {
+  display: none;
+}
+.block-editor .milkdown blockquote:not(.callout) {
+  border-left: 3px solid var(--border);
+}
+.block-editor .milkdown blockquote.callout {
+  color: var(--text);
+}
+.block-editor .callout-mark {
+  display: block;
+  font-weight: 700;
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+}

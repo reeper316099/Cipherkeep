@@ -1,0 +1,119 @@
+import type { Node } from '@milkdown/kit/prose/model';
+import { Plugin, PluginKey } from '@milkdown/kit/prose/state';
+import { Decoration, DecorationSet, type EditorView } from '@milkdown/kit/prose/view';
+import { imageSchema } from '@milkdown/kit/preset/commonmark';
+import { $prose, $view } from '@milkdown/kit/utils';
+import { attachmentUrl } from '../../lib/attachments';
+import { CALLOUT_MARK, WIKI_LINK } from './serialize';
+
+/** Styles `[[wiki links]]` and `> [!TIP]` callouts where they are typed, without changing the text. */
+function decorate(doc: Node): DecorationSet {
+  const found: Decoration[] = [];
+  doc.descendants((node, pos, parent) => {
+    if (node.type.name === 'code_block') return false;
+    if (node.type.name === 'blockquote') {
+      const m = CALLOUT_MARK.exec(node.firstChild?.textContent ?? '');
+      if (m) {
+        // The marker starts two positions in: past the quote and its paragraph.
+        found.push(Decoration.inline(pos + 2, pos + 2 + m[0].length, { class: 'callout-mark' }));
+        found.push(
+          Decoration.node(pos, pos + node.nodeSize, {
+            class: `callout callout-${m[1]!.toLowerCase()}`,
+          }),
+        );
+      }
+    }
+    if (node.isText && !node.marks.some((k) => k.type.name === 'inlineCode') && parent) {
+      for (const m of node.text!.matchAll(WIKI_LINK))
+        found.push(
+          Decoration.inline(pos + m.index, pos + m.index + m[0].length, {
+            class: 'wikilink',
+            'data-wiki': m[1]!,
+            title: 'Cmd or Ctrl + click to open',
+          }),
+        );
+    }
+    return true;
+  });
+  return DecorationSet.create(doc, found);
+}
+
+export const syntaxDecorations = $prose(
+  () =>
+    new Plugin({
+      key: new PluginKey('CK_SYNTAX'),
+      state: {
+        init: (_, s) => decorate(s.doc),
+        apply: (tr, old) => (tr.docChanged ? decorate(tr.doc) : old),
+      },
+      props: {
+        decorations(state) {
+          return this.getState(state);
+        },
+      },
+    }),
+);
+
+/** Calls `onDocChange` in the same tick as the edit, so an immediate save never writes a stale body. */
+export const changeListener = (onDocChange: () => void) =>
+  $prose(
+    () =>
+      new Plugin({
+        key: new PluginKey('CK_CHANGE'),
+        view: () => ({
+          update: (view, prev) => {
+            if (!view.state.doc.eq(prev.doc)) onDocChange();
+          },
+        }),
+      }),
+  );
+
+/** Pasted or dropped images become local attachments. */
+export const imageDrop = (upload: (file: File) => Promise<string>) => {
+  const insert = (view: EditorView, files: FileList | undefined) => {
+    const file = [...(files ?? [])].find((f) => f.type.startsWith('image/'));
+    if (!file) return false;
+    void upload(file).then((src) => {
+      const type = view.state.schema.nodes.image!;
+      view.dispatch(view.state.tr.replaceSelectionWith(type.create({ src })).scrollIntoView());
+    });
+    return true;
+  };
+  return $prose(
+    () =>
+      new Plugin({
+        key: new PluginKey('CK_IMAGES'),
+        props: {
+          handlePaste: (view, e) => insert(view, e.clipboardData?.files),
+          handleDrop: (view, e) => insert(view, (e as DragEvent).dataTransfer?.files),
+        },
+      }),
+  );
+};
+
+/** Images come only from local attachments; anything else is shown as blocked and never requested. */
+export const imageView = $view(imageSchema.node, () => (node) => {
+  const dom = document.createElement('span');
+  const src = String(node.attrs.src ?? '');
+  const alt = String(node.attrs.alt ?? '');
+  const note = (text: string) => {
+    dom.className = 'img-blocked';
+    dom.textContent = text;
+  };
+  if (!src.startsWith('ck://attachments/')) note(`[remote image blocked: ${alt || 'image'}]`);
+  else {
+    note('loading image…');
+    attachmentUrl(src).then(
+      (url) => {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = alt;
+        img.className = 'md-img';
+        dom.className = '';
+        dom.replaceChildren(img);
+      },
+      () => note(`[image unavailable: ${alt || 'attachment'}]`),
+    );
+  }
+  return { dom, ignoreMutation: () => true };
+});

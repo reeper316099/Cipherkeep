@@ -6,14 +6,13 @@ import { EditorView, keymap, placeholder as cmPlaceholder } from '@codemirror/vi
 import { tags as t } from '@lezer/highlight';
 import { vim } from '@replit/codemirror-vim';
 import { useEffect, useRef } from 'react';
+import { uploadAttachment } from '../../lib/attachments';
 
 export interface EditorProps {
   value: string;
   onChange(v: string): void;
   vimMode?: boolean;
   onSave?(): void;
-  /** Upload a pasted image; resolves to a ck:// URL. */
-  onPasteImage?(file: File): Promise<string>;
   minHeight?: number;
   placeholder?: string;
   label: string;
@@ -61,7 +60,7 @@ const highlight = HighlightStyle.define([
   { tag: [t.processingInstruction, t.meta], color: 'var(--text-faint)' },
 ]);
 
-export default function MarkdownEditorImpl(p: EditorProps) {
+export default function SourceEditor(p: EditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const vimC = useRef(new Compartment());
@@ -97,9 +96,9 @@ export default function MarkdownEditorImpl(p: EditorProps) {
               const file = [...(e.clipboardData?.files ?? [])].find((f) =>
                 f.type.startsWith('image/'),
               );
-              if (!file || !cb.current.onPasteImage) return false;
+              if (!file) return false;
               e.preventDefault();
-              void cb.current.onPasteImage(file).then((url) => {
+              void uploadAttachment(file).then((url) => {
                 const sel = ev.state.selection.main;
                 ev.dispatch({ changes: { from: sel.from, to: sel.to, insert: `![](${url})` } });
               });

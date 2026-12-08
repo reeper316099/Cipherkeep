@@ -3,11 +3,9 @@ import { useNavigate, useParams } from 'react-router-dom';
 import type { Note } from '@cipherkeep/shared';
 import { BacklinksPanel } from '../../components/BacklinksPanel';
 import { MarkdownEditor } from '../../components/MarkdownEditor';
-import { MarkdownView } from '../../components/MarkdownView';
 import { MasterDetail } from '../../components/MasterDetail';
 import { QuickCreate } from '../../components/QuickCreate';
 import { SaveBar } from '../../components/SaveBar';
-import { api } from '../../lib/api';
 import { useEntities, useEntity, useEntityMutations } from '../../lib/entities';
 import { buildFolderTree, inFolder, type FolderNode } from '../../lib/folders';
 import { useSettings } from '../../lib/queries';
@@ -179,7 +177,6 @@ function NoteEditor({ note }: { note: Note }) {
   const settings = useSettings();
   const all = useEntities('notes');
   const { draft, set, dirty, reset, markSaved } = useDraft(note);
-  const [view, setView] = useState<'split' | 'edit' | 'preview'>('split');
   const [confirm, setConfirm] = useState(false);
   const n = draft ?? note;
   const folders = useMemo(
@@ -204,12 +201,6 @@ function NoteEditor({ note }: { note: Note }) {
     markSaved(saved);
     toast('Saved');
   };
-  const pasteImage = async (file: File) => {
-    const form = new FormData();
-    form.append('file', file, file.name || 'pasted.png');
-    return (await api<{ url: string }>('/attachments', { method: 'POST', body: form })).url;
-  };
-
   return (
     <article className="detail" aria-label={`${n.title} note`}>
       <header className="detail-head">
@@ -235,13 +226,6 @@ function NoteEditor({ note }: { note: Note }) {
         >
           {n.favorite ? '★' : '☆'}
         </button>
-        <div className="seg" role="group" aria-label="View">
-          {(['edit', 'split', 'preview'] as const).map((v) => (
-            <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>
-              {v}
-            </button>
-          ))}
-        </div>
       </header>
       <div className="grid2">
         <label className="field">
@@ -289,24 +273,16 @@ function NoteEditor({ note }: { note: Note }) {
           }
         />
       </label>
-      <div className={view === 'split' ? 'editor-split' : ''} data-sensitive>
-        {view !== 'preview' && (
-          <MarkdownEditor
-            label="Note body"
-            value={n.markdown}
-            onChange={(v) => set('markdown', v)}
-            vimMode={settings.data?.vimMode}
-            onSave={() => void save()}
-            onPasteImage={pasteImage}
-            minHeight={320}
-            placeholder="Markdown. Link with [[Title]] or [[cmd:ls]]. Paste an image to attach it."
-          />
-        )}
-        {view !== 'edit' && (
-          <div className="preview">
-            <MarkdownView source={n.markdown} />
-          </div>
-        )}
+      <div data-sensitive>
+        <MarkdownEditor
+          label="Note body"
+          value={n.markdown}
+          onChange={(v) => set('markdown', v)}
+          vimMode={settings.data?.vimMode}
+          onSave={() => void save()}
+          minHeight={320}
+          placeholder="Type / for blocks, [[Title]] to link, or paste an image"
+        />
       </div>
       <BacklinksPanel id={note.id} />
       <SaveBar

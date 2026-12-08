@@ -14,6 +14,9 @@ default.
   fill in `<placeholders>` once and every example updates. Values you mark sensitive are never stored.
 - **Concepts, labs, projects, learning log, notes, snippets**: editors with relations, `[[wiki links]]`,
   backlinks and a graph. Notes are real `.md` files with frontmatter.
+- **Block editor**: write straight into the formatted page, with a `/` menu, drag handles, tables and a
+  selection toolbar. `</>` shows the Markdown source (Vim users start there). Opening a note never rewrites
+  it, and an edit rewrites only the blocks that changed.
 - **Study**: spaced-repetition review, a skill map computed from your practice, recommendations that say
   why, a streak and heatmap, and a threat-level banner on the dashboard.
 - **Import and export**: import a Notion export (zip), CSV, a Markdown folder or a JSON backup, with a

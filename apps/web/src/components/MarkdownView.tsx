@@ -5,28 +5,20 @@ import rehypeHighlight from 'rehype-highlight';
 import rehypeSanitize from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
 import { resolveWikiLink } from '@cipherkeep/shared';
-import { apiBlob } from '../lib/api';
+import { attachmentUrl, cachedAttachmentUrl } from '../lib/attachments';
 import { useTitleIndex } from '../lib/entities';
 import { parseWikiHref, remarkCallouts, remarkWikiLinks, sanitizeSchema } from '../lib/markdown';
 
-const blobCache = new Map<string, string>();
-
 /** Images come only from local attachments, fetched through the authenticated API. Remote images are blocked. */
 function AttachmentImage({ src, alt }: { src: string; alt?: string }) {
-  const [url, setUrl] = useState<string | undefined>(blobCache.get(src));
+  const [url, setUrl] = useState<string | undefined>(cachedAttachmentUrl(src));
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (blobCache.has(src)) return;
-    const m = /^ck:\/\/attachments\/([0-9a-f]{8})\/(.+)$/.exec(src);
-    if (!m) return setFailed(true);
     let live = true;
-    apiBlob(`/attachments/${m[1]}/${m[2]}`)
-      .then((b) => {
-        const u = URL.createObjectURL(b);
-        blobCache.set(src, u);
-        if (live) setUrl(u);
-      })
-      .catch(() => live && setFailed(true));
+    attachmentUrl(src).then(
+      (u) => live && setUrl(u),
+      () => live && setFailed(true),
+    );
     return () => {
       live = false;
     };

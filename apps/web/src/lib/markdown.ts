@@ -21,6 +21,14 @@ export function parseWikiHref(href: string): WikiHref | null {
   }
 }
 
+/** The inside of `[[kind:Target|alias]]`. */
+export function parseWikiText(inner: string): WikiHref & { alias?: string } {
+  const [left, alias] = inner.split('|') as [string, string | undefined];
+  const km = /^(\w+):(.+)$/.exec(left);
+  const kind = km && KINDS.has(km[1]!) ? km[1] : undefined;
+  return { target: (kind ? km![2]! : left).trim(), kind, alias: alias?.trim() };
+}
+
 /** `[[Title]]`, `[[cmd:ls]]`, `[[Title|alias]]` → links. Glob classes like `[[:alpha:]]` and code are left alone. */
 export function remarkWikiLinks() {
   return (tree: Root) => {
@@ -37,16 +45,13 @@ export function remarkWikiLinks() {
       for (const m of node.value.matchAll(WIKI)) {
         const inner = m[1]!;
         if (/^[:!]/.test(inner) || /:$/.test(inner)) continue;
-        const [left, alias] = inner.split('|') as [string, string | undefined];
-        const km = /^(\w+):(.+)$/.exec(left);
-        const kind = km && KINDS.has(km[1]!) ? km[1] : undefined;
-        const target = (kind ? km![2]! : left).trim();
+        const { target, kind, alias } = parseWikiText(inner);
         const start = m.index ?? 0;
         if (start > last) out.push({ type: 'text', value: node.value.slice(last, start) });
         const link: Link = {
           type: 'link',
           url: wikiHref({ target, kind }),
-          children: [{ type: 'text', value: alias?.trim() || target }],
+          children: [{ type: 'text', value: alias || target }],
         };
         out.push(link);
         last = start + m[0].length;

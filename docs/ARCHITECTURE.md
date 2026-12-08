@@ -50,6 +50,13 @@ manifest so the import can be undone. Imports are idempotent through stable `imp
 React Router (hash routes), TanStack Query for server state, Zustand for UI state. Lists virtualise; note bodies are
 fetched on open (list responses omit them). A `VaultGate` shows the unlock screen on `423`.
 
+Markdown is edited in a block editor (`apps/web/src/components/editor`, Milkdown's Crepe builder on ProseMirror), with a
+CodeMirror source view behind a toggle. The `.md` text stays the stored form: an untouched document is returned byte for
+byte and only changed top-level blocks are written again. A rewritten block is normalised (`*` may become `\*`, a bare
+URL `<url>`), but `[[wiki links]]` and `> [!TIP]` markers are written as typed. Images load only from `ck://attachments`.
+Serialising a long page is slow (a 28 KB note stalled once for about 250 ms), so it happens after a 300 ms pause, on
+blur and on save, not on every key.
+
 ## Testing
 
 - **Go** (`go test -race ./...` in `go/`): the storage engine, repositories, search, study, importers, exporters, API,
