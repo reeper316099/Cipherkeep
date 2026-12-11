@@ -69,7 +69,7 @@ export function SettingsPage() {
               <input
                 type="color"
                 aria-label="Custom accent colour"
-                value={/^#[0-9a-f]{6}$/i.test(custom || s.accent) ? custom || s.accent : '#38e8c6'}
+                value={/^#[0-9a-f]{6}$/i.test(custom || s.accent) ? custom || s.accent : '#fbbf24'}
                 onChange={(e) => (setCustom(e.target.value), upd({ accent: e.target.value }))}
               />
             </div>

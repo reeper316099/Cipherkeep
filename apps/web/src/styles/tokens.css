@@ -1,7 +1,7 @@
 /* Design tokens. Accent is user-selectable (set on :root by theme.ts); everything else derives from it. */
 :root {
-  --accent: #38e8c6;
-  --accent-rgb: 56 232 198;
+  --accent: #fbbf24;
+  --accent-rgb: 251 191 36;
   --on-accent: #04110e;
 
   --sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;

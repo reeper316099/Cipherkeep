@@ -81,7 +81,7 @@ export function useTokens() {
     const css = getComputedStyle(document.documentElement);
     const g = (n: string, fb: string) => css.getPropertyValue(n).trim() || fb;
     return {
-      accent: g('--accent', '#38e8c6'),
+      accent: g('--accent', '#fbbf24'),
       secondary: g('--secondary', '#8b5cf6'),
       text: g('--text', '#e8edf6'),
       muted: g('--text-muted', '#94a1b8'),
