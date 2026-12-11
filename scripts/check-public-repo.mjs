@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 
-const ALLOWED_PREFIXES = ['fixtures/synthetic/', 'fixtures/compat/', 'starter-pack/'];
+const ALLOWED_PREFIXES = ['fixtures/synthetic/', 'fixtures/compat/'];
 const NOTION_ID = /[0-9a-f]{32}(_all)?\.(md|csv)$/i;
 
 /** Returns a list of human-readable violations for the given repo-relative paths. */
@@ -16,7 +16,7 @@ export function findViolations(paths) {
     if (norm.startsWith('private-fixtures/'))
       out.push(`${norm}: private-fixtures must never be committed`);
     else if (/\.(zip|csv)$/i.test(norm))
-      out.push(`${norm}: .zip/.csv only allowed in fixtures/synthetic or starter-pack`);
+      out.push(`${norm}: .zip/.csv only allowed in fixtures/synthetic`);
     else if (NOTION_ID.test(norm))
       out.push(`${norm}: looks like a Notion export page (32-hex id suffix)`);
   }

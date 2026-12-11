@@ -13,12 +13,11 @@ describe('public-repo guard', () => {
     expect(v).toHaveLength(4);
   });
 
-  it('allows synthetic fixtures, starter pack and normal files', () => {
+  it('allows synthetic fixtures and normal files', () => {
     expect(
       findViolations([
         'fixtures/synthetic/commands.csv',
         'fixtures/synthetic/ls 0123456789abcdef0123456789abcdef.md',
-        'starter-pack/commands/ls.md',
         'README.md',
         'packages/shared/src/index.ts',
       ]),

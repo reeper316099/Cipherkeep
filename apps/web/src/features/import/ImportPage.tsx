@@ -2,7 +2,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { api, ApiError, downloadExport } from '../../lib/api';
 import { useUI } from '../../lib/store';
-import { StarterPackCard } from '../StarterPackCard';
 import { NotionApiCard } from './NotionApiCard';
 
 interface Preview {
@@ -268,7 +267,6 @@ export function ImportPage() {
           </section>
         )}
 
-        <StarterPackCard />
         <NotionApiCard
           onPreview={(p) => {
             setReport(null);

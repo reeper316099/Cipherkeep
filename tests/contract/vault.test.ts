@@ -118,7 +118,10 @@ async function seed() {
     body: form,
   });
   const attUrl = ((await att.json()) as { url: string }).url.replace('ck://', '/api/v1/');
-  await call('POST', '/starter-pack/load', { strategy: 'skip' }); // writes imports/<id>/manifest + report
+  const preview = await call('POST', '/import/preview', {
+    path: path.resolve(import.meta.dirname, '../../fixtures/synthetic/notion-export'),
+  });
+  await call('POST', '/import/commit', { previewId: preview.json.previewId, strategy: 'skip' }); // writes imports/<id>/manifest + report
   await call('POST', '/backups', { reason: 'plain-before' });
   return { cmd: cmd.json, note: note.json, attUrl };
 }

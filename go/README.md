@@ -16,7 +16,6 @@ Cipherkeep's backend and desktop shell. It replaced the Node + Electron version 
 | `internal/csvx`      | CSV reader and writer that behave like PapaParse (phase 3)                          |
 | `internal/importer`  | Planners, commit, undo and previews for every import source (phase 3)               |
 | `internal/exporter`  | Markdown vault, CSV and JSON export (phase 3)                                       |
-| `internal/starter`   | The embedded starter pack (phase 3)                                                 |
 | `internal/notionapi` | Optional Notion API import (phase 3)                                                |
 | `internal/sanitize`  | Writeup redaction (phase 3)                                                         |
 | `internal/parity`    | Tests that compare Go with results recorded from the TypeScript version (phase 3)   |

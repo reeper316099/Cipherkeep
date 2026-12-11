@@ -24,8 +24,7 @@
     "/graph?includeOrphans=true",
     "/search?q=nmap",
     "/search?q=cmd%3Als",
-    "/questions?includeDone=true",
-    "/starter-pack"
+    "/questions?includeDone=true"
   ],
   "plain": {
     "reads": {
@@ -7727,19 +7726,6 @@
             "done": false
           }
         ]
-      },
-      "/starter-pack": {
-        "status": 200,
-        "body": {
-          "license": "MIT",
-          "counts": {
-            "commands": 45,
-            "concepts": 10,
-            "notes": 4,
-            "labs": 3
-          },
-          "loaded": 62
-        }
       }
     },
     "attachment": {
@@ -15549,19 +15535,6 @@
             "done": false
           }
         ]
-      },
-      "/starter-pack": {
-        "status": 200,
-        "body": {
-          "license": "MIT",
-          "counts": {
-            "commands": 45,
-            "concepts": 10,
-            "notes": 4,
-            "labs": 3
-          },
-          "loaded": 62
-        }
       }
     },
     "attachment": {

@@ -22,7 +22,6 @@ import (
 	"github.com/reeper316099/Cipherkeep/go/internal/notion"
 	"github.com/reeper316099/Cipherkeep/go/internal/repo"
 	"github.com/reeper316099/Cipherkeep/go/internal/sanitize"
-	"github.com/reeper316099/Cipherkeep/go/internal/starter"
 )
 
 const root = "../../../fixtures/compat/importers"
@@ -356,7 +355,6 @@ func TestPlansMatchTypeScript(t *testing.T) {
 		t.Fatal(err)
 	}
 	check(t, "notion plan", importer.PlanNotion(vfs, importer.NotionOptions{SourceName: "notion-export"}), at("plans", "notion"))
-	check(t, "starter plan", starter.Plan(), at("plans", "starter"))
 
 	samples := []struct{ collection, text string }{
 		{"commands", strings.Join([]string{

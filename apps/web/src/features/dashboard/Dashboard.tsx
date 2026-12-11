@@ -16,7 +16,6 @@ import {
 import { APP_NAME } from '@cipherkeep/shared';
 import { buildHeatGrid } from '../../lib/heatmap';
 import { useOverview, useTokens, type Overview } from '../../lib/overview';
-import { useStarterPack } from '../StarterPackCard';
 
 const fmtDay = (d: string) =>
   new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -87,7 +86,6 @@ export function Heatmap({ heat }: { heat: Overview['heatmap'] }) {
 export function Dashboard() {
   const { data: o, isLoading, error } = useOverview();
   const tk = useTokens();
-  const starter = useStarterPack();
   if (isLoading || !o)
     return <div className="pad">{error ? 'Could not load the dashboard.' : 'Loading…'}</div>;
   const empty = Object.values(o.counts).every((n) => n === 0);
@@ -154,31 +152,16 @@ export function Dashboard() {
           >
             <h3>Welcome to {APP_NAME}</h3>
             <span>
-              Start with your own notes or with ready-made content. Everything stays on this
-              computer.
+              Import your notes or start from a blank page. Everything stays on this computer.
             </span>
             <div className="rowflex" style={{ justifyContent: 'center' }}>
               <Link className="btn primary" to="/import">
                 Import my Notion export
               </Link>
-              <button
-                className="btn primary"
-                onClick={() => void starter.load()}
-                disabled={starter.busy}
-              >
-                Start with the starter pack
-              </button>
               <Link className="btn" to="/commands">
                 Start empty
               </Link>
             </div>
-            {starter.info && (
-              <span className="faint" style={{ fontSize: 12 }}>
-                The starter pack: {starter.info.counts.commands} commands,{' '}
-                {starter.info.counts.concepts} concepts, {starter.info.counts.notes} cheat sheets
-                and guides, {starter.info.counts.labs} practice labs, all original.
-              </span>
-            )}
           </section>
         )}
 

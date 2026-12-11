@@ -1,11 +1,17 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import AdmZip from 'adm-zip';
 import axe from 'axe-core';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { removeDir } from './cleanup';
 import { openApp, startGo, type GoServer } from './go-app';
 
+const FIXTURE = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../fixtures/synthetic/notion-export',
+);
 const MOD = process.platform === 'darwin' ? 'Meta' : 'Control';
 const PAGES = [
   '/',
@@ -50,9 +56,7 @@ test.afterEach(async () => {
   await server?.close().catch(() => undefined);
 });
 
-test('starter pack first run, then every page passes axe in dark and light', async ({
-  browser,
-}) => {
+test('a filled library, then every page passes axe in dark and light', async ({ browser }) => {
   test.setTimeout(180_000);
   const dataDir = mkdtempSync(path.join(os.tmpdir(), 'ck-a11y-'));
   try {
@@ -60,12 +64,20 @@ test('starter pack first run, then every page passes axe in dark and light', asy
     context = await browser.newContext();
     const page = await openApp(context, server);
 
-    // First run: pick the starter pack and find a bundled command by search.
-    await page.getByRole('button', { name: 'Start with the starter pack' }).click();
-    await expect(page.getByText(/Loaded \d+ starter items/)).toBeVisible();
+    // Fill the library from the synthetic Notion export, then find an imported command by search.
+    const zip = new AdmZip();
+    zip.addLocalFolder(FIXTURE);
+    const zipDir = mkdtempSync(path.join(os.tmpdir(), 'ck-a11y-zip-'));
+    const zipPath = path.join(zipDir, 'export.zip');
+    writeFileSync(zipPath, zip.toBuffer());
+    await page.getByRole('link', { name: 'Import and export' }).click();
+    await page.getByLabel('Choose file to import').setInputFiles(zipPath);
+    await page.getByRole('button', { name: 'Import', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Import report' })).toContainText('created');
+    removeDir(zipDir);
     await page.keyboard.press(`${MOD}+k`);
-    await page.getByRole('combobox').first().fill('grep');
-    await expect(page.getByRole('option').first()).toContainText(/grep/i);
+    await page.getByRole('combobox').first().fill('cp');
+    await expect(page.getByRole('option').first()).toContainText(/cp/i);
     await page.keyboard.press('Escape');
 
     // The skip link is the first stop from the keyboard. Start from the top of the page (closing the palette may hand

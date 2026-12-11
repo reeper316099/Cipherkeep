@@ -56,7 +56,7 @@ Playwright suite, "UI" is the Vitest UI tests, "smoke" is the built-app smoke te
 | Import: Notion export, CSV, Markdown folder, JSON backup; undo       | Go (importer, parity with TypeScript plans), e2e (Notion zip through the UI)                    |
 | Notion API import: off by default, token never stored                | Go (job runner with a fake Notion, and the routes)                                              |
 | Export: Markdown vault, CSV, JSON; private writeups left out         | Go (exporter, parity, round trips)                                                              |
-| Starter pack                                                         | Go (starter, equal to `starter-pack/`), e2e (first run), contract (vault test loads it)         |
+| Starter pack                                                         | Removed after 1.1.0 (it was Go, equal to `starter-pack/`, with an e2e first run)                |
 | Templates, categories, skills, tags rename and merge                 | contract                                                                                        |
 | Settings validated strictly                                          | contract                                                                                        |
 | Backups and restore                                                  | contract, Go (jsonstore)                                                                        |

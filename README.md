@@ -22,8 +22,6 @@ default.
 - **Import and export**: import a Notion export (zip), CSV, a Markdown folder or a JSON backup, with a
   preview first, merge strategies and one-click undo. Export an Obsidian-compatible Markdown vault, CSV or
   JSON.
-- **Starter pack**: original, MIT-licensed content (commands, concepts, guides, practice labs) you can load
-  on first run. It never overwrites what you wrote and can be undone.
 - **Privacy tools**: blur mode for screen sharing (Ctrl/Cmd+Shift+B), lab flags not stored by default, and
   optional encryption at rest.
 - **Optional encryption at rest**: AES-256 with a passphrase and a recovery key. If you lose both, the data
@@ -82,7 +80,6 @@ In dev the Vite server proxies `/api` to the Go dev server (`go/cmd/ck-server`) 
 | `go/cmd/ck-server`   | The API on a loopback port, for development and tests                                 |
 | `apps/web`           | React frontend                                                                        |
 | `packages/shared`    | Constants, schemas and logic the UI uses (study engine, wiki links, Notion helpers)   |
-| `starter-pack/`      | Original MIT starter content (embedded in the app)                                    |
 | `fixtures/synthetic` | Generated fake Notion-style export used by tests                                      |
 | `fixtures/compat`    | Libraries and expected results from the Node version, which the Go version must match |
 | `tests/contract`     | The API contract tests, run against the Go server                                     |
@@ -106,7 +103,7 @@ move to Go + Wails and measures it against the old version.
 ## Keeping the public repo clean
 
 A pre-commit hook and CI run `npm run guard`. It fails if anything resembling a personal Notion export is
-staged outside `fixtures/synthetic/` or `starter-pack/`, or if a file looks like it contains an API key or
+staged outside `fixtures/synthetic/`, or if a file looks like it contains an API key or
 private key. Never put real notes, lab details or tokens in code, tests, docs or commit messages.
 
 ## License

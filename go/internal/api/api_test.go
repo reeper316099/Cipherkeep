@@ -222,7 +222,8 @@ func TestVaultEncryptsEverythingLocksAndDecryptsBack(t *testing.T) {
 		"markdown": "# body\n\n" + sentinel + "\n"})
 	call(t, s, "POST", "/study/answer", map[string]any{"id": cmd.body["id"], "rating": "good", "cardType": "name"})
 	call(t, s, "PUT", "/templates/commands", map[string]any{"name": sentinel, "sections": []any{map[string]any{"key": "a", "title": "A"}}})
-	call(t, s, "POST", "/starter-pack/load", map[string]any{"strategy": "skip"})
+	prev := call(t, s, "POST", "/import/preview", map[string]any{"path": "../../../fixtures/synthetic/notion-export"})
+	call(t, s, "POST", "/import/commit", map[string]any{"previewId": prev.body["previewId"], "strategy": "skip"}) // writes imports/<id>/manifest + report
 	call(t, s, "POST", "/backups", map[string]any{"reason": "plain-before"})
 	noteID := note.body["id"].(string)
 

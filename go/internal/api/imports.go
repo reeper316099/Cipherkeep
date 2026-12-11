@@ -24,7 +24,6 @@ import (
 	"github.com/reeper316099/Cipherkeep/go/internal/jsonstore"
 	"github.com/reeper316099/Cipherkeep/go/internal/library"
 	"github.com/reeper316099/Cipherkeep/go/internal/notionapi"
-	"github.com/reeper316099/Cipherkeep/go/internal/starter"
 )
 
 type routeFn = func(pattern string, fn func(w http.ResponseWriter, r *http.Request) error)
@@ -144,34 +143,6 @@ func isMultipart(r *http.Request) bool {
 
 func (s *Server) importRoutes(api routeFn, lib *library.Library) {
 	ok := func(w http.ResponseWriter, v any) error { writeJSON(w, 200, v); return nil }
-
-	// ---- starter pack (original MIT content bundled with the app) ----
-	api("GET /starter-pack", func(w http.ResponseWriter, r *http.Request) error {
-		loaded := 0
-		for _, c := range domain.Collections {
-			for _, e := range lib.Repos[c].All() {
-				if ref, _ := e["importRef"].(string); strings.HasPrefix(ref, starter.RefPrefix) {
-					loaded++
-				}
-			}
-		}
-		return ok(w, map[string]any{"license": "MIT", "counts": starter.Counts(), "loaded": loaded})
-	})
-	api("POST /starter-pack/load", func(w http.ResponseWriter, r *http.Request) error {
-		b, err := optionalObject(r)
-		if err != nil {
-			return err
-		}
-		st, err := strategy(b)
-		if err != nil {
-			return err
-		}
-		rep, err := importer.Commit(lib, starter.Plan(), importer.Options{Strategy: st}, nil)
-		if err != nil {
-			return err
-		}
-		return ok(w, rep)
-	})
 
 	// ---- import ----
 	previews := importer.NewPreviewStore()

@@ -7,7 +7,6 @@ go/internal/...    storage engine (jsonstore), repositories, search, links, stud
 go/cmd/ck-server   the same API on a loopback port, for development and tests
 apps/web           React + Vite UI, embedded in the app
 packages/shared    constants, schemas and pure logic the UI uses (study engine, wiki links, Notion helpers)
-starter-pack/      original MIT content, embedded in the app and loadable on first run
 e2e/               Playwright tests of the UI and the Go API in WebKit and Chromium
 tests/contract     the API contract tests, run against the Go server
 ```
@@ -88,7 +87,6 @@ subgraph group_learning["Learning features"]
   node_dashboard["Dashboard<br/>[Dashboard.tsx]"]
   node_graph["Wiki graph<br/>[GraphPage.tsx]"]
   node_import_ui["Import and export<br/>[ImportPage.tsx]"]
-  node_starter["Starter pack<br/>[starter.go]"]
 end
 
 subgraph group_backend["Library services"]
@@ -139,7 +137,6 @@ node_api_routes -.->|"imports files"| node_import_engine
 node_api_routes -.->|"exports files"| node_exporter
 node_import_engine -.->|"optional fetch"| node_notion_api
 node_api_server -->|"guards library"| node_vault
-node_starter -.->|"loads content"| node_library
 
 click node_app "https://github.com/reeper316099/cipherkeep/blob/main/apps/web/src/App.tsx"
 click node_shell "https://github.com/reeper316099/cipherkeep/blob/main/apps/web/src/components/Shell.tsx"
@@ -163,7 +160,6 @@ click node_exporter "https://github.com/reeper316099/cipherkeep/blob/main/go/int
 click node_notion_api "https://github.com/reeper316099/cipherkeep/blob/main/go/internal/notionapi/client.go"
 click node_json_store "https://github.com/reeper316099/cipherkeep/blob/main/go/internal/jsonstore/store.go"
 click node_vault "https://github.com/reeper316099/cipherkeep/blob/main/go/internal/vault/vault.go"
-click node_starter "https://github.com/reeper316099/cipherkeep/blob/main/go/internal/starter/starter.go"
 
 classDef toneNeutral fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
 classDef toneBlue fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554
@@ -173,7 +169,7 @@ classDef toneRose fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#881337
 classDef toneIndigo fill:#e0e7ff,stroke:#4f46e5,stroke-width:1.5px,color:#312e81
 classDef toneTeal fill:#ccfbf1,stroke:#0f766e,stroke-width:1.5px,color:#134e4a
 class node_app,node_shell,node_api_client,node_settings toneBlue
-class node_records,node_learning_records,node_study,node_dashboard,node_graph,node_import_ui,node_starter toneAmber
+class node_records,node_learning_records,node_study,node_dashboard,node_graph,node_import_ui toneAmber
 class node_api_server,node_api_routes,node_library,node_repositories,node_search,node_links,node_study_engine,node_import_engine,node_exporter,node_notion_api toneMint
 class node_json_store,node_vault toneRose
 class node_user toneIndigo
