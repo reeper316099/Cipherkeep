@@ -76,7 +76,7 @@ test('a filled library, then every page passes axe in dark and light', async ({ 
     await expect(page.getByRole('region', { name: 'Import report' })).toContainText('created');
     removeDir(zipDir);
     await page.keyboard.press(`${MOD}+k`);
-    await page.getByRole('combobox').first().fill('cp');
+    await page.getByRole('dialog', { name: 'Command palette' }).getByRole('combobox').fill('cp');
     await expect(page.getByRole('option').first()).toContainText(/cp/i);
     await page.keyboard.press('Escape');
 
