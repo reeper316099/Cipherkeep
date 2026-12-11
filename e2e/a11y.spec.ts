@@ -76,8 +76,9 @@ test('a filled library, then every page passes axe in dark and light', async ({ 
     await expect(page.getByRole('region', { name: 'Import report' })).toContainText('created');
     removeDir(zipDir);
     await page.keyboard.press(`${MOD}+k`);
-    await page.getByRole('dialog', { name: 'Command palette' }).getByRole('combobox').fill('cp');
-    await expect(page.getByRole('option').first()).toContainText(/cp/i);
+    const palette = page.getByRole('dialog', { name: 'Command palette' });
+    await palette.getByRole('combobox').fill('cp');
+    await expect(palette.getByRole('option').first()).toContainText(/cp/i);
     await page.keyboard.press('Escape');
 
     // The skip link is the first stop from the keyboard. Start from the top of the page (closing the palette may hand
