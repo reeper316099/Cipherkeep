@@ -35,6 +35,13 @@ jobs:
           CK_E2E_BROWSERS: ${{ matrix.browser }}
           CK_SHOTS: ${{ github.workspace }}/screenshots
           VITE_GALLERY: '1' # include the dev-only component gallery in this build
+      - name: UI size (the glow-up's performance budget)
+        if: always() && runner.os != 'Windows'
+        shell: bash
+        run: |
+          du -sk go/app/frontend/dist | tee ui-size.txt
+          ls -l go/app/frontend/dist/assets | awk '{print $5, $9}' | sort -rn | head -8 | tee -a ui-size.txt
+          echo "### UI size" >> "$GITHUB_STEP_SUMMARY"; cat ui-size.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
