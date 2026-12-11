@@ -114,7 +114,7 @@ export function NotesPage() {
                 aria-pressed={folder === ''}
                 onClick={() => setFolder('')}
               >
-                🗂 All notes <span className="faint">{live.length}</span>
+                <IconFolder /> All notes <span className="faint">{live.length}</span>
               </button>
               <Tree node={tree} selected={folder} onSelect={setFolder} />
             </div>
