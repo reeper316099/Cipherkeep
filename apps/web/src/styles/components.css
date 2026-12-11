@@ -702,12 +702,13 @@ kbd,
   position: fixed;
   right: 16px;
   bottom: 16px;
-  z-index: 80;
+  z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 .toast {
+  animation: slide-in var(--dur-slow) var(--ease-out);
   display: flex;
   gap: 12px;
   align-items: center;
@@ -1476,4 +1477,58 @@ kbd,
     -webkit-backdrop-filter: blur(3px);
     backdrop-filter: blur(3px);
   }
+}
+
+/* ---------- motion ----------
+   Small and quick: transform only, so text never fades under the contrast rules and nothing reflows.
+   base.css switches all of it off for people who ask for less motion. */
+@keyframes rise {
+  from {
+    transform: translateY(6px);
+  }
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(16px);
+  }
+}
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12) rotate(-3deg);
+  }
+}
+#main > * {
+  animation: rise var(--dur-slow) var(--ease-out);
+}
+.dash > * {
+  animation: rise var(--dur-slow) var(--ease-out) backwards;
+}
+.dash > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.dash > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.dash > :nth-child(4) {
+  animation-delay: 120ms;
+}
+.dash > :nth-child(n + 5) {
+  animation-delay: 160ms;
+}
+.streak svg {
+  transform-origin: 50% 90%;
+  animation: flicker 2.6s ease-in-out infinite;
+}
+.row {
+  transition: background var(--dur-fast);
+}
+.kpi {
+  transition: border-color var(--dur-fast);
+}
+.kpi:hover {
+  border-color: var(--accent);
 }

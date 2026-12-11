@@ -98,6 +98,7 @@ li a,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important; /* no endless pulsing either */
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
