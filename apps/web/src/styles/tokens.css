@@ -48,7 +48,7 @@
   --border-soft: #1a2333;
   --text: #e8edf6;
   --text-muted: #94a1b8;
-  --text-faint: #66748d;
+  --text-faint: #8a97ae;
   --primary: var(--accent);
   --secondary: color-mix(in oklab, var(--accent) 55%, #7c6cff);
   --accent-text: var(--accent);
@@ -76,7 +76,7 @@
   --border-soft: #e4e8f1;
   --text: #121826;
   --text-muted: #4a5672;
-  --text-faint: #6b7791;
+  --text-faint: #5f6b85;
   --primary: color-mix(in oklab, var(--accent) 70%, #000);
   --secondary: color-mix(in oklab, var(--accent) 45%, #5b46e6);
   --accent-text: color-mix(in oklab, var(--accent) 45%, #000);
