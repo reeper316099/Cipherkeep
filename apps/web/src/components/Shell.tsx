@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { APP_NAME } from '@cipherkeep/shared';
 import { useHotkeys } from '../lib/hotkeys';
 import { useOverview } from '../lib/overview';
@@ -48,7 +48,6 @@ export function Shell() {
   const meta = useMeta();
   const overview = useOverview();
   const nav = useNavigate();
-  const onHome = useLocation().pathname === '/'; // Home shows the same status line in its own header
   const settings = useSettings();
   const save = useSaveSettings();
   useLiveEvents();
@@ -133,22 +132,22 @@ export function Shell() {
       </aside>
       <div className="main">
         <header className="topbar">
-          <div
-            className="banner"
-            hidden={onHome}
-            title={overview.data?.banner.threat.explanation ?? 'Computed from your recent practice'}
-          >
-            [ <b>{APP_NAME.toUpperCase()} HQ</b> ] | STATUS: <b>ACTIVE</b> | MODE: <b>LEARNING</b>
-            {overview.data && (
-              <>
-                {' '}
-                | THREAT LEVEL:{' '}
+          {overview.data && (
+            <div
+              className="status-pill"
+              aria-label="Status banner"
+              title={overview.data.banner.threat.explanation}
+            >
+              <span className="dot" aria-hidden="true" />
+              <span>
+                Status: <b>{overview.data.banner.status}</b> · Mode:{' '}
+                <b>{overview.data.banner.mode}</b> · Threat level:{' '}
                 <b className={`threat threat-${overview.data.banner.threat.level}`}>
                   {overview.data.banner.threat.level}
                 </b>
-              </>
-            )}
-          </div>
+              </span>
+            </div>
+          )}
           <span style={{ flex: 1 }} />
           <button
             className="btn ghost icon"

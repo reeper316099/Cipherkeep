@@ -31,27 +31,6 @@ const verb: Record<string, string> = {
 };
 const ROUTE = (c?: string, id?: string) => (c && id ? `/${c}/${id}` : undefined);
 
-function Banner({ o }: { o: Overview }) {
-  const t = o.banner.threat;
-  return (
-    <div className="banner-big" aria-label="Status banner">
-      [{' '}
-      <b style={{ color: 'var(--accent-text)' }}>
-        {APP_NAME.toUpperCase()} {o.banner.name}
-      </b>{' '}
-      ] | STATUS: <b>{o.banner.status}</b> | MODE: <b>{o.banner.mode}</b> | THREAT LEVEL:{' '}
-      <span
-        className={`threat threat-${t.level}`}
-        tabIndex={0}
-        title={t.explanation}
-        aria-label={`Threat level ${t.level}. ${t.explanation}`}
-      >
-        {t.level}
-      </span>
-    </div>
-  );
-}
-
 export function Heatmap({ heat }: { heat: Overview['heatmap'] }) {
   const cols = buildHeatGrid(heat.days, heat.from, heat.to);
   const total = Object.values(heat.days).reduce((a, b) => a + b, 0);
@@ -125,7 +104,6 @@ export function Dashboard() {
       <div className="dash">
         <section className="card panel span-12 hero" aria-label="Overview">
           <div>
-            <Banner o={o} />
             <h1 className="hero-title">{empty ? 'Welcome' : 'Pick up where you left off'}</h1>
             <div className="faint" style={{ fontSize: 12.5, marginTop: 6 }}>
               {o.streak.current > 0 ? (

@@ -234,20 +234,13 @@ const overview = {
 };
 
 describe('Dashboard', () => {
-  it('shows the live banner with an explained threat level, KPIs, due count and reasoned recommendations', async () => {
+  it('shows KPIs, due count and reasoned recommendations', async () => {
     mockApi({
       '/stats/overview': overview,
       '/settings': { theme: 'dark', accent: '#38e8c6', density: 'comfortable' },
     });
     renderApp(<Dashboard />);
-    const banner = await screen.findByLabelText('Status banner');
-    expect(banner).toHaveTextContent('STATUS: ACTIVE');
-    expect(banner).toHaveTextContent('THREAT LEVEL: MODERATE');
-    expect(screen.getByLabelText(/Threat level MODERATE/)).toHaveAttribute(
-      'title',
-      expect.stringContaining('score 25'),
-    );
-    expect(screen.getByRole('link', { name: 'Start review' })).toHaveAttribute('href', '/study');
+    expect(await screen.findByRole('link', { name: 'Start review' })).toHaveAttribute('href', '/study');
     expect(screen.getByText('7')).toBeInTheDocument();
     expect(screen.getByText(/3-day streak/)).toBeInTheDocument();
     expect(screen.getByText('Commands mastered')).toBeInTheDocument();

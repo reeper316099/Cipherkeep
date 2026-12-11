@@ -114,7 +114,7 @@ test('a whole session survives a restart', async ({ browser }) => {
 
     // --- the dashboard reflects it ---
     await page.getByRole('link', { name: 'Home' }).click();
-    await expect(page.getByLabel('Status banner')).toContainText('THREAT LEVEL: LOW');
+    await expect(page.getByLabel('Status banner')).toContainText('Threat level: LOW');
     await expect(page.getByText('Labs completed')).toBeVisible();
 
     // --- restart: nothing is lost ---
@@ -123,7 +123,7 @@ test('a whole session survives a restart', async ({ browser }) => {
     expect(existsSync(path.join(dataDir, 'study', 'srs-state.json'))).toBe(true);
     expect(existsSync(path.join(dataDir, '.lock'))).toBe(false); // released on a clean quit
     page = await launch(browser, dataDir);
-    await expect(page.getByLabel('Status banner')).toContainText('STATUS: ACTIVE');
+    await expect(page.getByLabel('Status banner')).toContainText('Status: ACTIVE');
     await expect(page.getByRole('link', { name: /Commands/ }).first()).toContainText('15');
     await page.getByRole('link', { name: 'Labs', exact: true }).click();
     await expect(page.getByRole('button', { name: /^E2E Bandit 0/ })).toBeVisible(); // the board card
