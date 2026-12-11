@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 - 2026-12-11
 
 ### Changed: a new look ("Terminal Calm")
 
