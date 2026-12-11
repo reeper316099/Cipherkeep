@@ -106,9 +106,9 @@
   --accent-text: #0d6b57;
   --accent-text: color-mix(in oklab, var(--accent) 45%, #000);
   --on-accent: #ffffff;
-  --success: #15803d;
-  --warning: #a16207;
-  --danger: #be123c;
+  --success: #166534;
+  --warning: #854d0e;
+  --danger: #9f1239;
   --shadow-sm: 0 1px 2px rgb(20 30 60 / 0.08);
   --shadow-md: 0 6px 18px rgb(20 30 60 / 0.1), 0 1px 3px rgb(20 30 60 / 0.08);
   --shadow-lg: 0 24px 60px rgb(20 30 60 / 0.2), 0 4px 14px rgb(20 30 60 / 0.1);
