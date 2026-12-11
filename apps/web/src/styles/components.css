@@ -203,6 +203,7 @@
 }
 .select {
   width: auto;
+  min-height: 32px;
 }
 kbd {
   display: inline-block;
@@ -335,7 +336,7 @@ kbd {
   left: 0;
   right: 0;
   display: grid;
-  grid-template-columns: minmax(70px, 0.9fr) minmax(0, 2fr) auto;
+  grid-template-columns: 110px minmax(0, 1fr) auto; /* a fixed name column keeps every row's syntax lined up */
   align-items: center;
   gap: 10px;
   padding: 0 var(--space-4);

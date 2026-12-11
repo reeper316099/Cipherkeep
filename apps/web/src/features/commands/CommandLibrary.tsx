@@ -372,6 +372,9 @@ export function CommandLibrary() {
         <CommandDetail key={selected.id} cmd={selected} />
       ) : (
         <div className="empty detail-empty" style={{ alignContent: 'center' }}>
+          <span className="empty-icon" aria-hidden="true">
+            <IconInbox />
+          </span>
           <h3>Select a command</h3>
           <span>
             Pick one on the left, or press <kbd>⌘K</kbd> to jump straight to it.
