@@ -210,3 +210,41 @@ export const IconStudy = () => (
     }
   />
 );
+
+// Used in place of emoji, so every symbol follows the theme and stays crisp on every system.
+export const IconFlame = () => (
+  <P d={<path d="M12 3c1 3.5 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.2 1 2 2 2 0-3-1-5 1-8z" />} />
+);
+export const IconCheck = () => <P d={<path d="m5 12.5 4.5 4.5L19 7.5" />} />;
+export const IconX = () => <P d={<path d="M6 6l12 12M18 6 6 18" />} />;
+export const IconAlert = () => (
+  <P
+    d={
+      <>
+        <path d="M12 4 2.8 19.5h18.4z" />
+        <path d="M12 10v4.5M12 17.2v.1" />
+      </>
+    }
+  />
+);
+export const IconInfo = () => (
+  <P
+    d={
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5M12 8v.1" />
+      </>
+    }
+  />
+);
+export const IconInbox = () => (
+  <P
+    d={
+      <>
+        <path d="M3 13h5l1.5 3h5L16 13h5" />
+        <path d="M5.5 5h13L21 13v6H3v-6z" />
+      </>
+    }
+  />
+);
+export const IconChevron = () => <P d={<path d="m9 6 6 6-6 6" />} />;

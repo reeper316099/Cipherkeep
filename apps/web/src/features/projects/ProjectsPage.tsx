@@ -1,3 +1,4 @@
+import { Loading } from '../../components/ui';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { Project } from '@cipherkeep/shared';
@@ -96,7 +97,7 @@ export function ProjectsPage() {
         )}
         empty={
           isLoading ? (
-            <div className="empty">Loading…</div>
+            <Loading />
           ) : (
             <div className="empty">
               <h3>No projects yet</h3>

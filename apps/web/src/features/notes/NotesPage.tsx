@@ -1,3 +1,5 @@
+import { Loading } from '../../components/ui';
+import { IconFolder, IconStar } from '../../components/Icons';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { Note } from '@cipherkeep/shared';
@@ -33,7 +35,7 @@ function Tree({
             style={{ paddingLeft: 8 + depth * 14 }}
             onClick={() => onSelect(selected === c.path ? '' : c.path)}
           >
-            📁 {c.name} <span className="faint">{c.count}</span>
+            <IconFolder /> {c.name} <span className="faint">{c.count}</span>
           </button>
           <Tree node={c} selected={selected} onSelect={onSelect} depth={depth + 1} />
         </div>
@@ -112,7 +114,7 @@ export function NotesPage() {
                 aria-pressed={folder === ''}
                 onClick={() => setFolder('')}
               >
-                🗂 All notes <span className="faint">{live.length}</span>
+                <IconFolder /> All notes <span className="faint">{live.length}</span>
               </button>
               <Tree node={tree} selected={folder} onSelect={setFolder} />
             </div>
@@ -124,13 +126,17 @@ export function NotesPage() {
             <span className="sub">
               <span className="chip">{n.kind}</span>
               <span>{n.folder || '(root)'}</span>
-              {n.favorite && <span style={{ color: 'var(--warning)' }}>★</span>}
+              {n.favorite && (
+                <span style={{ color: 'var(--warning)' }}>
+                  <IconStar on />
+                </span>
+              )}
             </span>
           </>
         )}
         empty={
           isLoading ? (
-            <div className="empty">Loading…</div>
+            <Loading />
           ) : (
             <div className="empty">
               <h3>No notes here</h3>
@@ -224,7 +230,7 @@ function NoteEditor({ note }: { note: Note }) {
           aria-label="Favourite"
           onClick={() => set('favorite', !n.favorite)}
         >
-          {n.favorite ? '★' : '☆'}
+          <IconStar on={n.favorite} />
         </button>
       </header>
       <div className="grid2">

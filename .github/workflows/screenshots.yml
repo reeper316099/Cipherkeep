@@ -1,0 +1,52 @@
+# Takes screenshots of every screen in both themes (invented demo data only) so visual changes can be reviewed without
+# running Node on a laptop. Runs when the glow-up branch is pushed, or by hand from the Actions tab. The pictures are an
+# artifact of the run (kept 14 days); nothing here is published.
+name: Screenshots
+on:
+  push:
+    branches: [glow-up]
+  workflow_dispatch:
+
+jobs:
+  shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # macOS and Linux apps use WebKit; the Windows app uses WebView2, which is Chromium.
+          - { os: macos-latest, browser: webkit }
+          - { os: ubuntu-latest, browser: webkit }
+          - { os: windows-latest, browser: chromium }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test e2e/screenshots.spec.ts --retries=0
+        env:
+          CK_E2E_BROWSERS: ${{ matrix.browser }}
+          CK_SHOTS: ${{ github.workspace }}/screenshots
+          VITE_GALLERY: '1' # include the dev-only component gallery in this build
+      - name: UI size (the glow-up's performance budget)
+        if: always() && runner.os != 'Windows'
+        shell: bash
+        run: |
+          du -sk go/app/frontend/dist | tee ui-size.txt
+          ls -l go/app/frontend/dist/assets | awk '{print $5, $9}' | sort -rn | head -8 | tee -a ui-size.txt
+          echo "### UI size" >> "$GITHUB_STEP_SUMMARY"; cat ui-size.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ matrix.os }}-${{ matrix.browser }}
+          path: |
+            screenshots/
+            test-results/
+          retention-days: 14

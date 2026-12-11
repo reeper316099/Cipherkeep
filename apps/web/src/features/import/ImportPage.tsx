@@ -1,3 +1,4 @@
+import { IconAlert } from '../../components/Icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { api, ApiError, downloadExport } from '../../lib/api';
@@ -164,7 +165,7 @@ export function ImportPage() {
             </div>
             {prev.warnings.map((w, i) => (
               <div key={i} className="muted">
-                ⚠ {w.message}
+                <IconAlert /> {w.message}
               </div>
             ))}
             {prev.items
@@ -256,7 +257,7 @@ export function ImportPage() {
             ))}
             {report.itemWarnings.map((w, i) => (
               <div key={i} className="muted" style={{ fontSize: 12.5 }}>
-                ⚠ {w.title}: {w.warnings.join('; ')}
+                <IconAlert /> {w.title}: {w.warnings.join('; ')}
               </div>
             ))}
             <div className="rowflex">

@@ -12,17 +12,9 @@ body {
   margin: 0;
   font-family: var(--sans);
   font-size: var(--text-md);
-  line-height: 1.45;
+  line-height: var(--leading-body);
   color: var(--text);
   background: var(--bg);
-  background-image:
-    radial-gradient(900px 500px at 85% -10%, rgb(var(--accent-rgb) / 0.08), transparent 60%),
-    radial-gradient(
-      700px 400px at -10% 110%,
-      color-mix(in oklab, var(--secondary) 12%, transparent),
-      transparent 60%
-    );
-  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
 ::selection {
@@ -47,6 +39,13 @@ button {
 a {
   color: var(--accent-text);
   text-decoration: none;
+}
+/* A link inside a sentence is underlined, so colour is not the only thing that sets it apart. */
+p a,
+li a,
+.md a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -99,7 +98,15 @@ a {
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important; /* no endless pulsing either */
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+}
+/* Firefox and newer webviews use the standard scrollbar properties; ::-webkit-scrollbar above covers WebKit. */
+@supports (scrollbar-color: auto) {
+  * {
+    scrollbar-color: var(--surface-3) transparent;
+    scrollbar-width: thin;
   }
 }

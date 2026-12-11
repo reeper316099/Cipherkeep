@@ -14,6 +14,8 @@ import {
   YAxis,
 } from 'recharts';
 import { APP_NAME } from '@cipherkeep/shared';
+import { IconFlame } from '../../components/Icons';
+import { Loading } from '../../components/ui';
 import { buildHeatGrid } from '../../lib/heatmap';
 import { useOverview, useTokens, type Overview } from '../../lib/overview';
 
@@ -87,7 +89,13 @@ export function Dashboard() {
   const { data: o, isLoading, error } = useOverview();
   const tk = useTokens();
   if (isLoading || !o)
-    return <div className="pad">{error ? 'Could not load the dashboard.' : 'Loading…'}</div>;
+    return error ? (
+      <div className="pad">Could not load the dashboard.</div>
+    ) : (
+      <div className="pad">
+        <Loading rows={6} label="Loading the dashboard" />
+      </div>
+    );
   const empty = Object.values(o.counts).every((n) => n === 0);
   const radar = o.skillMap.map((s) => ({ domain: s.name, score: s.score }));
   const platforms = Object.entries(o.labs.byPlatform).map(([name, v]) => ({
@@ -118,10 +126,16 @@ export function Dashboard() {
         <section className="card panel span-12 hero" aria-label="Overview">
           <div>
             <Banner o={o} />
+            <h1 className="hero-title">{empty ? 'Welcome' : 'Pick up where you left off'}</h1>
             <div className="faint" style={{ fontSize: 12.5, marginTop: 6 }}>
-              {o.streak.current > 0
-                ? `🔥 ${o.streak.current}-day streak`
-                : 'No streak yet. One action today starts it'}{' '}
+              {o.streak.current > 0 ? (
+                <span className="streak">
+                  <IconFlame />
+                  {o.streak.current}-day streak
+                </span>
+              ) : (
+                'No streak yet. One action today starts it'
+              )}{' '}
               · longest {o.streak.longest} · {o.study.reviewedToday} cards reviewed today
             </div>
           </div>

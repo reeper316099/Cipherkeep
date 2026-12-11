@@ -1,3 +1,4 @@
+import { Loading } from '../../components/ui';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { Snippet } from '@cipherkeep/shared';
@@ -103,7 +104,7 @@ export function SnippetsPage() {
         )}
         empty={
           isLoading ? (
-            <div className="empty">Loading…</div>
+            <Loading />
           ) : (
             <div className="empty">
               <h3>No snippets yet</h3>

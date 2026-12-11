@@ -1,3 +1,4 @@
+import { Loading } from '../../components/ui';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { parseTimeSpent, type LogEntry } from '@cipherkeep/shared';
@@ -217,7 +218,7 @@ export function LogPage() {
       )}
       empty={
         isLoading ? (
-          <div className="empty">Loading…</div>
+          <Loading />
         ) : (
           <div className="empty">
             <h3>No log entries{day ? ' that day' : ''}</h3>

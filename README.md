@@ -8,6 +8,8 @@ remember what you learn, with spaced-repetition review, a skill map and a dashbo
 computer. The only optional thing that uses the internet is the Notion API import, and it is off by
 default.
 
+![Cipherkeep Home in dark and the notes editor](docs/images/home-dark.png)
+
 ## What it does
 
 - **Command library**: instant search (dash flags like `-la` and `--color=auto` work), copy with one key,
@@ -96,6 +98,7 @@ move to Go + Wails and measures it against the old version.
 - [Security and privacy](docs/SECURITY.md)
 - [Notion import](docs/NOTION_IMPORT.md)
 - [Study engine](docs/STUDY_ENGINE.md)
+- [Design](docs/DESIGN.md)
 - [Performance](docs/PERFORMANCE.md)
 - [Packaging](docs/PACKAGING.md)
 - [Moving to Go + Wails](docs/go-migration/README.md)

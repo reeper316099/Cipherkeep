@@ -43,7 +43,7 @@ export function applyTheme(
     typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
   root.dataset.theme = resolveTheme(s.theme, dark);
   root.dataset.density = s.density;
-  const rgb = hexToRgb(s.accent) ?? hexToRgb('#38e8c6')!;
+  const rgb = hexToRgb(s.accent) ?? hexToRgb('#fbbf24')!;
   root.style.setProperty('--accent', `rgb(${rgb.join(' ')})`);
   root.style.setProperty('--accent-rgb', rgb.join(' '));
   root.style.setProperty('--on-accent', onAccent(s.accent));

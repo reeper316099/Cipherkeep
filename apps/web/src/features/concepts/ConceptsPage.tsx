@@ -1,3 +1,4 @@
+import { Loading } from '../../components/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -142,7 +143,7 @@ export function ConceptsPage() {
         )}
         empty={
           isLoading ? (
-            <div className="empty">Loading…</div>
+            <Loading />
           ) : (
             <div className="empty">
               <h3>No concepts yet</h3>

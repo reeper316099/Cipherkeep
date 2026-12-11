@@ -1,4 +1,5 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { IconInbox } from './Icons';
 import { useRef, type ReactNode } from 'react';
 
 /** Left list (virtualized) + right detail, reusing the command-library layout. */
@@ -79,6 +80,9 @@ export function MasterDetail<T>({
         detail
       ) : (
         <div className="empty detail-empty" style={{ alignContent: 'center' }}>
+          <span className="empty-icon" aria-hidden="true">
+            <IconInbox />
+          </span>
           <h3>Nothing selected</h3>
           <span>Pick an item on the left, or create a new one.</span>
         </div>
