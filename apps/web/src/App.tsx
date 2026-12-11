@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { Shell } from './components/Shell';
 import { CommandLibrary } from './features/commands/CommandLibrary';
@@ -18,6 +18,10 @@ import { SettingsPage } from './features/settings/SettingsPage';
 import { VaultGate } from './features/vault/VaultGate';
 import { useSettings } from './lib/queries';
 import { applyTheme } from './lib/theme';
+
+// The component gallery is for development and screenshot runs only: never in a release build.
+const SHOW_GALLERY = import.meta.env.DEV || import.meta.env.VITE_GALLERY === '1';
+const Gallery = SHOW_GALLERY ? lazy(() => import('./features/gallery/Gallery')) : null;
 
 function ThemeSync() {
   const { data } = useSettings();
@@ -53,6 +57,16 @@ export function App() {
             <Route path="log/:id?" element={<LogPage />} />
             <Route path="notes/:id?" element={<NotesPage />} />
             <Route path="snippets/:id?" element={<SnippetsPage />} />
+            {Gallery ? (
+              <Route
+                path="gallery"
+                element={
+                  <Suspense fallback={null}>
+                    <Gallery />
+                  </Suspense>
+                }
+              />
+            ) : null}
             <Route path="*" element={<ComingSoon title="Not found" milestone="—" />} />
           </Route>
         </Routes>

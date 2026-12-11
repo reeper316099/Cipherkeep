@@ -118,17 +118,18 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 32px;
   padding: 6px 12px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   transition:
-    border-color var(--dur),
-    background var(--dur),
-    box-shadow var(--dur),
-    transform var(--dur);
+    border-color var(--dur-fast),
+    background var(--dur-fast),
+    box-shadow var(--dur-fast),
+    transform var(--dur-fast);
 }
 .btn:hover {
   border-color: var(--accent);
@@ -142,14 +143,24 @@
   cursor: not-allowed;
 }
 .btn.primary {
-  background: var(--gradient-primary);
+  background: var(--primary);
   border-color: transparent;
   color: var(--on-accent);
-  font-weight: 650;
-  box-shadow: var(--shadow-sm);
+  font-weight: var(--weight-bold);
 }
 .btn.primary:hover {
+  background: var(--primary);
+  filter: brightness(1.08);
   box-shadow: var(--glow-accent);
+}
+.btn.sm {
+  min-height: 26px;
+  padding: 3px 8px;
+  font-size: var(--text-sm);
+}
+.btn.lg {
+  min-height: 38px;
+  padding: 8px 18px;
 }
 .btn.ghost {
   background: transparent;
@@ -167,13 +178,17 @@
 .textarea {
   width: 100%;
   padding: 7px 10px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
   transition:
-    border-color var(--dur),
-    box-shadow var(--dur);
+    border-color var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--text-faint);
 }
 .input:focus,
 .select:focus,
@@ -194,7 +209,7 @@
 kbd {
   display: inline-block;
   padding: 1px 6px;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   border-bottom-width: 2px;
   background: var(--surface-2);
@@ -206,9 +221,10 @@ kbd {
   align-items: center;
   gap: 4px;
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
+  font-family: var(--mono);
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   border: 1px solid var(--border);
   color: var(--text-muted);
   background: var(--surface-2);
@@ -228,10 +244,9 @@ kbd {
   background: color-mix(in oklab, var(--danger) 10%, var(--surface-2));
 }
 .card {
-  background: var(--gradient-surface), var(--surface);
+  background: var(--surface);
   border: 1px solid var(--border-soft);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-lg);
 }
 .seg {
   display: inline-flex;
@@ -523,6 +538,53 @@ table.flags td:first-child {
   margin: 0;
   color: var(--text);
 }
+.empty .empty-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--border);
+  color: var(--text-faint);
+}
+.empty p {
+  margin: 0;
+  max-width: 42ch;
+}
+
+/* ---------- skeletons (a quiet placeholder while data loads) ---------- */
+.skeleton {
+  display: block;
+  height: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-3);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+.skeleton.title {
+  height: 18px;
+  width: 45%;
+}
+.skeleton.short {
+  width: 60%;
+}
+.skeleton-rows {
+  display: grid;
+  gap: 12px;
+  padding: var(--space-4);
+}
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Numbers line up in columns and stat tiles. */
+.num,
+.badge-count,
+kbd,
+.stat-num {
+  font-variant-numeric: tabular-nums;
+}
 
 /* ---------- overlays ---------- */
 .scrim {
@@ -534,7 +596,6 @@ table.flags td:first-child {
   align-items: start;
   padding-top: 12vh;
   background: rgb(4 7 12 / 0.55);
-  backdrop-filter: blur(3px);
   animation: fade var(--dur) var(--ease);
 }
 .scrim.center {
@@ -1379,4 +1440,12 @@ table.flags td:first-child {
 }
 .mono {
   font-family: var(--mono);
+}
+
+/* Frosted overlays only where the webview supports it; elsewhere the scrim above is just a darker tint. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .scrim {
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
 }

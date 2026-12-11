@@ -185,6 +185,11 @@ test('screenshots of every screen', async ({ browser, browserName }) => {
     await shot('review-session');
     await page.keyboard.press('Escape');
 
+    if (process.env.VITE_GALLERY === '1') {
+      await go('#/gallery');
+      await shot('gallery');
+    }
+
     // Small window and a large one.
     for (const [w, h, label] of [
       [900, 700, 'small'],
