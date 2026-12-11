@@ -3,7 +3,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { Command } from '@cipherkeep/shared';
-import { IconAlert, IconGrid, IconList, IconPlus, IconSearch, IconStar } from '../../components/Icons';
+import { IconAlert, IconGrid, IconInbox, IconList, IconPlus, IconSearch, IconStar } from '../../components/Icons';
 import { useHotkeys } from '../../lib/hotkeys';
 import { filterCommands, primaryExample } from '../../lib/commandFilters';
 import { useCommands, usePatchCommand, useSearch, useSettings } from '../../lib/queries';
