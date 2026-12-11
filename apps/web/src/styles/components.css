@@ -1161,13 +1161,15 @@ kbd,
   position: relative;
   aspect-ratio: 1.3;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   background: var(--surface-2);
   color: var(--text);
   font-size: 12px;
 }
 .cal-d.out {
-  opacity: 0.35;
+  /* A colour, not opacity: fading the text made it fail the contrast check. */
+  color: var(--text-faint);
+  background: transparent;
 }
 .cal-d.today {
   border-color: var(--accent);
