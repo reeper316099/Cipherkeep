@@ -1,3 +1,4 @@
+import { Loading } from '../../components/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -211,7 +212,7 @@ export function GraphPage() {
         className="card"
         style={{ flex: 1, minHeight: 420, position: 'relative', overflow: 'hidden' }}
       >
-        {isLoading && <div className="empty">Loading…</div>}
+        {isLoading && <Loading />}
         {data && data.nodes.length === 0 && (
           <div className="empty">
             <h3>Nothing linked yet</h3>

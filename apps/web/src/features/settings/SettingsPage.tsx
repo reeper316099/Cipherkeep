@@ -1,3 +1,4 @@
+import { Loading } from '../../components/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Dialog } from '../../components/Dialog';
@@ -24,7 +25,12 @@ export function SettingsPage() {
   const [move, setMove] = useState<{ target: string; copy: boolean; error?: string } | null>(null);
   const desktop = window.cipherkeep;
   const s = settings.data;
-  if (!s) return <div className="pad">Loading…</div>;
+  if (!s)
+    return (
+      <div className="pad">
+        <Loading label="Loading settings" />
+      </div>
+    );
   const upd = (p: Partial<Settings>) => save.mutate({ ...s, ...p });
   const Seg = <K extends 'theme' | 'density'>({ k, opts }: { k: K; opts: Settings[K][] }) => (
     <div className="seg" role="group" aria-label={k}>

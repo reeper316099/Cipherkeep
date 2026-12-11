@@ -9,7 +9,7 @@
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-4) var(--space-3);
-  background: var(--gradient-surface), var(--surface);
+  background: var(--surface);
   border-right: 1px solid var(--border-soft);
 }
 .brand {
@@ -23,9 +23,8 @@
 .brand-mark {
   width: 26px;
   height: 26px;
-  border-radius: 8px;
-  background: var(--gradient-primary);
-  box-shadow: var(--glow-accent);
+  border-radius: var(--radius-md);
+  background: var(--primary);
   display: grid;
   place-items: center;
   color: var(--on-accent);
@@ -88,7 +87,6 @@
   padding: 10px var(--space-4);
   border-bottom: 1px solid var(--border-soft);
   background: var(--glass);
-  backdrop-filter: blur(14px);
 }
 .banner {
   font: 500 12px var(--mono);
@@ -384,7 +382,7 @@ kbd {
   padding: 12px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-soft);
-  background: var(--gradient-surface), var(--surface);
+  background: var(--surface);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -607,7 +605,7 @@ kbd,
   max-height: 82vh;
   overflow: auto;
   border-radius: var(--radius-lg);
-  background: var(--gradient-surface), var(--surface);
+  background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-lg);
   animation: pop var(--dur) var(--ease);
@@ -1320,13 +1318,35 @@ kbd,
   justify-content: space-between;
 }
 .hero .banner-big {
-  font: 600 15px var(--mono);
+  font: 500 11px var(--mono);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-faint);
   line-height: 1.7;
+}
+.hero .banner-big b {
+  font-weight: var(--weight-medium);
+}
+.hero-title {
+  margin: 4px 0 6px;
+  font: var(--weight-bold) var(--text-xl) / var(--leading-tight) var(--mono);
+}
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.streak svg {
+  color: var(--warning);
+}
+#main:focus,
+#main:focus-visible {
+  outline: none; /* a scripting target for the skip link, not a control */
 }
 .threat {
   display: inline-block;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-weight: 700;
 }
 .threat-LOW {
@@ -1446,6 +1466,10 @@ kbd,
 
 /* Frosted overlays only where the webview supports it; elsewhere the scrim above is just a darker tint. */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .topbar {
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
   .scrim {
     -webkit-backdrop-filter: blur(3px);
     backdrop-filter: blur(3px);

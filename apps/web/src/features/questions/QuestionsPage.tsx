@@ -1,3 +1,4 @@
+import { Loading } from '../../components/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -61,7 +62,7 @@ export function QuestionsPage() {
         </label>
       </div>
       {isLoading ? (
-        <div className="empty">Loading…</div>
+        <Loading />
       ) : data.length === 0 ? (
         <div className="card empty">
           <h3>No open questions</h3>

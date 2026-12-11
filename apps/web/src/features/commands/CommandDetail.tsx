@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { detectPlaceholders, fillPlaceholders, type Command } from '@cipherkeep/shared';
-import { IconArchive, IconCopy, IconEdit, IconStar } from '../../components/Icons';
+import { IconAlert, IconArchive, IconCopy, IconEdit, IconStar } from '../../components/Icons';
 import { copyText } from '../../lib/clipboard';
 import { primaryExample } from '../../lib/commandFilters';
 import { useConcepts, useLabs, usePatchCommand } from '../../lib/queries';
@@ -92,7 +92,13 @@ export function CommandDetail({ cmd }: { cmd: Command }) {
                     : 'Read-only or low impact.'
               }
             >
-              {cmd.risk === 'destructive' ? '⚠ destructive' : cmd.risk}
+              {cmd.risk === 'destructive' ? (
+                <>
+                  <IconAlert /> destructive
+                </>
+              ) : (
+                cmd.risk
+              )}
             </span>
             {cmd.platforms.map((p) => (
               <span key={p} className="chip">

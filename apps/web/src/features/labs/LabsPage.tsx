@@ -1,3 +1,4 @@
+import { Loading } from '../../components/ui';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { Lab } from '@cipherkeep/shared';
@@ -126,7 +127,7 @@ export function LabsPage() {
       </div>
 
       {isLoading ? (
-        <div className="empty">Loading…</div>
+        <Loading />
       ) : live.length === 0 ? (
         <div className="card empty">
           <h3>No labs logged yet</h3>

@@ -1,8 +1,9 @@
+import { Loading } from '../../components/ui';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { Command } from '@cipherkeep/shared';
-import { IconGrid, IconList, IconPlus, IconSearch } from '../../components/Icons';
+import { IconAlert, IconGrid, IconList, IconPlus, IconSearch, IconStar } from '../../components/Icons';
 import { useHotkeys } from '../../lib/hotkeys';
 import { filterCommands, primaryExample } from '../../lib/commandFilters';
 import { useCommands, usePatchCommand, useSearch, useSettings } from '../../lib/queries';
@@ -36,12 +37,12 @@ function Row({
       <span className="meta">
         {c.favorite && (
           <span title="Favourite" style={{ color: 'var(--warning)' }}>
-            ★
+            <IconStar on />
           </span>
         )}
         {c.risk !== 'safe' && (
           <span className={`chip risk-${c.risk}`}>
-            {c.risk === 'destructive' ? '⚠' : '!'} {c.risk}
+            {c.risk === 'destructive' ? <IconAlert /> : '!'} {c.risk}
           </span>
         )}
         <span className="chip">{c.category || '—'}</span>
@@ -262,8 +263,9 @@ export function CommandLibrary() {
             aria-pressed={f.favorite}
             onClick={() => set({ favorite: !f.favorite })}
             title="Favourites only"
+            aria-label="Favourites only"
           >
-            {f.favorite ? '★' : '☆'}
+            <IconStar on={f.favorite} />
           </button>
           <span className="seg" role="group" aria-label="View">
             <button
@@ -298,7 +300,7 @@ export function CommandLibrary() {
           aria-label="Commands"
           aria-activedescendant={id ? `cmd-${id}` : undefined}
         >
-          {all.isLoading && <div className="empty">Loading…</div>}
+          {all.isLoading && <Loading />}
           {search.isError && (
             <div className="empty" role="alert">
               <h3>Search failed</h3>

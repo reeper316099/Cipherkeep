@@ -1,3 +1,4 @@
+import { IconX } from './Icons';
 import { useEffect, useRef, type ReactNode } from 'react';
 
 // Open dialogs, top-most last: Esc closes only the top one, wherever keyboard focus happens to be.
@@ -77,7 +78,7 @@ export function Dialog({
         <div className="dialog-head">
           <span>{title}</span>
           <button className="btn ghost icon" onClick={onClose} aria-label="Close">
-            ✕
+            <IconX />
           </button>
         </div>
         {children}
