@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- A Linear-style look: neutral near-black and near-white surfaces, hairline borders, six pixel controls, and the status
+  line as a small pill. See `docs/DESIGN.md`.
+- One name per screen across the sidebar, page titles and desktop menu ("Notes and guides", "Import and export", "Graph").
+  Sentence case and American spelling throughout. Import warnings read in plain language.
+- Deleting asks in a dialog that names the item and says it cannot be undone (it was a second click).
+- When nothing is due, Home's main button is "Add a note" and "Start review" is quiet.
+
+### Added
+
+- A "Page not found" screen, an error screen for a crashed screen (with Copy details; nothing is sent anywhere), and an
+  empty state for the Home skill map.
+- A styled file button on Import and a busy state for buttons.
+- Windows and Linux: Help → About. All platforms: View → Zoom in, Zoom out, Actual size, and Help → Report an Issue.
+- `tool/consistency-lint.mjs`, blocking in CI, and `docs/POLISH-LEDGER.md`.
+
+### Fixed
+
+- A collection that failed to load looked like an empty library; it now shows the error screen.
+- A failed save, create or delete was silent; it now shows an error toast.
+
+### Not built
+
+- Undo for delete. It needs a restore path in the store; see the ledger.
+
 ## 1.2.0 - 2026-12-11
 
 ### Changed: a new look ("Terminal Calm")

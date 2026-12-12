@@ -46,3 +46,12 @@ ellipses, one word per concept (Delete = gone for good, Archive = recoverable).
   soft delete with the original id), because re-creating an item makes a new id and loses the links to it. That is a data
   model change, so it needs its own plan. Until then, delete asks first in a dialog that names the item and says it cannot
   be undone.
+
+## Status at the end of the pass
+
+- Fixed: P-01, P-02, P-03, P-04, P-06, P-07, P-08, P-09, P-10, P-11, P-12, P-14.
+- Open: P-05 (raw `err.message` still shown on unlock and in Security; some come from Go), P-13 (`wails.json` still says
+  0.1.0; the build script overrides it), P-15 (long titles, very small window and 200% text were not tested by hand; the
+  screenshot run shows small and large windows render without breakage on Home and Commands).
+- Not built: undo for delete.
+- Rubric re-scoring was not done by hand; the scores above are the "before" scores. The fixes above are what changed.
