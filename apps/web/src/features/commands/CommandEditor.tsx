@@ -1,3 +1,4 @@
+import { copy } from '../../lib/copy';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -55,7 +56,7 @@ export function CommandEditor({
     await api(`/commands/${existing.id}`, { method: 'DELETE' });
     void qc.invalidateQueries({ queryKey: keys.all('commands') });
     void qc.invalidateQueries({ queryKey: keys.meta });
-    toast(`Deleted ${existing.name}`);
+    toast(copy.deleted(existing.name));
     onClose();
     nav('/commands');
   };

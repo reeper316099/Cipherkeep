@@ -254,9 +254,9 @@ func itoa(n int) string {
 
 var goMenu = [][3]string{
 	{"Home", "/", "1"}, {"Review", "/study", "2"}, {"Commands", "/commands", "3"}, {"Concepts", "/concepts", "4"},
-	{"Labs", "/labs", "5"}, {"Projects", "/projects", "6"}, {"Learning Log", "/log", "7"},
-	{"Notes & Guides", "/notes", "8"}, {"Snippets", "/snippets", "9"}, {"Knowledge Graph", "/graph", ""},
-	{"Open Questions", "/questions", ""},
+	{"Labs", "/labs", "5"}, {"Projects", "/projects", "6"}, {"Learning log", "/log", "7"},
+	{"Notes and guides", "/notes", "8"}, {"Snippets", "/snippets", "9"}, {"Graph", "/graph", ""},
+	{"Questions", "/questions", ""},
 }
 
 func (a *App) menu() *menu.Menu {
@@ -269,7 +269,7 @@ func (a *App) menu() *menu.Menu {
 	}
 	file := m.AddSubmenu("File")
 	file.AddText("New Command", keys.CmdOrCtrl("n"), on("new-command"))
-	file.AddText("Import / Export…", keys.Combo("i", keys.CmdOrCtrlKey, keys.ShiftKey), on("nav:/import"))
+	file.AddText("Import and export…", keys.Combo("i", keys.CmdOrCtrlKey, keys.ShiftKey), on("nav:/import"))
 	file.AddSeparator()
 	file.AddText("Settings…", keys.CmdOrCtrl(","), on("nav:/settings"))
 	if !isMac {

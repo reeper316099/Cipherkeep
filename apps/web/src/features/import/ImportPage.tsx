@@ -1,3 +1,4 @@
+import { SCREEN } from '../../lib/copy';
 import { IconAlert } from '../../components/Icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
@@ -107,7 +108,7 @@ export function ImportPage() {
 
   return (
     <div className="pad">
-      <h1 className="page-title">Import & export</h1>
+      <h1 className="page-title">{SCREEN.importExport}</h1>
       <div className="settings-grid" style={{ maxWidth: 820 }}>
         <section className="card">
           <p style={{ margin: 0 }} className="muted">

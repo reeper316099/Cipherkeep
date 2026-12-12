@@ -1,3 +1,4 @@
+import { copy } from '../../lib/copy';
 import { Loading } from '../../components/ui';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -46,7 +47,7 @@ export function ProjectsPage() {
   };
   const create = async (title: string) => {
     const p = await m.create.mutateAsync({ title, type: 'Script', category: 'Script' });
-    toast(`Created ${p.title}`);
+    toast(copy.created(p.title));
     nav(`/projects/${p.id}`);
   };
   return (
@@ -156,7 +157,7 @@ function ProjectEditor({ project }: { project: Project }) {
       },
     });
     markSaved(saved);
-    toast('Saved');
+    toast(copy.saved);
   };
   return (
     <article className="detail" aria-label={`${p.title} project`}>
@@ -256,7 +257,7 @@ function ProjectEditor({ project }: { project: Project }) {
         onDelete={async () => {
           if (!confirm) return setConfirm(true);
           await m.remove.mutateAsync(project.id);
-          toast(`Deleted ${project.title}`);
+          toast(copy.deleted(project.title));
           nav('/projects');
         }}
         extra={confirm ? <span className="muted">Click Delete again to confirm</span> : null}

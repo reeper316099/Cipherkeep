@@ -1,3 +1,4 @@
+import { copy } from '../../lib/copy';
 import { Loading } from '../../components/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
@@ -86,7 +87,7 @@ export function ConceptsPage() {
       markdown: '',
     }));
     const c = await m.create.mutateAsync({ title, category: cat || 'General', sections });
-    toast(`Created ${c.title}`);
+    toast(copy.created(c.title));
     nav(`/concepts/${c.id}`);
   };
 
@@ -214,7 +215,7 @@ function ConceptDetail({ concept, template }: { concept: Concept; template: Temp
       },
     });
     markSaved(saved);
-    toast('Saved');
+    toast(copy.saved);
   };
   useEffect(() => {
     if (mode !== 'edit') return;
@@ -513,7 +514,7 @@ function ConceptDetail({ concept, template }: { concept: Concept; template: Temp
             onDelete={async () => {
               if (!confirm) return setConfirm(true);
               await m.remove.mutateAsync(c.id);
-              toast(`Deleted ${c.title}`);
+              toast(copy.deleted(c.title));
               nav('/concepts');
             }}
             extra={confirm ? <span className="muted">Click Delete again to confirm</span> : null}

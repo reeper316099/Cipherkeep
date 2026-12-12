@@ -1,3 +1,4 @@
+import { copy } from '../../lib/copy';
 import { Loading } from '../../components/ui';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -53,7 +54,7 @@ export function SnippetsPage() {
   };
   const create = async (title: string) => {
     const s = await m.create.mutateAsync({ title, language: lang || 'bash', code: '' });
-    toast(`Created ${s.title}`);
+    toast(copy.created(s.title));
     nav(`/snippets/${s.id}`);
   };
   return (
@@ -156,7 +157,7 @@ function SnippetEditor({ snippet }: { snippet: Snippet }) {
       },
     });
     markSaved(saved);
-    toast('Saved');
+    toast(copy.saved);
   };
   return (
     <article className="detail" aria-label={`${s.title} snippet`}>
@@ -278,7 +279,7 @@ function SnippetEditor({ snippet }: { snippet: Snippet }) {
         onDelete={async () => {
           if (!confirm) return setConfirm(true);
           await m.remove.mutateAsync(snippet.id);
-          toast(`Deleted ${snippet.title}`);
+          toast(copy.deleted(snippet.title));
           nav('/snippets');
         }}
         extra={confirm ? <span className="muted">Click Delete again to confirm</span> : null}

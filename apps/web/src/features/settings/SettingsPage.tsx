@@ -1,3 +1,4 @@
+import { SCREEN } from '../../lib/copy';
 import { Loading } from '../../components/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -47,7 +48,7 @@ export function SettingsPage() {
   );
   return (
     <div className="pad">
-      <h1 className="page-title">Settings</h1>
+      <h1 className="page-title">{SCREEN.settings}</h1>
       <div className="settings-grid">
         <section className="card">
           <h2 style={{ margin: 0, fontSize: 14 }}>Appearance</h2>

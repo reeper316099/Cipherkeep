@@ -1,3 +1,4 @@
+import { copy } from '../../lib/copy';
 import { Loading } from '../../components/ui';
 import { IconFolder, IconStar } from '../../components/Icons';
 import { useMemo, useState } from 'react';
@@ -76,7 +77,7 @@ export function NotesPage() {
   };
   const create = async (title: string) => {
     const n = await m.create.mutateAsync({ title, folder, markdown: `# ${title}\n\n` });
-    toast(`Created ${n.title}`);
+    toast(copy.created(n.title));
     nav(`/notes/${n.id}`);
   };
 
@@ -205,7 +206,7 @@ function NoteEditor({ note }: { note: Note }) {
       },
     });
     markSaved(saved);
-    toast('Saved');
+    toast(copy.saved);
   };
   return (
     <article className="detail" aria-label={`${n.title} note`}>
@@ -299,7 +300,7 @@ function NoteEditor({ note }: { note: Note }) {
         onDelete={async () => {
           if (!confirm) return setConfirm(true);
           await m.remove.mutateAsync(note.id);
-          toast(`Deleted ${note.title}`);
+          toast(copy.deleted(note.title));
           nav('/notes');
         }}
         extra={confirm ? <span className="muted">Click Delete again to confirm</span> : null}

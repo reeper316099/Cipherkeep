@@ -1,3 +1,4 @@
+import { copy } from '../../lib/copy';
 import { Loading } from '../../components/ui';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -273,7 +274,7 @@ function LogEditor({ entry }: { entry: LogEntry }) {
       },
     });
     markSaved(saved);
-    toast('Saved');
+    toast(copy.saved);
   };
   return (
     <article className="detail" aria-label={`Log ${longDate(e.date)}`}>

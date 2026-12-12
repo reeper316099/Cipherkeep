@@ -1,3 +1,4 @@
+import { SCREEN } from '../../lib/copy';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -99,7 +100,7 @@ export function StudyPage() {
   const s = stats.data;
   return (
     <div className="pad">
-      <h1 className="page-title">Review</h1>
+      <h1 className="page-title">{SCREEN.review}</h1>
       <div className="kpis">
         <div className="card kpi">
           <div className="n">{s?.due ?? '–'}</div>

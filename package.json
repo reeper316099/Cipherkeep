@@ -16,6 +16,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc -p tsconfig.json && tsc -p apps/web/tsconfig.json",
     "lint": "eslint .",
+    "lint:consistency": "node tool/consistency-lint.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "guard": "node scripts/check-public-repo.mjs",

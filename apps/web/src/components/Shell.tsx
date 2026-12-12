@@ -4,6 +4,7 @@ import { APP_NAME } from '@cipherkeep/shared';
 import { useHotkeys } from '../lib/hotkeys';
 import { useOverview } from '../lib/overview';
 import { useLiveEvents, useMeta, useSaveSettings, useSettings } from '../lib/queries';
+import { SCREEN } from '../lib/copy';
 import { useUI } from '../lib/store';
 import { CommandEditor } from '../features/commands/CommandEditor';
 import { HelpDialog } from './HelpDialog';
@@ -30,17 +31,17 @@ import { Palette } from './Palette';
 import { Toasts } from './Toasts';
 
 const NAV = [
-  { to: '/', label: 'Home', icon: <IconHome />, end: true },
-  { to: '/study', label: 'Review', icon: <IconStudy /> },
-  { to: '/commands', label: 'Commands', icon: <IconTerminal />, key: 'commands' },
-  { to: '/concepts', label: 'Concepts', icon: <IconBook />, key: 'concepts' },
-  { to: '/labs', label: 'Labs', icon: <IconFlask />, key: 'labs' },
-  { to: '/projects', label: 'Projects', icon: <IconFolder />, key: 'projects' },
-  { to: '/log', label: 'Learning Log', icon: <IconCalendar />, key: 'log' },
-  { to: '/notes', label: 'Notes & Guides', icon: <IconNote />, key: 'notes' },
-  { to: '/snippets', label: 'Snippets', icon: <IconCode />, key: 'snippets' },
-  { to: '/questions', label: 'Questions', icon: <IconHelp /> },
-  { to: '/graph', label: 'Graph', icon: <IconGraph /> },
+  { to: '/', label: SCREEN.home, icon: <IconHome />, end: true },
+  { to: '/study', label: SCREEN.review, icon: <IconStudy /> },
+  { to: '/commands', label: SCREEN.commands, icon: <IconTerminal />, key: 'commands' },
+  { to: '/concepts', label: SCREEN.concepts, icon: <IconBook />, key: 'concepts' },
+  { to: '/labs', label: SCREEN.labs, icon: <IconFlask />, key: 'labs' },
+  { to: '/projects', label: SCREEN.projects, icon: <IconFolder />, key: 'projects' },
+  { to: '/log', label: SCREEN.log, icon: <IconCalendar />, key: 'log' },
+  { to: '/notes', label: SCREEN.notes, icon: <IconNote />, key: 'notes' },
+  { to: '/snippets', label: SCREEN.snippets, icon: <IconCode />, key: 'snippets' },
+  { to: '/questions', label: SCREEN.questions, icon: <IconHelp /> },
+  { to: '/graph', label: SCREEN.graph, icon: <IconGraph /> },
 ];
 
 export function Shell() {
@@ -108,13 +109,13 @@ export function Shell() {
             </NavLink>
           ))}
           <div className="nav-label">Data</div>
-          <NavLink to="/import" aria-label="Import and export">
+          <NavLink to="/import" aria-label={SCREEN.importExport}>
             <IconImport />
-            <span>Import / Export</span>
+            <span>{SCREEN.importExport}</span>
           </NavLink>
-          <NavLink to="/settings" aria-label="Settings">
+          <NavLink to="/settings" aria-label={SCREEN.settings}>
             <IconGear />
-            <span>Settings</span>
+            <span>{SCREEN.settings}</span>
           </NavLink>
         </nav>
         <div className="sidebar-foot">

@@ -1,3 +1,4 @@
+import { copy } from '../../lib/copy';
 import { Loading } from '../../components/ui';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -60,7 +61,7 @@ export function LabsPage() {
       platform: f.platform || platforms[0] || 'Other',
       category: f.platform || platforms[0] || 'Other',
     });
-    toast(`Created ${lab.title}`);
+    toast(copy.created(lab.title));
     nav(`/labs/${lab.id}`);
   };
 
@@ -382,7 +383,7 @@ function LabEditor({
     };
     const saved = await m.patch.mutateAsync({ id: draft.id, payload });
     markSaved(saved);
-    toast('Saved');
+    toast(copy.saved);
     return saved;
   };
   const exportSanitized = async () => {
@@ -590,7 +591,7 @@ function LabEditor({
           onDelete={async () => {
             if (!confirm) return setConfirm(true);
             await m.remove.mutateAsync(lab.id);
-            toast(`Deleted ${lab.title}`);
+            toast(copy.deleted(lab.title));
             onClose();
           }}
           extra={confirm ? <span className="muted">Click Delete again to confirm</span> : null}
@@ -605,7 +606,7 @@ function LabEditor({
             <>
               <button
                 className="btn"
-                onClick={() => navigator.clipboard.writeText(out.text).then(() => toast('Copied'))}
+                onClick={() => navigator.clipboard.writeText(out.text).then(() => toast(copy.copied))}
               >
                 Copy
               </button>
