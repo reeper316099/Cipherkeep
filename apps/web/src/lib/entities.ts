@@ -33,6 +33,8 @@ export function useEntities<K extends EntityName>(name: K) {
     queryKey: ['coll', name],
     queryFn: () => listAll<EntityMap[K]>(name, LIST_OMIT[name]),
     staleTime: 30_000,
+    // A failed load must not look like an empty library: show the error screen instead of "nothing here yet".
+    throwOnError: true,
   });
 }
 

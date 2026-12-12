@@ -3,13 +3,21 @@ import '@fontsource-variable/jetbrains-mono';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { installWailsBridge } from './lib/wails-bridge';
+import { useUI } from './lib/store';
 
 const qc = new QueryClient({
+  // A save, create or delete that fails must say so. Without this the button just seems to do nothing.
+  mutationCache: new MutationCache({
+    onError: (error) => {
+      const why = error instanceof Error && error.message ? ` ${error.message}` : '';
+      useUI.getState().toast(`That did not work.${why}`, { kind: 'error' });
+    },
+  }),
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
 });
 

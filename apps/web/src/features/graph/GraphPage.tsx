@@ -35,6 +35,7 @@ export function GraphPage() {
     queryKey: ['graph', types.join(','), orphans],
     queryFn: () => api<Graph>(`/graph?types=${types.join(',')}&includeOrphans=${orphans}`),
     enabled: types.length > 0,
+    throwOnError: true,
   });
   const pos = useMemo(
     () =>

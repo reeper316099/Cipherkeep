@@ -23,6 +23,7 @@ export function QuestionsPage() {
   const { data = [], isLoading } = useQuery({
     queryKey: ['questions', showDone],
     queryFn: () => api<Q[]>(`/questions?includeDone=${showDone}`),
+    throwOnError: true,
   });
 
   const toggle = async (q: Q) => {
