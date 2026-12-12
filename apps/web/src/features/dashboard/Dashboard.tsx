@@ -96,7 +96,7 @@ export function Dashboard() {
   const tooltipStyle = {
     background: tk.surface,
     border: `1px solid ${tk.border}`,
-    borderRadius: 8,
+    borderRadius: 'var(--radius-lg)',
     color: tk.text,
     fontSize: 12,
   };

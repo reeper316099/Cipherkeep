@@ -25,6 +25,11 @@ h3 {
   letter-spacing: var(--tracking-tight);
   line-height: var(--leading-tight);
 }
+/* Page and hero titles speak in the monospace voice. */
+.page-title,
+.hero-title {
+  font-family: var(--font-display);
+}
 ::selection {
   background: var(--selection);
 }
@@ -95,7 +100,7 @@ li a,
   padding: 8px 14px;
   background: var(--accent);
   color: var(--on-accent);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   font-weight: 600;
 }
 .skip-link:focus {

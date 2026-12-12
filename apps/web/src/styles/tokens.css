@@ -7,10 +7,11 @@
   --sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  /* Crisp, small radii: 4 controls, 6 buttons and inputs, 10 cards. Pills (tags, badges) use --radius-pill. */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
+  /* Console radii: square-ish like a terminal. 2 for tiny marks (kbd, code), 3 for controls, 6 for cards and dialogs.
+     Pills (tags, badges) use --radius-pill. CSS and inline styles use these, never a number (tool/consistency-lint.mjs). */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 6px;
   --radius-pill: 999px;
 
   --space-1: 4px;
@@ -27,6 +28,9 @@
   --text-lg: 16px;
   --text-xl: 22px;
   --text-2xl: 28px;
+  /* The Console voice: titles and small labels are monospace, reading text stays sans. */
+  --font-display: var(--mono);
+  --font-label: var(--mono);
   --leading-tight: 1.25;
   --tracking-tight: -0.014em;
   --leading-body: 1.5;
@@ -46,6 +50,10 @@
   --dur-slow: 240ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
+  /* Shell sizes (components/Shell.tsx): the icon rail, the same rail when opened, and the top bar. */
+  --rail-w: 56px;
+  --rail-w-open: 208px;
+  --topbar-h: 42px;
   --row-h: 44px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --dur: 140ms;
@@ -101,7 +109,7 @@
   --text-muted: #55585f;
   --text-faint: #626570;
   --primary: var(--accent);
-  --primary: color-mix(in oklab, var(--accent) 70%, #000);
+  --primary: color-mix(in oklab, var(--accent) 62%, #000);
   --secondary: var(--primary);
   --secondary: color-mix(in oklab, var(--accent) 45%, #5b46e6);
   --accent-text: #0d6b57;

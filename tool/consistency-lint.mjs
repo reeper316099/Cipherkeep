@@ -13,8 +13,6 @@ const strict = process.argv.includes('--strict');
 
 /** Colors may be written as hex only in these files (the token file and the code that reads tokens or draws charts). */
 const COLOR_FILES = new Set(['styles/tokens.css', 'lib/theme.ts', 'lib/overview.ts']);
-/** The radii on the scale (tokens.css): 4, 6 and 10 px, plus 0, pills and circles. */
-const RADII = new Set(['0', '2', '4', '6', '10', '999', '50%']);
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -40,9 +38,16 @@ for (const file of walk(SRC)) {
     if (!COLOR_FILES.has(rel) && !isGallery && /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![0-9a-fA-F])/.test(line) && !/^\s*(\/\/|\/\*|\*)/.test(line))
       warn('hard-coded color (use a token)', file, n, line);
     if (isCss) {
+      // Radii come from the --radius tokens (tokens.css); only 0 is written as a number.
       const m = /border-radius:\s*(\d+)px/.exec(line);
-      if (m && !RADII.has(m[1])) warn('radius off the scale (4, 6, 10)', file, n, line);
+      if (m && m[1] !== '0') warn('literal radius (use a --radius token)', file, n, line);
+      const sp = /\b(?:padding|margin|gap)[a-z-]*:\s*([^;]*)/.exec(line);
+      if (sp && /\b(?:[3579]|[0-9]*[13579])px\b/.test(sp[1]) && !/\b1px\b/.test(sp[1]))
+        warn('odd spacing (use the 2 px grid or a --space token)', file, n, line);
     } else {
+      if (/\bborderRadius:\s*(?!0\b)\d+/.test(line)) warn('inline radius (use a --radius token)', file, n, line);
+      if (/\b(?:padding|margin|gap)[A-Za-z]*:\s*(?:[3579]|[0-9]*[13579])\b(?![.\d])/.test(line) && !/:\s*1\b/.test(line))
+        warn('odd inline spacing (use the 2 px grid or a --space token)', file, n, line);
       if (/\bconsole\.(log|debug|info|warn|error)\(/.test(line)) warn('console output left in', file, n, line);
       if (/\b(TODO|FIXME|lorem ipsum)\b/i.test(line)) warn('TODO or placeholder text', file, n, line);
       if (/(favourite|colour|behaviour|centre)/i.test(line) && !/^\s*(\/\/|\/\*|\*)/.test(line) && !/\bclassName|data-/.test(line))
