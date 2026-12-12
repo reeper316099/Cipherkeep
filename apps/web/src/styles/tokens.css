@@ -70,7 +70,7 @@
   --border-soft: #202226;
   --text: #ececee;
   --text-muted: #a1a4ab;
-  --text-faint: #85888f;
+  --text-faint: #90939a;
   --primary: var(--accent);
   --secondary: var(--accent);
   --secondary: color-mix(in oklab, var(--accent) 55%, #7c6cff);

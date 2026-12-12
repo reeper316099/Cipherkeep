@@ -1122,6 +1122,9 @@ kbd,
   background: rgb(var(--accent-rgb) / 0.14);
   color: var(--accent-text);
 }
+.folder-btn[aria-pressed='true'] .faint {
+  color: var(--text-muted); /* the count stays readable on the tinted background */
+}
 .board {
   display: grid;
   grid-template-columns: repeat(3, minmax(240px, 1fr));
