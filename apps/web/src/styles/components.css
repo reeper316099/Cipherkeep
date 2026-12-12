@@ -1578,3 +1578,8 @@ kbd,
 .error-state .empty-icon {
   color: var(--danger);
 }
+
+/* Option labels that are stored as lowercase words ('dark', 'compact') read in sentence case. */
+.seg.cap button {
+  text-transform: capitalize;
+}

@@ -34,7 +34,7 @@ export function SettingsPage() {
     );
   const upd = (p: Partial<Settings>) => save.mutate({ ...s, ...p });
   const Seg = <K extends 'theme' | 'density'>({ k, opts }: { k: K; opts: Settings[K][] }) => (
-    <div className="seg" role="group" aria-label={k}>
+    <div className="seg cap" role="group" aria-label={k === 'theme' ? 'Theme' : 'Density'}>
       {opts.map((o) => (
         <button
           key={o}
