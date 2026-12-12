@@ -36,7 +36,7 @@ function Row({
       </span>
       <span className="meta">
         {c.favorite && (
-          <span title="Favorite" style={{ color: 'var(--warning)' }}>
+          <span className="u-warn" title="Favorite">
             <IconStar on />
           </span>
         )}

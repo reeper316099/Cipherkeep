@@ -51,7 +51,7 @@ export function SettingsPage() {
       <h1 className="page-title">{SCREEN.settings}</h1>
       <div className="settings-grid">
         <section className="card">
-          <h2 style={{ margin: 0, fontSize: 14 }}>Appearance</h2>
+          <h2 className="u-m0-md">Appearance</h2>
           <div className="rowflex">
             <span style={{ width: 90 }}>Theme</span>
             <Seg k="theme" opts={['dark', 'light', 'system']} />
@@ -83,7 +83,7 @@ export function SettingsPage() {
           </div>
         </section>
         <section className="card">
-          <h2 style={{ margin: 0, fontSize: 14 }}>Privacy</h2>
+          <h2 className="u-m0-md">Privacy</h2>
           <label className="rowflex">
             <input
               type="checkbox"
@@ -113,14 +113,14 @@ export function SettingsPage() {
               import)
             </span>
           </label>
-          <span className="faint" style={{ fontSize: 12 }}>
+          <span className="faint u-text-sm">
             No telemetry and no accounts. Unless you turn on the Notion API import, nothing leaves
             your computer. Placeholder values marked sensitive are never stored.
           </span>
         </section>
         <SecurityCard />
         <section className="card">
-          <h2 style={{ margin: 0, fontSize: 14 }}>Study</h2>
+          <h2 className="u-m0-md">Study</h2>
           <label className="rowflex">
             New cards per day{' '}
             <input
@@ -136,12 +136,12 @@ export function SettingsPage() {
               aria-label="New cards per day"
             />
           </label>
-          <span className="faint" style={{ fontSize: 12 }}>
+          <span className="faint u-text-sm">
             Reviews that are due always show up; this only limits cards you have never seen.
           </span>
         </section>
         <section className="card">
-          <h2 style={{ margin: 0, fontSize: 14 }}>Editor & writeups</h2>
+          <h2 className="u-m0-md">Editor & writeups</h2>
           <label className="rowflex">
             <input
               type="checkbox"
@@ -172,15 +172,15 @@ export function SettingsPage() {
               }
             />
           </label>
-          <span className="faint" style={{ fontSize: 12 }}>
+          <span className="faint u-text-sm">
             Always redacted: flags like name{'{…}'}, IPv4 addresses, emails, “password: …”, bearer
             tokens, AWS keys, private keys. Patterns with nested quantifiers are skipped.
           </span>
         </section>
         {desktop?.dataDir && (
           <section className="card" aria-label="Data folder">
-            <h2 style={{ margin: 0, fontSize: 14 }}>Data folder</h2>
-            <code className="mono" style={{ wordBreak: 'break-all' }}>
+            <h2 className="u-m0-md">Data folder</h2>
+            <code className="mono u-break">
               {desktop.dataDir}
             </code>
             <div className="rowflex">
@@ -197,14 +197,14 @@ export function SettingsPage() {
                 Change…
               </button>
             </div>
-            <span className="faint" style={{ fontSize: 12 }}>
+            <span className="faint u-text-sm">
               Everything lives here as plain JSON and Markdown. Set CIPHERKEEP_DATA_DIR to override
               it for a single launch.
             </span>
           </section>
         )}
         <section className="card">
-          <h2 style={{ margin: 0, fontSize: 14 }}>Backups</h2>
+          <h2 className="u-m0-md">Backups</h2>
           <div className="rowflex">
             <button
               className="btn"
@@ -257,7 +257,7 @@ export function SettingsPage() {
         >
           <div className="dialog-body">
             <span>New folder:</span>
-            <code className="mono" style={{ wordBreak: 'break-all' }}>
+            <code className="mono u-break">
               {move.target}
             </code>
             <label className="rowflex">
@@ -268,11 +268,11 @@ export function SettingsPage() {
               />{' '}
               Copy my current data there first (recommended)
             </label>
-            <span className="faint" style={{ fontSize: 12 }}>
+            <span className="faint u-text-sm">
               The app restarts on the new folder. Your old folder is left untouched.
             </span>
             {move.error && (
-              <div role="alert" style={{ color: 'var(--danger)' }}>
+              <div className="u-danger" role="alert">
                 {move.error}
               </div>
             )}

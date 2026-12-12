@@ -147,10 +147,10 @@ export function GraphPage() {
       style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}
     >
       <div className="rowflex">
-        <h1 className="page-title" style={{ margin: 0 }}>
+        <h1 className="page-title u-m0">
           Knowledge graph
         </h1>
-        <span style={{ flex: 1 }} />
+        <span className="u-fill" />
         <input
           className="input"
           style={{ width: 220 }}
@@ -160,7 +160,7 @@ export function GraphPage() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        <label className="rowflex" style={{ gap: 6 }}>
+        <label className="rowflex u-gap-sm">
           <input type="checkbox" checked={orphans} onChange={(e) => setOrphans(e.target.checked)} />{' '}
           show unlinked
         </label>
@@ -194,7 +194,7 @@ export function GraphPage() {
             {c}
           </button>
         ))}
-        <span className="faint" style={{ fontSize: 12 }}>
+        <span className="faint u-text-sm">
           solid line = relation · dashed = [[wiki link]] · scroll to zoom, drag to pan, click a node
           to open
         </span>

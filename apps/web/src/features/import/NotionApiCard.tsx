@@ -76,14 +76,14 @@ export function NotionApiCard({ onPreview }: { onPreview: (preview: never) => vo
     <section className="card" aria-label="Import from the Notion API">
       <h2 style={{ margin: 0, fontSize: 15 }}>Import from Notion (API)</h2>
       {!enabled ? (
-        <p className="muted" style={{ margin: 0 }}>
+        <p className="muted u-m0">
           Off. This is the only feature that uses the internet, and only to api.notion.com while an
           import runs. Turn it on in <Link to="/settings">Settings → Privacy</Link>. A Notion export
           (zip) above works without it.
         </p>
       ) : (
         <>
-          <p className="muted" style={{ margin: 0 }}>
+          <p className="muted u-m0">
             Create an internal integration in Notion, share your pages with it, and paste its token.
             The token is used for this import only and is never saved. You get the usual preview
             before anything is written. Images are not downloaded.

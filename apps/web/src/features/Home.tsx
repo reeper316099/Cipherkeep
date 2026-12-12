@@ -42,7 +42,7 @@ export function Home() {
         </div>
       ) : (
         <div className="card" style={{ padding: 'var(--space-4)' }}>
-          <p className="muted" style={{ margin: 0 }}>
+          <p className="muted u-m0">
             Skill map, streaks, recommendations and the review queue arrive with the study engine.
             For now: jump into the <Link to="/commands">command library</Link> or press{' '}
             <kbd>⌘K</kbd>.

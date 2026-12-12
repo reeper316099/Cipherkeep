@@ -68,10 +68,10 @@ export function LabsPage() {
   return (
     <div className="pad">
       <div className="rowflex" style={{ marginBottom: 'var(--space-4)' }}>
-        <h1 className="page-title" style={{ margin: 0 }}>
+        <h1 className="page-title u-m0">
           Labs & CTFs
         </h1>
-        <span style={{ flex: 1 }} />
+        <span className="u-fill" />
         <input
           className="input"
           style={{ width: 220 }}
@@ -179,8 +179,8 @@ export function LabsPage() {
                     <span className="chip">{l.difficulty}</span>
                     {l.domain && <span className="chip">{l.domain}</span>}
                   </div>
-                  <div className="rowflex" style={{ justifyContent: 'space-between' }}>
-                    <span className="faint" style={{ fontSize: 12 }}>
+                  <div className="rowflex u-between">
+                    <span className="faint u-text-sm">
                       {formatMinutes(l.timeSpentMin)}
                       {l.points ? ` · ${l.points} pts` : ''}
                     </span>
@@ -210,7 +210,7 @@ export function LabsPage() {
                 </div>
               ))}
               {!groups[s].length && (
-                <span className="faint" style={{ fontSize: 12.5 }}>
+                <span className="faint u-text-sm">
                   Drop labs here
                 </span>
               )}
@@ -550,8 +550,8 @@ function LabEditor({
             onChange={(v) => set('conceptIds', v)}
           />
         </div>
-        <div className="rowflex" style={{ justifyContent: 'space-between' }}>
-          <label className="rowflex" style={{ gap: 6 }}>
+        <div className="rowflex u-between">
+          <label className="rowflex u-gap-sm">
             <input
               type="checkbox"
               checked={l.writeupPrivate}
@@ -566,8 +566,8 @@ function LabEditor({
             </button>
           </span>
         </div>
-        <section className="stack" style={{ gap: 6 }} data-sensitive>
-          <span className="faint" style={{ fontSize: 12 }}>
+        <section className="stack u-gap-sm" data-sensitive>
+          <span className="faint u-text-sm">
             Flags are never stored by default. The sanitized export also redacts flags, IPs, emails
             and credentials you paste in.
           </span>
@@ -629,7 +629,7 @@ function LabEditor({
               sharing.
             </span>
             {out.invalidPatterns.length > 0 && (
-              <span style={{ color: 'var(--warning)' }}>
+              <span className="u-warn">
                 Skipped unsafe/invalid custom patterns: {out.invalidPatterns.join(', ')}
               </span>
             )}

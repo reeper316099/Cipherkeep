@@ -38,8 +38,8 @@ function Calendar({
       return { y: n.getFullYear(), m: n.getMonth() };
     });
   return (
-    <div className="cal" style={{ flex: '1 1 100%' }}>
-      <div className="rowflex" style={{ justifyContent: 'space-between' }}>
+    <div className="cal u-fill-row">
+      <div className="rowflex u-between">
         <button className="btn ghost icon" aria-label="Previous month" onClick={() => shift(-1)}>
           ‹
         </button>
@@ -139,7 +139,7 @@ function QuickLog({ onCreated }: { onCreated(id: string): void }) {
             onChange={(e) => setTime(e.target.value)}
             placeholder="1 hr, 45 mins, 2h 30m…"
           />
-          <span className="faint" style={{ fontSize: 11 }} aria-live="polite">
+          <span className="faint u-text-xs" aria-live="polite">
             {time
               ? mins === null
                 ? 'couldn’t read that; it will be kept as text'
@@ -285,7 +285,7 @@ function LogEditor({ entry }: { entry: LogEntry }) {
         >
           ←
         </button>
-        <h1 style={{ fontFamily: 'var(--sans)' }}>{longDate(e.date)}</h1>
+        <h1 className="u-sans">{longDate(e.date)}</h1>
       </header>
       <div className="grid2">
         <label className="field">
@@ -304,7 +304,7 @@ function LogEditor({ entry }: { entry: LogEntry }) {
             value={e.timeSpentRaw ?? ''}
             onChange={(ev) => set('timeSpentRaw', ev.target.value)}
           />
-          <span className="faint" style={{ fontSize: 11 }}>
+          <span className="faint u-text-xs">
             {e.timeSpentRaw ? (parsed === null ? 'kept as text' : `= ${parsed} min`) : ' '}
           </span>
         </label>
@@ -353,7 +353,7 @@ function LogEditor({ entry }: { entry: LogEntry }) {
         value={e.labIds}
         onChange={(v) => set('labIds', v)}
       />
-      <section className="stack" style={{ gap: 6 }} data-sensitive>
+      <section className="stack u-gap-sm" data-sensitive>
         <h2>Notes (learned · insight · questions · review later)</h2>
         <MarkdownEditor
           label="Log notes"

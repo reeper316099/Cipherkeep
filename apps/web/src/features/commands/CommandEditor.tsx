@@ -177,7 +177,7 @@ export function CommandEditor({
               ))}
             </div>
           </div>
-          <label className="field" style={{ flex: 1 }}>
+          <label className="field u-fill">
             <span>TAGS (comma separated)</span>
             <input className="input" value={d.tags} onChange={(e) => set('tags', e.target.value)} />
           </label>

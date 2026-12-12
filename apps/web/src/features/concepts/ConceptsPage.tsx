@@ -134,7 +134,7 @@ export function ConceptsPage() {
               <span>{c.category || '—'}</span>
               <span>· {c.difficulty}</span>
               {c.questionsOpen > 0 && (
-                <span style={{ color: 'var(--warning)' }}>· {c.questionsOpen} open ?</span>
+                <span className="u-warn">· {c.questionsOpen} open ?</span>
               )}
               <span style={{ marginLeft: 'auto' }}>
                 <Dots n={c.confidence} />
@@ -258,7 +258,7 @@ function ConceptDetail({ concept, template }: { concept: Concept; template: Temp
         >
           ←
         </button>
-        <div className="grow stack" style={{ gap: 6 }}>
+        <div className="grow stack u-gap-sm">
           {mode === 'edit' ? (
             <input
               className="input"
@@ -268,9 +268,9 @@ function ConceptDetail({ concept, template }: { concept: Concept; template: Temp
               onChange={(e) => set('title', e.target.value)}
             />
           ) : (
-            <h1 style={{ fontFamily: 'var(--sans)' }}>{c.title}</h1>
+            <h1 className="u-sans">{c.title}</h1>
           )}
-          <div className="rowflex" style={{ gap: 6 }}>
+          <div className="rowflex u-gap-sm">
             {c.category && <span className="chip">{c.category}</span>}
             <span className="chip">{c.difficulty}</span>
             {c.tags.map((t) => (
@@ -319,8 +319,8 @@ function ConceptDetail({ concept, template }: { concept: Concept; template: Temp
             Explain <b>{c.title}</b> in your own words. What is it basically like…?
           </p>
           <textarea
-            className="textarea"
-            style={{ fontFamily: 'var(--sans)' }}
+            className="textarea u-sans"
+           
             rows={4}
             placeholder="Say it out loud or type it here (not saved)…"
           />
@@ -393,7 +393,7 @@ function ConceptDetail({ concept, template }: { concept: Concept; template: Temp
           </section>
           <section>
             <h2>Related</h2>
-            <div className="rowflex" style={{ gap: 6 }}>
+            <div className="rowflex u-gap-sm">
               {c.relatedCommandIds
                 .map((id) => cmdById.get(id))
                 .filter(Boolean)
@@ -475,10 +475,10 @@ function ConceptDetail({ concept, template }: { concept: Concept; template: Temp
             />
           </div>
           {c.sections.map((s) => (
-            <section key={s.key} className="stack" style={{ gap: 6 }}>
+            <section key={s.key} className="stack u-gap-sm">
               <h2>{s.title}</h2>
               {template.find((t) => t.key === s.key)?.hint && !s.markdown && (
-                <span className="faint" style={{ fontSize: 12 }}>
+                <span className="faint u-text-sm">
                   {template.find((t) => t.key === s.key)!.hint}
                 </span>
               )}

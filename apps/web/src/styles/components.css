@@ -1684,3 +1684,18 @@ kbd,
 .seg.cap button {
   text-transform: capitalize;
 }
+
+/* ---------- utilities: the few layout and text tweaks that used to be inline styles ---------- */
+.u-gap-sm { gap: 6px; }
+.u-text-sm { font-size: var(--text-sm); }
+.u-text-xs { font-size: var(--text-xs); }
+.u-m0 { margin: 0; }
+.u-m0-md { margin: 0; font-size: var(--text-md); }
+.u-fill { flex: 1; }
+.u-fill-row { flex: 1 1 100%; }
+.u-between { justify-content: space-between; }
+.u-sans { font-family: var(--sans); }
+.u-warn { color: var(--warning); }
+.u-danger { color: var(--danger); }
+.u-mb-5 { margin-bottom: var(--space-5); }
+.u-break { word-break: break-all; }

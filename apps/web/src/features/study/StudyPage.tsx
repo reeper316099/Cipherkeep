@@ -165,7 +165,7 @@ export function StudyPage() {
           )}
         </button>
         {error && (
-          <div role="alert" style={{ color: 'var(--warning)' }}>
+          <div className="u-warn" role="alert">
             {error}
           </div>
         )}
@@ -174,7 +174,7 @@ export function StudyPage() {
             You’re all caught up. Nothing is due and today’s new cards are done.
           </span>
         )}
-        <span className="faint" style={{ fontSize: 12 }}>
+        <span className="faint u-text-sm">
           Keys: <kbd>Space</kbd>/<kbd>Enter</kbd> show or check · <kbd>1</kbd> again <kbd>2</kbd>{' '}
           hard <kbd>3</kbd> good <kbd>4</kbd> easy · <kbd>Esc</kbd> end session. Cards come back on
           an SM-2 schedule, and your mastery updates as intervals grow.
@@ -296,7 +296,7 @@ function Session({
   return (
     <div className="pad" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       <div style={{ width: 'min(720px, 100%)' }} className="stack">
-        <div className="rowflex" style={{ justifyContent: 'space-between' }}>
+        <div className="rowflex u-between">
           <button
             className="btn ghost"
             onClick={() => (answers.length ? onFinish() : nav('/study'))}
@@ -319,11 +319,11 @@ function Session({
         </div>
 
         <section className="card study-card" aria-label="Flashcard">
-          <div className="rowflex" style={{ justifyContent: 'space-between' }}>
+          <div className="rowflex u-between">
             <span className="chip">
               {card.collection === 'commands' ? '›_ command' : '📚 concept'}
             </span>
-            <span className="rowflex" style={{ gap: 6 }}>
+            <span className="rowflex u-gap-sm">
               {item.isNew && (
                 <span className="chip" style={{ color: 'var(--accent-text)' }}>
                   new
@@ -362,7 +362,7 @@ function Session({
                 disabled={!!result}
               />
               {card.hint && !result && (
-                <span className="faint" style={{ fontSize: 12.5 }}>
+                <span className="faint u-text-sm">
                   Hint: {card.hint}
                 </span>
               )}
@@ -380,7 +380,7 @@ function Session({
                     {card.answer}
                   </div>
                   {card.type === 'task' && result.correct && (
-                    <span className="faint" style={{ fontSize: 12 }}>
+                    <span className="faint u-text-sm">
                       Flag order and spacing don’t matter.
                     </span>
                   )}
@@ -422,7 +422,7 @@ function Session({
           <div style={{ minHeight: 56 }} />
         )}
         {err && (
-          <div role="alert" style={{ color: 'var(--danger)' }}>
+          <div className="u-danger" role="alert">
             {err}
           </div>
         )}

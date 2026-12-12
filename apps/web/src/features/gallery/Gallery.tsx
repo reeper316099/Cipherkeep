@@ -11,7 +11,7 @@ export default function Gallery() {
   return (
     <div className="page" data-testid="gallery">
       <h1 className="page-title">Component gallery</h1>
-      <section aria-labelledby="g-buttons" style={{ marginBottom: 24 }}>
+      <section className="u-mb-5" aria-labelledby="g-buttons">
         <h2 id="g-buttons">Buttons</h2>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <button className="btn primary lg">Primary large</button>
@@ -33,7 +33,7 @@ export default function Gallery() {
           </button>
         </div>
       </section>
-      <section aria-labelledby="g-fields" style={{ marginBottom: 24 }}>
+      <section className="u-mb-5" aria-labelledby="g-fields">
         <h2 id="g-fields">Fields</h2>
         <div style={{ display: 'grid', gap: 8, maxWidth: 420 }}>
           <input className="input" aria-label="Text" placeholder="Text input" />
@@ -53,7 +53,7 @@ export default function Gallery() {
           </span>
         </div>
       </section>
-      <section aria-labelledby="g-chips" style={{ marginBottom: 24 }}>
+      <section className="u-mb-5" aria-labelledby="g-chips">
         <h2 id="g-chips">Chips</h2>
         <div style={{ display: 'flex', gap: 8 }}>
           <span className="chip">default</span>
@@ -62,7 +62,7 @@ export default function Gallery() {
           <span className="chip risk-destructive">destructive</span>
         </div>
       </section>
-      <section aria-labelledby="g-cards" style={{ marginBottom: 24 }}>
+      <section className="u-mb-5" aria-labelledby="g-cards">
         <h2 id="g-cards">Card, empty and loading states</h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
           <div className="card" style={{ padding: 16 }}>
@@ -86,6 +86,28 @@ export default function Gallery() {
             />
           </div>
         </div>
+      </section>
+      <section aria-labelledby="g-panels" className="u-mb-5">
+        <h2 id="g-panels">Panel, stat tiles and the page path</h2>
+        <div className="kpis">
+          <div className="card kpi">
+            <span className="n">12</span>
+            <span>Commands mastered</span>
+            <span className="l">of 40</span>
+          </div>
+          <div className="card kpi">
+            <span className="n">3</span>
+            <span>Labs completed</span>
+            <span className="l">of 5</span>
+          </div>
+        </div>
+        <div className="card panel">
+          <h2>Section label</h2>
+          <p className="u-m0-md muted">A panel groups one idea. Its label is small, uppercase and monospace.</p>
+        </div>
+        <p className="path">
+          ~/cipherkeep/<b>Gallery</b>
+        </p>
       </section>
       <section aria-labelledby="g-icons">
         <h2 id="g-icons">Icons</h2>

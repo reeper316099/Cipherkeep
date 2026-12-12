@@ -179,7 +179,7 @@ export function Shell() {
           <span className="path" aria-hidden="true">
             ~/cipherkeep/<b>{screenName(loc.pathname)}</b>
           </span>
-          <span style={{ flex: 1 }} />
+          <span className="u-fill" />
           <button className="cmdk" onClick={() => setPalette(true)} aria-label="Open command palette">
             <IconSearch />
             <span className="cmdk-label">Jump to or run…</span>

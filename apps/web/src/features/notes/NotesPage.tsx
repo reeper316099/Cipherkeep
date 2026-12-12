@@ -128,7 +128,7 @@ export function NotesPage() {
               <span className="chip">{n.kind}</span>
               <span>{n.folder || '(root)'}</span>
               {n.favorite && (
-                <span style={{ color: 'var(--warning)' }}>
+                <span className="u-warn">
                   <IconStar on />
                 </span>
               )}

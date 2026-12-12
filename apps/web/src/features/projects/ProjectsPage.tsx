@@ -236,8 +236,8 @@ function ProjectEditor({ project }: { project: Project }) {
           )}
         </span>
       </label>
-      <section className="stack" style={{ gap: 6 }}>
-        <h2 style={{ margin: 0 }}>Notes</h2>
+      <section className="stack u-gap-sm">
+        <h2 className="u-m0">Notes</h2>
         <MarkdownEditor
           label="Project notes"
           value={p.notes}

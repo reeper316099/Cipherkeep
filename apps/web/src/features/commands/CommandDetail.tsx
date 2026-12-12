@@ -78,9 +78,9 @@ export function CommandDetail({ cmd }: { cmd: Command }) {
         >
           ←
         </button>
-        <div className="grow stack" style={{ gap: 6 }}>
+        <div className="grow stack u-gap-sm">
           <h1>{cmd.name}</h1>
-          <div className="rowflex" style={{ gap: 6 }}>
+          <div className="rowflex u-gap-sm">
             {cmd.category && <span className="chip">{cmd.category}</span>}
             <span
               className={`chip risk-${cmd.risk}`}
@@ -113,7 +113,7 @@ export function CommandDetail({ cmd }: { cmd: Command }) {
           </div>
           {cmd.explanation && <div className="muted">{cmd.explanation}</div>}
         </div>
-        <div className="rowflex" style={{ gap: 6 }}>
+        <div className="rowflex u-gap-sm">
           <button
             className="btn primary"
             onClick={() => copy(primaryExample(cmd), 'Copied')}
@@ -165,7 +165,7 @@ export function CommandDetail({ cmd }: { cmd: Command }) {
           <button className="btn" onClick={() => nav(`/study?command=${cmd.id}`)}>
             Practice this
           </button>
-          <span className="faint" style={{ fontSize: 12 }}>
+          <span className="faint u-text-sm">
             practiced {cmd.practiceCount}×
             {cmd.lastPracticedAt
               ? ` · last ${new Date(cmd.lastPracticedAt).toLocaleDateString()}`
@@ -282,7 +282,7 @@ export function CommandDetail({ cmd }: { cmd: Command }) {
       {(relConcepts.length > 0 || relLabs.length > 0) && (
         <section>
           <h2>Related</h2>
-          <div className="rowflex" style={{ gap: 6 }}>
+          <div className="rowflex u-gap-sm">
             {relConcepts.map((c) => (
               <Link key={c.id} className="chip" to={`/concepts/${c.id}`}>
                 📚 {c.title}

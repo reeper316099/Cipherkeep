@@ -124,7 +124,7 @@ export function Dashboard() {
               <div className="mono" style={{ fontSize: 26, fontWeight: 700 }}>
                 {o.study.due}
               </div>
-              <div className="faint" style={{ fontSize: 12 }}>
+              <div className="faint u-text-sm">
                 cards due{o.study.newAvailable > 0 ? ` · ${o.study.newAvailable} new` : ''}
               </div>
             </div>
@@ -166,7 +166,7 @@ export function Dashboard() {
           </section>
         )}
 
-        <div className="span-12 kpis" style={{ margin: 0 }}>
+        <div className="span-12 kpis u-m0">
           {[
             [
               'Commands mastered',

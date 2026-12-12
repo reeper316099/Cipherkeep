@@ -93,10 +93,10 @@ export function SecurityCard() {
 
   return (
     <section className="card" aria-label="Encryption">
-      <h2 style={{ margin: 0, fontSize: 14 }}>Encryption</h2>
+      <h2 className="u-m0-md">Encryption</h2>
       {!enabled ? (
         <>
-          <span className="faint" style={{ fontSize: 12 }}>
+          <span className="faint u-text-sm">
             Optional. Encrypts your notes, commands, progress and backups on this computer (AES-256)
             so they cannot be read from the data folder without your passphrase. It does not hide
             anything while the app is unlocked.
@@ -127,7 +127,7 @@ export function SecurityCard() {
               Turn off…
             </button>
           </div>
-          <span className="faint" style={{ fontSize: 12 }}>
+          <span className="faint u-text-sm">
             Exports you create are plain files by design. Keep them somewhere safe.
           </span>
         </>
@@ -151,7 +151,7 @@ export function SecurityCard() {
           <form id="vault-form" className="stack" onSubmit={submit}>
             {panel === 'enable' && (
               <>
-                <p style={{ margin: 0 }}>
+                <p className="u-m0">
                   <b>
                     If you lose both your passphrase and the recovery key, your data cannot be
                     recovered.
@@ -215,7 +215,7 @@ export function SecurityCard() {
             )}
             {(panel === 'recovery' || panel === 'disable') && (
               <>
-                <p style={{ margin: 0 }}>
+                <p className="u-m0">
                   {panel === 'recovery'
                     ? 'The current recovery key stops working as soon as you make a new one.'
                     : 'Your library is decrypted back to plain files. Backups made while encryption was on stay encrypted and need your passphrase to restore.'}
@@ -271,7 +271,7 @@ function RecoveryKeyDialog({ value, onDone }: { value: string; onDone: () => voi
       }
     >
       <div className="stack">
-        <p style={{ margin: 0 }}>
+        <p className="u-m0">
           This is the only way back in if you forget your passphrase. It is shown once. Write it
           down or save it in a password manager, and keep it away from this computer.
         </p>

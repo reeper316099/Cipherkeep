@@ -49,11 +49,11 @@ export function QuestionsPage() {
   return (
     <div className="pad">
       <div className="rowflex" style={{ marginBottom: 'var(--space-4)' }}>
-        <h1 className="page-title" style={{ margin: 0 }}>
+        <h1 className="page-title u-m0">
           Open questions
         </h1>
-        <span style={{ flex: 1 }} />
-        <label className="rowflex" style={{ gap: 6 }}>
+        <span className="u-fill" />
+        <label className="rowflex u-gap-sm">
           <input
             type="checkbox"
             checked={showDone}

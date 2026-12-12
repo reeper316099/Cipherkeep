@@ -249,7 +249,7 @@ function SnippetEditor({ snippet }: { snippet: Snippet }) {
           </button>
         </span>
       </label>
-      <section className="stack" style={{ gap: 6 }}>
+      <section className="stack u-gap-sm">
         <h2>Code</h2>
         {editing ? (
           <textarea

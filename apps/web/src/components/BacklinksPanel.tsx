@@ -16,7 +16,7 @@ function Group({ title, items }: { title: string; items: LinkRef[] }) {
   return (
     <div>
       <h2>{title}</h2>
-      <div className="rowflex" style={{ gap: 6 }}>
+      <div className="rowflex u-gap-sm">
         {items.map((l) => (
           <Link
             key={`${l.id}${l.kind}`}
@@ -41,7 +41,7 @@ export function BacklinksPanel({ id }: { id: string }) {
       <Group title="Linked from (backlinks)" items={back.data ?? []} />
       <Group title="Links to" items={out.data ?? []} />
       {none && (
-        <span className="faint" style={{ fontSize: 12.5 }}>
+        <span className="faint u-text-sm">
           No links yet. Use [[Title]] or [[cmd:ls]] in text, or pick related items.
         </span>
       )}

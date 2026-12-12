@@ -11,11 +11,11 @@ export function AboutDialog({ version, onClose }: { version: string; onClose: ()
             {APP_NAME} {version}
           </b>
         </div>
-        <p className="muted" style={{ margin: 0 }}>
+        <p className="muted u-m0">
           Offline, local-first notes and practice for cybersecurity learning. MIT licensed. No telemetry and no
           accounts; your library stays on this computer.
         </p>
-        <p className="faint" style={{ margin: 0 }}>
+        <p className="faint u-m0">
           Third-party licenses are listed in THIRD-PARTY-LICENSES.md in the project repository.
         </p>
       </div>

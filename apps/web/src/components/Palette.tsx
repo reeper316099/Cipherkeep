@@ -178,7 +178,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
                 <div className="t">{it.title}</div>
                 {it.sub && <div className="s mono">{it.sub}</div>}
               </span>
-              <span className="faint" style={{ fontSize: 11 }}>
+              <span className="faint u-text-xs">
                 {i === sel ? it.hint : ''}
               </span>
             </li>

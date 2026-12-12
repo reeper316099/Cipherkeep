@@ -126,7 +126,7 @@ export function ImportPage() {
       <h1 className="page-title">{SCREEN.importExport}</h1>
       <div className="settings-grid" style={{ maxWidth: 820 }}>
         <section className="card">
-          <p style={{ margin: 0 }} className="muted">
+          <p className="muted u-m0">
             Notion export (zip), a CSV, a Markdown vault zip, or a JSON backup. Nothing is written
             until you confirm; every import takes a backup first and can be undone.
           </p>
@@ -157,7 +157,7 @@ export function ImportPage() {
             </label>
           </div>
           {err && (
-            <div role="alert" style={{ color: 'var(--danger)' }}>
+            <div className="u-danger" role="alert">
               {err}
             </div>
           )}
@@ -219,7 +219,7 @@ export function ImportPage() {
               {prev.items
                 .filter((i) => i.warnings.length)
                 .map((i) => (
-                  <div key={i.ref} className="faint" style={{ fontSize: 12 }}>
+                  <div key={i.ref} className="faint u-text-sm">
                     {i.title}: {i.warnings.map(plainWarning).join('; ')}
                   </div>
                 ))}
@@ -267,12 +267,12 @@ export function ImportPage() {
               </span>
             </div>
             {report.skipped.map((s, i) => (
-              <div key={i} className="faint" style={{ fontSize: 12 }}>
+              <div key={i} className="faint u-text-sm">
                 Skipped “{s.title}”: {plainWarning(s.reason)}
               </div>
             ))}
             {report.itemWarnings.map((w, i) => (
-              <div key={i} className="muted" style={{ fontSize: 12.5 }}>
+              <div key={i} className="muted u-text-sm">
                 <IconAlert /> {w.title}: {w.warnings.map(plainWarning).join('; ')}
               </div>
             ))}
@@ -293,11 +293,11 @@ export function ImportPage() {
         />
         <section className="card" aria-label="Export">
           <h2 style={{ margin: 0, fontSize: 15 }}>Export</h2>
-          <p className="muted" style={{ margin: 0 }}>
+          <p className="muted u-m0">
             Your data is already plain JSON and Markdown files in the data folder. These exports are
             for moving it elsewhere or keeping a copy.
           </p>
-          <label className="rowflex" style={{ gap: 6 }}>
+          <label className="rowflex u-gap-sm">
             <input type="checkbox" checked={priv} onChange={(e) => setPriv(e.target.checked)} />{' '}
             Include private lab writeups
           </label>
@@ -318,7 +318,7 @@ export function ImportPage() {
             </button>
           </div>
           <div className="rowflex" role="group" aria-label="CSV exports">
-            <span className="faint" style={{ fontSize: 12 }}>
+            <span className="faint u-text-sm">
               CSV:
             </span>
             {['commands', 'concepts', 'labs', 'projects', 'log', 'notes', 'snippets'].map((c) => (
