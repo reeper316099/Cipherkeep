@@ -13,3 +13,13 @@ Measured before any redesign work, on `main` at 48e1744 (release v1.3.0). Compar
 
 JavaScript checks (typecheck, lint, unit, e2e) only run in CI; the Go tests also run on the Mac. Screenshots come from the
 `Screenshots` workflow with invented demo data. The feature list this has to preserve is in `PARITY.md`.
+
+## After the redesign (CI build of e692042, macOS universal, ad-hoc signed, run from a scratch folder)
+
+| | Before | After |
+| --- | --- | --- |
+| macOS app size | 33 MB | 33 MB |
+| Time to first screen data (`scripts/smoke-app.mjs`) | 1587 ms | 1238 ms (one run; machine load varies) |
+| Smoke test (start, data, live update) | pass | pass |
+
+Not measured here: built UI size, 200% text zoom, a keyboard-only pass, the desktop menu by hand.
