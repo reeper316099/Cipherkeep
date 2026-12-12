@@ -12,17 +12,17 @@ interface Props {
  * "Copy details" puts the technical message on the clipboard; nothing is sent anywhere.
  */
 export class ErrorBoundary extends Component<Props, { error: Error | null; copied: boolean }> {
-  state = { error: null as Error | null, copied: false };
+  override state = { error: null as Error | null, copied: false };
 
   static getDerivedStateFromError(error: Error) {
     return { error, copied: false };
   }
 
-  componentDidUpdate(prev: Props) {
+  override componentDidUpdate(prev: Props) {
     if (this.state.error && prev.resetKey !== this.props.resetKey) this.setState({ error: null });
   }
 
-  componentDidCatch(_error: Error, _info: ErrorInfo) {
+  override componentDidCatch(_error: Error, _info: ErrorInfo) {
     // Deliberately no logging or reporting: Cipherkeep sends nothing off this computer.
   }
 
@@ -37,7 +37,7 @@ export class ErrorBoundary extends Component<Props, { error: Error | null; copie
     }
   };
 
-  render() {
+  override render() {
     if (!this.state.error) return this.props.children;
     return (
       <div className="pad">
