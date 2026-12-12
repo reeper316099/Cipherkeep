@@ -102,7 +102,7 @@ test('the main flows still work: archive and undo, delete dialog, help, theme an
 
     // --- delete asks first, names the item, and Cancel keeps it ---
     const snip = await seed(page, 'snippets', { title: 'E2E parity snippet', code: 'echo hi', language: 'bash' });
-    await page.evaluate((id) => (window.location.hash = `#/snippets/${snip.id}`), snip.id);
+    await page.evaluate((id) => (window.location.hash = `#/snippets/${id}`), snip.id);
     await page.getByRole('button', { name: 'Delete', exact: true }).click();
     const ask = page.getByRole('dialog', { name: 'Delete E2E parity snippet?' });
     await expect(ask).toContainText('cannot be undone');
