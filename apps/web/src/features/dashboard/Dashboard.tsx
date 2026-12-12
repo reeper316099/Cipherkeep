@@ -15,7 +15,7 @@ import {
 } from 'recharts';
 import { APP_NAME } from '@cipherkeep/shared';
 import { IconFlame } from '../../components/Icons';
-import { Loading } from '../../components/ui';
+import { EmptyState, Loading } from '../../components/ui';
 import { buildHeatGrid } from '../../lib/heatmap';
 import { useOverview, useTokens, type Overview } from '../../lib/overview';
 
@@ -184,6 +184,12 @@ export function Dashboard() {
 
         <section className="card panel span-7" aria-label="Skill map">
           <h2>Skill map</h2>
+          {ranked.every((s) => s.score === 0) ? (
+            <EmptyState
+              title="No skills scored yet"
+              hint="Study concepts, practice commands and finish labs, and each domain fills in here."
+            />
+          ) : (
           <div style={{ width: '100%', height: 320 }}>
             <ResponsiveContainer>
               <RadarChart data={radar} outerRadius="70%">
@@ -201,6 +207,7 @@ export function Dashboard() {
               </RadarChart>
             </ResponsiveContainer>
           </div>
+          )}
         </section>
 
         <section className="card panel span-5 bars" aria-label="Domain scores">

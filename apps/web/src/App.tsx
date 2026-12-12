@@ -5,7 +5,7 @@ import { CommandLibrary } from './features/commands/CommandLibrary';
 import { ConceptsPage } from './features/concepts/ConceptsPage';
 import { GraphPage } from './features/graph/GraphPage';
 import { Dashboard } from './features/dashboard/Dashboard';
-import { ComingSoon } from './features/Home';
+import { NotFound } from './features/Home';
 import { LabsPage } from './features/labs/LabsPage';
 import { LogPage } from './features/log/LogPage';
 import { NotesPage } from './features/notes/NotesPage';
@@ -67,7 +67,7 @@ export function App() {
                 }
               />
             ) : null}
-            <Route path="*" element={<ComingSoon title="Not found" milestone="—" />} />
+            <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
       </VaultGate>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { APP_NAME } from '@cipherkeep/shared';
+import { EmptyState } from '../components/ui';
 import { useCommands, useMeta } from '../lib/queries';
 
 export function Home() {
@@ -52,15 +53,21 @@ export function Home() {
   );
 }
 
-export function ComingSoon({ title, milestone }: { title: string; milestone: string }) {
+/** Shown for any address the app does not have a screen for. */
+export function NotFound() {
   return (
     <div className="pad">
-      <h1 className="page-title">{title}</h1>
-      <div className="card empty">
-        <h3>Not built yet</h3>
-        <span>
-          This screen arrives in {milestone}. Your data is already stored and searchable (⌘K).
-        </span>
+      <h1 className="page-title">Page not found</h1>
+      <div className="card">
+        <EmptyState
+          title="There is nothing at this address"
+          hint="The link may be old, or the item may have been deleted."
+          action={
+            <Link className="btn primary" to="/">
+              Go to Home
+            </Link>
+          }
+        />
       </div>
     </div>
   );
