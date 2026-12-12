@@ -1873,7 +1873,7 @@ kbd,
   display: inline-block;
   width: 0.55em;
   height: 1em;
-  margin-left: 3px;
+  margin-left: 4px;
   vertical-align: text-bottom;
   background: var(--primary);
   animation: caret 1s steps(1, end) 6;
