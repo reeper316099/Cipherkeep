@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Dialog } from '../../components/Dialog';
 import { api, type Settings } from '../../lib/api';
 import { keys, useSaveSettings, useSettings } from '../../lib/queries';
-import { ACCENT_PRESETS } from '../../lib/theme';
+import { ACCENT_PRESETS, DEFAULT_ACCENT } from '../../lib/theme';
 import { useUI } from '../../lib/store';
 import { SecurityCard } from '../vault/SecurityCard';
 
@@ -75,8 +75,8 @@ export function SettingsPage() {
               ))}
               <input
                 type="color"
-                aria-label="Custom accent colour"
-                value={/^#[0-9a-f]{6}$/i.test(custom || s.accent) ? custom || s.accent : '#fbbf24'}
+                aria-label="Custom accent color"
+                value={/^#[0-9a-f]{6}$/i.test(custom || s.accent) ? custom || s.accent : DEFAULT_ACCENT}
                 onChange={(e) => (setCustom(e.target.value), upd({ accent: e.target.value }))}
               />
             </div>

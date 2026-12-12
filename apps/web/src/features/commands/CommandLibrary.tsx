@@ -36,7 +36,7 @@ function Row({
       </span>
       <span className="meta">
         {c.favorite && (
-          <span title="Favourite" style={{ color: 'var(--warning)' }}>
+          <span title="Favorite" style={{ color: 'var(--warning)' }}>
             <IconStar on />
           </span>
         )}
@@ -262,8 +262,8 @@ export function CommandLibrary() {
             className="btn"
             aria-pressed={f.favorite}
             onClick={() => set({ favorite: !f.favorite })}
-            title="Favourites only"
-            aria-label="Favourites only"
+            title="Favorites only"
+            aria-label="Favorites only"
           >
             <IconStar on={f.favorite} />
           </button>

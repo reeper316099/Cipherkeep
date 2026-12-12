@@ -123,7 +123,7 @@ export function CommandDetail({ cmd }: { cmd: Command }) {
           </button>
           <button
             className="btn icon"
-            aria-label={cmd.favorite ? 'Remove favourite' : 'Add favourite'}
+            aria-label={cmd.favorite ? 'Remove favorite' : 'Add favorite'}
             aria-pressed={cmd.favorite}
             onClick={() => patch.mutate({ id: cmd.id, patch: { favorite: !cmd.favorite } })}
           >

@@ -1421,7 +1421,7 @@ kbd,
 .heat-cell {
   width: 11px;
   height: 11px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: var(--surface-3);
 }
 .heat-cell.out {

@@ -68,7 +68,7 @@ li a,
   background: var(--surface-3);
   border: 2px solid transparent;
   background-clip: padding-box;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 .sr-only {
   position: absolute;

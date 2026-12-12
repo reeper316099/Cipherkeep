@@ -9,6 +9,22 @@ export const ACCENT_PRESETS = [
   { name: 'Green', value: '#4ade80' },
 ];
 
+/** The accent a new library starts with (also the Go default in go/internal/domain/config.go). */
+export const DEFAULT_ACCENT = '#fbbf24';
+
+/** Colors that tell the graph's item types apart. They are categories, not theme colors, so they do not follow the accent. */
+export const CATEGORY_COLORS: Record<string, string> = {
+  commands: '#38e8c6',
+  concepts: '#8b5cf6',
+  labs: '#fb7185',
+  projects: '#fbbf24',
+  log: '#22d3ee',
+  notes: '#4ade80',
+  snippets: '#f472b6',
+};
+/** Used for an item type the graph does not know. */
+export const UNKNOWN_CATEGORY_COLOR = '#888888';
+
 export function hexToRgb(hex: string): [number, number, number] | null {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   if (!m) return null;
@@ -43,7 +59,7 @@ export function applyTheme(
     typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
   root.dataset.theme = resolveTheme(s.theme, dark);
   root.dataset.density = s.density;
-  const rgb = hexToRgb(s.accent) ?? hexToRgb('#fbbf24')!;
+  const rgb = hexToRgb(s.accent) ?? hexToRgb(DEFAULT_ACCENT)!;
   root.style.setProperty('--accent', `rgb(${rgb.join(' ')})`);
   root.style.setProperty('--accent-rgb', rgb.join(' '));
   root.style.setProperty('--on-accent', onAccent(s.accent));

@@ -44,7 +44,7 @@ for (const file of walk(SRC)) {
     } else {
       if (/\bconsole\.(log|debug|info|warn|error)\(/.test(line)) warn('console output left in', file, n, line);
       if (/\b(TODO|FIXME|lorem ipsum)\b/i.test(line)) warn('TODO or placeholder text', file, n, line);
-      if (/(favourite|colour|behaviour|centre)/i.test(line) && !/^\s*(\/\/|\*)/.test(line) && !/\bclassName|data-/.test(line))
+      if (/(favourite|colour|behaviour|centre)/i.test(line) && !/^\s*(\/\/|\/\*|\*)/.test(line) && !/\bclassName|data-/.test(line))
         warn('British spelling (the app uses American)', file, n, line);
       if (/['"`>]\s*(undefined|null|NaN)\s*['"`<]/.test(line)) warn('"undefined", "null" or "NaN" as text', file, n, line);
     }

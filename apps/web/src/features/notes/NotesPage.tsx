@@ -228,7 +228,7 @@ function NoteEditor({ note }: { note: Note }) {
         <button
           className="btn icon"
           aria-pressed={n.favorite}
-          aria-label="Favourite"
+          aria-label="Favorite"
           onClick={() => set('favorite', !n.favorite)}
         >
           <IconStar on={n.favorite} />

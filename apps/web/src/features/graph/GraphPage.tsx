@@ -1,3 +1,4 @@
+import { CATEGORY_COLORS, UNKNOWN_CATEGORY_COLOR } from '../../lib/theme';
 import { Loading } from '../../components/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -17,16 +18,6 @@ interface Graph {
   nodes: GNodeData[];
   edges: { source: string; target: string; kind: string }[];
 }
-
-const COLORS: Record<string, string> = {
-  commands: '#38e8c6',
-  concepts: '#8b5cf6',
-  labs: '#fb7185',
-  projects: '#fbbf24',
-  log: '#22d3ee',
-  notes: '#4ade80',
-  snippets: '#f472b6',
-};
 
 export function GraphPage() {
   const nav = useNavigate();
@@ -113,7 +104,7 @@ export function GraphPage() {
       const P = toScreen(p);
       const r = 4 + Math.min(10, Math.sqrt(n.degree) * 2.2);
       g.globalAlpha = match && !match.has(n.id) ? 0.2 : 1;
-      g.fillStyle = COLORS[n.type] ?? '#888';
+      g.fillStyle = CATEGORY_COLORS[n.type] ?? UNKNOWN_CATEGORY_COLOR;
       g.beginPath();
       g.arc(P.x, P.y, r, 0, Math.PI * 2);
       g.fill();
@@ -182,7 +173,7 @@ export function GraphPage() {
             key={c}
             className="chip"
             style={{
-              borderColor: types.includes(c) ? COLORS[c] : undefined,
+              borderColor: types.includes(c) ? CATEGORY_COLORS[c] : undefined,
               opacity: types.includes(c) ? 1 : 0.5,
             }}
             aria-pressed={types.includes(c)}
@@ -195,7 +186,7 @@ export function GraphPage() {
                 width: 8,
                 height: 8,
                 borderRadius: '50%',
-                background: COLORS[c],
+                background: CATEGORY_COLORS[c],
                 display: 'inline-block',
               }}
             />{' '}
