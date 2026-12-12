@@ -19,7 +19,7 @@ ellipses, one word per concept (Delete = gone for good, Archive = recoverable).
 | P-06 | Home | Hierarchy | With nothing due, the primary button is still "Start review". | screenshot 11-home-dark | S2 | Quiet the button and offer the next real action when 0 are due | needs-approval |
 | P-07 | Home | States | Skill map and 13 domain bars show no empty state on a fresh library. | screenshot 11-home-dark | S2 | Empty state that says what fills them | open |
 | P-08 | Import | Microcopy | Report warnings read like internals ("Is: unresolved labs relation", "computed natively"). | screenshot 09-import-report-dark | S2 | Rewrite in plain words | open |
-| P-09 | Import | Consistency | Native "Choose File" control is unstyled; ellipses mix "..." and "…". | screenshot 09-import-report-dark | S2 | Styled file button, one ellipsis style | open |
+| P-09 | Import | Consistency | Native "Choose File" control is unstyled; ellipses mix "..." and "…". | screenshot 09-import-report-dark | S2 | Styled file button, one ellipsis style | fixed (phase 3, file button) |
 | P-10 | Settings | Consistency | Lowercase options ("dark", "comfortable") next to Title Case labels; narrow column. | screenshot 33-settings-dark | S3 | Sentence case options; align the layout | open |
 | P-11 | Nav, pages | Consistency | "Import / Export" vs "Import & export"; "Knowledge Graph" vs "Graph". | `Shell.tsx`, `go/app/app.go:256` | S3 | One name per screen in nav, title and menu | fixed (phase 2) |
 | P-12 | Whole app | Consistency | British "favourite" mixed with American spelling. | `CommandDetail.tsx:126` and others | S3 | American spelling throughout | fixed (phase 2) |

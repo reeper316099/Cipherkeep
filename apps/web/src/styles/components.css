@@ -1556,3 +1556,25 @@ kbd,
 .kpi:hover {
   border-color: var(--accent);
 }
+
+/* File picker button (FileButton): the hidden input is the focus target, so the ring shows on the label. */
+.file-btn {
+  cursor: pointer;
+}
+.file-btn:has(input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.file-btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* A button that is working: shows a spinner-free busy look and ignores clicks. */
+.btn[aria-busy='true'] {
+  opacity: 0.7;
+  cursor: progress;
+  pointer-events: none;
+}
+.error-state .empty-icon {
+  color: var(--danger);
+}

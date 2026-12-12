@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import * as I from '../../components/Icons';
-import { EmptyState, Loading } from '../../components/ui';
+import { EmptyState, ErrorState, FileButton, Loading } from '../../components/ui';
 
 // Development-only page (#/gallery): every shared control in one place, to check a change against all of them in both
 // themes. It is not part of release builds (see App.tsx).
@@ -23,6 +23,11 @@ export default function Gallery() {
           <button className="btn" disabled>
             Disabled
           </button>
+          <button className="btn" aria-busy="true">
+            Busy
+          </button>
+          <FileButton label="Choose file…" onPick={() => undefined} />
+          <FileButton label="Choose file…" disabled onPick={() => undefined} />
           <button className="btn icon" aria-label="Add">
             <I.IconPlus />
           </button>
@@ -72,6 +77,13 @@ export default function Gallery() {
           </div>
           <div className="card">
             <Loading />
+          </div>
+          <div className="card">
+            <ErrorState
+              title="Couldn’t load this"
+              hint="Your data is safe. Try again, or restart the app if it keeps happening."
+              action={<button className="btn">Try again</button>}
+            />
           </div>
         </div>
       </section>

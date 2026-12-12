@@ -1,3 +1,4 @@
+import { FileButton } from '../../components/ui';
 import { SCREEN } from '../../lib/copy';
 import { IconAlert } from '../../components/Icons';
 import { useQueryClient } from '@tanstack/react-query';
@@ -116,12 +117,12 @@ export function ImportPage() {
             until you confirm; every import takes a backup first and can be undone.
           </p>
           <div className="rowflex">
-            <input
+            <FileButton
               ref={file}
-              type="file"
+              label="Choose file…"
+              ariaLabel="Choose file to import"
               accept=".zip,.csv,.md,.json"
-              aria-label="Choose file to import"
-              onChange={(e) => onFile(e.target.files?.[0])}
+              onPick={onFile}
               disabled={busy}
             />
             <label className="rowflex">
