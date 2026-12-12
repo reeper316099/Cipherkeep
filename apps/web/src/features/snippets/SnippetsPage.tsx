@@ -139,7 +139,6 @@ function SnippetEditor({ snippet }: { snippet: Snippet }) {
   const toast = useUI((s) => s.toast);
   const { draft, set, dirty, reset, markSaved } = useDraft(snippet);
   const [editing, setEditing] = useState(!snippet.code && !snippet.filePath);
-  const [confirm, setConfirm] = useState(false);
   const s = draft ?? snippet;
   const bridge = (window as unknown as { cipherkeep?: { revealInFolder?: (p: string) => void } })
     .cipherkeep;
@@ -277,12 +276,11 @@ function SnippetEditor({ snippet }: { snippet: Snippet }) {
         onSave={() => void save()}
         onRevert={reset}
         onDelete={async () => {
-          if (!confirm) return setConfirm(true);
           await m.remove.mutateAsync(snippet.id);
           toast(copy.deleted(snippet.title));
           nav('/snippets');
         }}
-        extra={confirm ? <span className="muted">Click Delete again to confirm</span> : null}
+        itemName={snippet.title}
       />
     </article>
   );

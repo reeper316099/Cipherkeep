@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { ConfirmDelete } from './ConfirmDelete';
 
 export function SaveBar({
   dirty,
@@ -6,15 +7,19 @@ export function SaveBar({
   onSave,
   onRevert,
   onDelete,
+  itemName = 'this item',
   extra,
 }: {
   dirty: boolean;
   saving?: boolean;
   onSave(): void;
   onRevert(): void;
-  onDelete?: () => void;
+  onDelete?: () => void | Promise<void>;
+  /** Named in the delete confirmation, for example the note's title. */
+  itemName?: string;
   extra?: React.ReactNode;
 }) {
+  const [asking, setAsking] = useState(false);
   useEffect(() => {
     const h = (e: BeforeUnloadEvent) => dirty && e.preventDefault();
     window.addEventListener('beforeunload', h);
@@ -35,9 +40,19 @@ export function SaveBar({
         </span>
       )}
       {onDelete && (
-        <button className="btn danger" style={{ marginLeft: 'auto' }} onClick={onDelete}>
+        <button className="btn danger" style={{ marginLeft: 'auto' }} onClick={() => setAsking(true)}>
           Delete
         </button>
+      )}
+      {asking && (
+        <ConfirmDelete
+          itemName={itemName}
+          onCancel={() => setAsking(false)}
+          onConfirm={() => {
+            setAsking(false);
+            void onDelete?.();
+          }}
+        />
       )}
     </div>
   );

@@ -251,7 +251,6 @@ function LogEditor({ entry }: { entry: LogEntry }) {
   const toast = useUI((s) => s.toast);
   const settings = useSettings();
   const { draft, set, dirty, reset, markSaved } = useDraft(entry);
-  const [confirm, setConfirm] = useState(false);
   const e = draft ?? entry;
   const parsed = parseTimeSpent(e.timeSpentRaw);
   const save = async () => {
@@ -372,12 +371,11 @@ function LogEditor({ entry }: { entry: LogEntry }) {
         onSave={() => void save()}
         onRevert={reset}
         onDelete={async () => {
-          if (!confirm) return setConfirm(true);
           await m.remove.mutateAsync(entry.id);
           toast(copy.deleted('entry'));
           nav('/log');
         }}
-        extra={confirm ? <span className="muted">Click Delete again to confirm</span> : null}
+        itemName="this log entry"
       />
     </article>
   );

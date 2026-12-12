@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { APP_NAME } from '@cipherkeep/shared';
 import { useHotkeys } from '../lib/hotkeys';
 import { useOverview } from '../lib/overview';
 import { useLiveEvents, useMeta, useSaveSettings, useSettings } from '../lib/queries';
+import { ErrorBoundary } from './ErrorBoundary';
 import { SCREEN } from '../lib/copy';
 import { useUI } from '../lib/store';
 import { CommandEditor } from '../features/commands/CommandEditor';
+import { AboutDialog } from './AboutDialog';
 import { HelpDialog } from './HelpDialog';
+import { zoomBy } from '../lib/zoom';
 import {
   IconBook,
   IconCalendar,
@@ -49,6 +52,8 @@ export function Shell() {
   const meta = useMeta();
   const overview = useOverview();
   const nav = useNavigate();
+  const loc = useLocation();
+  const [about, setAbout] = useState<string | null>(null);
   const settings = useSettings();
   const save = useSaveSettings();
   useLiveEvents();
@@ -80,12 +85,14 @@ export function Shell() {
         if (action.startsWith('nav:')) nav(action.slice(4));
         else if (action === 'palette') setPalette(true);
         else if (action === 'help') setHelp(true);
+        else if (action.startsWith('about:')) setAbout(action.slice(6));
+        else if (action.startsWith('zoom-')) zoomBy(action);
         else if (action === 'new-command') {
           nav('/commands');
           setEditor({ mode: 'create' });
         }
       }),
-    [nav, setPalette, setHelp, setEditor],
+    [nav, setPalette, setHelp, setEditor, setAbout],
   );
 
   const s = settings.data;
@@ -177,11 +184,15 @@ export function Shell() {
           </button>
         </header>
         <main className="page" style={{ padding: 0, overflow: 'hidden' }} id="main" tabIndex={-1}>
-          <Outlet />
+          {/* A crash on one screen shows a message here and leaves the sidebar working. */}
+          <ErrorBoundary resetKey={loc.pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
       {paletteOpen && <Palette onClose={() => setPalette(false)} />}
       {helpOpen && <HelpDialog onClose={() => setHelp(false)} />}
+      {about !== null && <AboutDialog version={about} onClose={() => setAbout(null)} />}
       {editor && <CommandEditor editor={editor} onClose={() => setEditor(null)} />}
       <Toasts />
     </div>

@@ -135,7 +135,6 @@ function ProjectEditor({ project }: { project: Project }) {
   const toast = useUI((s) => s.toast);
   const settings = useSettings();
   const { draft, set, dirty, reset, markSaved } = useDraft(project);
-  const [confirm, setConfirm] = useState(false);
   const p = draft ?? project;
   const save = async () => {
     if (!draft) return;
@@ -255,12 +254,11 @@ function ProjectEditor({ project }: { project: Project }) {
         onSave={() => void save()}
         onRevert={reset}
         onDelete={async () => {
-          if (!confirm) return setConfirm(true);
           await m.remove.mutateAsync(project.id);
           toast(copy.deleted(project.title));
           nav('/projects');
         }}
-        extra={confirm ? <span className="muted">Click Delete again to confirm</span> : null}
+        itemName={project.title}
       />
     </article>
   );

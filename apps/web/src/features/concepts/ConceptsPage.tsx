@@ -194,7 +194,6 @@ function ConceptDetail({ concept, template }: { concept: Concept; template: Temp
   const all = useEntities('concepts');
   const byId = useMemo(() => new Map((all.data ?? []).map((c) => [c.id, c])), [all.data]);
   const [revealed, setRevealed] = useState(false);
-  const [confirm, setConfirm] = useState(false);
 
   const c = draft ?? concept;
   const save = async () => {
@@ -512,12 +511,11 @@ function ConceptDetail({ concept, template }: { concept: Concept; template: Temp
             onSave={() => void save()}
             onRevert={reset}
             onDelete={async () => {
-              if (!confirm) return setConfirm(true);
               await m.remove.mutateAsync(c.id);
               toast(copy.deleted(c.title));
               nav('/concepts');
             }}
-            extra={confirm ? <span className="muted">Click Delete again to confirm</span> : null}
+            itemName={c.title}
           />
         </>
       )}

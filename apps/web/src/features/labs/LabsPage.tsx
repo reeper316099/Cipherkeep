@@ -359,7 +359,6 @@ function LabEditor({
     redactions: number;
     invalidPatterns: string[];
   } | null>(null);
-  const [confirm, setConfirm] = useState(false);
   const l = draft ?? lab;
 
   const save = async () => {
@@ -589,12 +588,11 @@ function LabEditor({
           onSave={() => void save()}
           onRevert={reset}
           onDelete={async () => {
-            if (!confirm) return setConfirm(true);
             await m.remove.mutateAsync(lab.id);
             toast(copy.deleted(lab.title));
             onClose();
           }}
-          extra={confirm ? <span className="muted">Click Delete again to confirm</span> : null}
+          itemName={lab.title}
         />
       </div>
       {out && (

@@ -184,7 +184,6 @@ function NoteEditor({ note }: { note: Note }) {
   const settings = useSettings();
   const all = useEntities('notes');
   const { draft, set, dirty, reset, markSaved } = useDraft(note);
-  const [confirm, setConfirm] = useState(false);
   const n = draft ?? note;
   const folders = useMemo(
     () => [...new Set((all.data ?? []).map((x) => x.folder))].sort(),
@@ -298,12 +297,11 @@ function NoteEditor({ note }: { note: Note }) {
         onSave={() => void save()}
         onRevert={reset}
         onDelete={async () => {
-          if (!confirm) return setConfirm(true);
           await m.remove.mutateAsync(note.id);
           toast(copy.deleted(note.title));
           nav('/notes');
         }}
-        extra={confirm ? <span className="muted">Click Delete again to confirm</span> : null}
+        itemName={note.title}
       />
     </article>
   );

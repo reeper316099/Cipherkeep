@@ -284,6 +284,10 @@ func (a *App) menu() *menu.Menu {
 	view := m.AddSubmenu("View")
 	// Ctrl/⌘+K is handled by the page itself (registering it here too would toggle the palette twice).
 	view.AddText("Command Palette (Ctrl/⌘ + K)", nil, on("palette"))
+	view.AddSeparator()
+	view.AddText("Zoom in", keys.CmdOrCtrl("+"), on("zoom-in"))
+	view.AddText("Zoom out", keys.CmdOrCtrl("-"), on("zoom-out"))
+	view.AddText("Actual size", keys.CmdOrCtrl("0"), on("zoom-reset"))
 	g := m.AddSubmenu("Go")
 	for _, item := range goMenu {
 		var acc *keys.Accelerator
@@ -298,5 +302,15 @@ func (a *App) menu() *menu.Menu {
 	help := m.AddSubmenu("Help")
 	help.AddText("Keyboard Shortcuts", nil, on("help"))
 	help.AddText("Show Data Folder", nil, func(*menu.CallbackData) { a.OpenDataFolder() })
+	help.AddText("Report an Issue…", nil, func(*menu.CallbackData) {
+		if a.ctx != nil {
+			wr.BrowserOpenURL(a.ctx, "https://github.com/reeper316099/Cipherkeep/issues")
+		}
+	})
+	if !isMac {
+		// macOS has its own About item in the application menu.
+		help.AddSeparator()
+		help.AddText("About Cipherkeep", nil, on("about:"+version))
+	}
 	return m
 }

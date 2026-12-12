@@ -90,6 +90,8 @@ export function Dashboard() {
     week: fmtDay(w.week),
     hours: Math.round((w.minutes / 60) * 10) / 10,
   }));
+  // With nothing due and nothing new, the main action is to add something to study, not an empty review.
+  const nothingToReview = o.study.due === 0 && o.study.newAvailable === 0;
   const ranked = [...o.skillMap].sort((a, b) => b.score - a.score);
   const tooltipStyle = {
     background: tk.surface,
@@ -126,13 +128,20 @@ export function Dashboard() {
                 cards due{o.study.newAvailable > 0 ? ` · ${o.study.newAvailable} new` : ''}
               </div>
             </div>
-            <Link
-              className="btn primary"
-              style={{ fontSize: 16, padding: '12px 22px' }}
-              to="/study"
-            >
-              Start review
-            </Link>
+            {nothingToReview ? (
+              <>
+                <Link className="btn" to="/study">
+                  Start review
+                </Link>
+                <Link className="btn primary lg" to="/notes">
+                  Add a note
+                </Link>
+              </>
+            ) : (
+              <Link className="btn primary lg" to="/study">
+                Start review
+              </Link>
+            )}
           </div>
         </section>
 

@@ -1,3 +1,4 @@
+import { ConfirmDelete } from '../../components/ConfirmDelete';
 import { copy } from '../../lib/copy';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -26,7 +27,7 @@ export function CommandEditor({
     editor.mode === 'edit' ? commands.data?.find((c) => c.id === editor.id) : undefined;
   const [d, setD] = useState<CommandDraft>(emptyDraft());
   const [err, setErr] = useState('');
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [asking, setAsking] = useState(false);
   useEffect(() => {
     if (existing) setD(draftFrom(existing));
   }, [existing?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -52,7 +53,6 @@ export function CommandEditor({
 
   const remove = async () => {
     if (!existing) return;
-    if (!confirmDelete) return setConfirmDelete(true);
     await api(`/commands/${existing.id}`, { method: 'DELETE' });
     void qc.invalidateQueries({ queryKey: keys.all('commands') });
     void qc.invalidateQueries({ queryKey: keys.meta });
@@ -73,9 +73,9 @@ export function CommandEditor({
               type="button"
               className="btn danger"
               style={{ marginRight: 'auto' }}
-              onClick={remove}
+              onClick={() => setAsking(true)}
             >
-              {confirmDelete ? 'Click again to delete forever' : 'Delete'}
+              Delete
             </button>
           )}
           {err && (
@@ -233,6 +233,13 @@ export function CommandEditor({
           />
         </label>
       </form>
+      {asking && existing && (
+        <ConfirmDelete
+          itemName={existing.name}
+          onCancel={() => setAsking(false)}
+          onConfirm={() => void remove()}
+        />
+      )}
     </Dialog>
   );
 }
