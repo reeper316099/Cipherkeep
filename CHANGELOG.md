@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **The Console redesign** (direction C in `docs/redesign/DIRECTIONS.md`): a 56 px icon rail that opens to labels
+  (remembered), a path-style top bar (`~/cipherkeep/Commands`) with a "Jump to or run…" bar, and a monospace voice for
+  titles and labels. Screens are grouped in the rail: study, build, data. Every screen was restyled; behavior and data are
+  unchanged.
+- Tighter radii (2, 3 and 6 px), denser Commands rows, stat tiles with an accent line, a caret that blinks after the screen
+  name when you arrive. Motion respects reduced motion.
+- Design system: tokens for radii, shell sizes and the monospace voice; the consistency lint now also rejects literal radii and
+  odd spacing; `tool/contrast-report.mjs` checks 15 text pairs in both themes (`docs/redesign/CONTRAST.md`).
+
+### Added
+
+- **Labs and CTFs: a tab per platform** (picoCTF, TryHackMe, and any other you log) with a sub-tab per type of challenge
+  under it. They replace the Platform and Domain dropdowns and use each lab's existing Platform and Domain fields.
+- A parity end-to-end spec (`e2e/parity.spec.ts`) that checks every screen and the main flows after any visual change.
+
 ## 1.3.0 - 2026-12-11
 
 ### Changed
