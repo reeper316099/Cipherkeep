@@ -54,13 +54,13 @@
   --rail-w: 56px;
   --rail-w-open: 208px;
   --topbar-h: 42px;
-  --row-h: 44px;
+  --row-h: 40px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --dur: 140ms;
 }
 
 :root[data-density='compact'] {
-  --row-h: 34px;
+  --row-h: 32px;
   --space-3: 8px;
   --space-4: 12px;
   --text-md: 13px;

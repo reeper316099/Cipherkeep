@@ -1699,3 +1699,94 @@ kbd,
 .u-danger { color: var(--danger); }
 .u-mb-5 { margin-bottom: var(--space-5); }
 .u-break { word-break: break-all; }
+
+/* ---------- Console screens: Home and Commands ---------- */
+/* Home: a quiet hero, stat tiles with an accent line on top, tighter panels. */
+.hero {
+  padding: var(--space-4) var(--space-5);
+  border-left: 2px solid var(--primary);
+}
+.hero-title {
+  font: var(--weight-medium) var(--text-lg) / var(--leading-tight) var(--font-display);
+  letter-spacing: 0;
+}
+.hero-title::before {
+  content: '> ';
+  color: var(--accent-text);
+}
+.kpis {
+  gap: var(--space-3);
+}
+.kpi {
+  position: relative;
+  padding: var(--space-3) var(--space-4);
+  overflow: hidden;
+}
+.kpi::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--primary);
+  opacity: 0.7;
+}
+.kpi > :nth-child(2) {
+  font: var(--weight-medium) var(--text-xs) / 1.2 var(--font-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.kpi .n {
+  font: var(--weight-medium) var(--text-2xl) / 1.1 var(--mono);
+}
+.dash {
+  gap: var(--space-3);
+}
+.panel {
+  padding: var(--space-3) var(--space-4);
+}
+
+/* Commands: a denser list, a labelled filter row, a detail header like a man page. */
+.lib-tools {
+  padding: var(--space-2) var(--space-3);
+  gap: 6px;
+}
+.lib-tools .search .input {
+  height: 32px;
+  font-family: var(--mono);
+  font-size: var(--text-sm);
+}
+.lib-tools .search svg {
+  top: 8px;
+}
+.lib-tools .select {
+  font-family: var(--mono);
+  font-size: var(--text-xs);
+  min-height: 28px;
+}
+.row {
+  grid-template-columns: 104px minmax(0, 1fr) auto;
+  padding: 0 var(--space-3);
+}
+.row .name {
+  font-size: var(--text-sm);
+}
+.row .name::before {
+  content: '$ ';
+  color: var(--text-faint);
+  font-weight: 400;
+}
+.row .syntax {
+  font-size: var(--text-xs);
+}
+.detail {
+  padding: var(--space-4) var(--space-5);
+}
+.detail h1 {
+  font-family: var(--font-display);
+}
+.detail h1::before {
+  content: '$ ';
+  color: var(--accent-text);
+  font-weight: 400;
+}

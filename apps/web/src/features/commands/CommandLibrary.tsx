@@ -118,7 +118,7 @@ export function CommandLibrary() {
     return () => ro.disconnect();
   }, []);
 
-  const rowH = settings.data?.density === 'compact' ? 34 : 44;
+  const rowH = settings.data?.density === 'compact' ? 32 : 40;
   const cols = f.view === 'cards' ? Math.max(1, Math.floor((width - 16) / 250)) : 1;
   const rowsCount = Math.ceil(list.length / cols);
   const virt = useVirtualizer({
