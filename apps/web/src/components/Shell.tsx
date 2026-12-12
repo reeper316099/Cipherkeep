@@ -14,6 +14,7 @@ import { zoomBy } from '../lib/zoom';
 import {
   IconBook,
   IconCalendar,
+  IconChevron,
   IconCode,
   IconEye,
   IconFlask,
@@ -33,19 +34,41 @@ import {
 import { Palette } from './Palette';
 import { Toasts } from './Toasts';
 
-const NAV = [
+/** The rail, in three groups: what you study with, what you build, and data. Counts come from /meta. */
+const NAV_STUDY = [
   { to: '/', label: SCREEN.home, icon: <IconHome />, end: true },
   { to: '/study', label: SCREEN.review, icon: <IconStudy /> },
   { to: '/commands', label: SCREEN.commands, icon: <IconTerminal />, key: 'commands' },
   { to: '/concepts', label: SCREEN.concepts, icon: <IconBook />, key: 'concepts' },
+  { to: '/notes', label: SCREEN.notes, icon: <IconNote />, key: 'notes' },
+  { to: '/snippets', label: SCREEN.snippets, icon: <IconCode />, key: 'snippets' },
+];
+const NAV_BUILD = [
   { to: '/labs', label: SCREEN.labs, icon: <IconFlask />, key: 'labs' },
   { to: '/projects', label: SCREEN.projects, icon: <IconFolder />, key: 'projects' },
   { to: '/log', label: SCREEN.log, icon: <IconCalendar />, key: 'log' },
-  { to: '/notes', label: SCREEN.notes, icon: <IconNote />, key: 'notes' },
-  { to: '/snippets', label: SCREEN.snippets, icon: <IconCode />, key: 'snippets' },
-  { to: '/questions', label: SCREEN.questions, icon: <IconHelp /> },
   { to: '/graph', label: SCREEN.graph, icon: <IconGraph /> },
+  { to: '/questions', label: SCREEN.questions, icon: <IconHelp /> },
 ];
+const NAV_DATA = [
+  { to: '/import', label: SCREEN.importExport, icon: <IconImport /> },
+  { to: '/settings', label: SCREEN.settings, icon: <IconGear /> },
+];
+type NavItem = { to: string; label: string; icon: JSX.Element; end?: boolean; key?: string };
+
+/** The name of the current screen for the path in the top bar. */
+function screenName(pathname: string): string {
+  const first = pathname.split('/')[1] ?? '';
+  const names: Record<string, string> = {
+    '': SCREEN.home, study: SCREEN.review, commands: SCREEN.commands, concepts: SCREEN.concepts,
+    labs: SCREEN.labs, projects: SCREEN.projects, log: SCREEN.log, notes: SCREEN.notes,
+    snippets: SCREEN.snippets, questions: SCREEN.questions, graph: SCREEN.graph,
+    import: SCREEN.importExport, settings: SCREEN.settings,
+  };
+  return names[first] ?? 'Page not found';
+}
+
+const RAIL_KEY = 'ck.rail';
 
 export function Shell() {
   const { paletteOpen, setPalette, helpOpen, setHelp, editor, setEditor } = useUI();
@@ -54,6 +77,31 @@ export function Shell() {
   const nav = useNavigate();
   const loc = useLocation();
   const [about, setAbout] = useState<string | null>(null);
+  // The rail is icons only until you open it; the choice is remembered on this computer (a layout preference, nothing else).
+  const [railOpen, setRailOpen] = useState(() => {
+    try {
+      return localStorage.getItem(RAIL_KEY) === 'open';
+    } catch {
+      return false;
+    }
+  });
+  const toggleRail = () =>
+    setRailOpen((o) => {
+      try {
+        localStorage.setItem(RAIL_KEY, o ? 'closed' : 'open');
+      } catch {
+        /* storage unavailable: the rail just forgets */
+      }
+      return !o;
+    });
+  const renderNav = (items: NavItem[]) =>
+    items.map((n) => (
+      <NavLink key={n.to} to={n.to} end={n.end} aria-label={n.label} title={n.label}>
+        {n.icon}
+        <span>{n.label}</span>
+        {n.key && meta.data && <span className="count">{meta.data.counts[n.key] ?? 0}</span>}
+      </NavLink>
+    ));
   const settings = useSettings();
   const save = useSaveSettings();
   useLiveEvents();
@@ -98,48 +146,45 @@ export function Shell() {
   const s = settings.data;
   const dark = document.documentElement.dataset.theme !== 'light';
   return (
-    <div className="app">
+    <div className={`app${railOpen ? ' rail-open' : ''}`}>
       <a className="skip-link" href="#main">
         Skip to main content
       </a>
-      <aside className="sidebar" aria-label="Primary">
+      <aside className={`sidebar${railOpen ? ' open' : ''}`} aria-label="Primary">
         <div className="brand">
           <div className="brand-mark">ck</div>
-          <span>{APP_NAME}</span>
+          <span className="brand-name">{APP_NAME}</span>
         </div>
-        <nav className="nav">
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} aria-label={n.label}>
-              {n.icon}
-              <span>{n.label}</span>
-              {n.key && meta.data && <span className="count">{meta.data.counts[n.key] ?? 0}</span>}
-            </NavLink>
-          ))}
-          <div className="nav-label">Data</div>
-          <NavLink to="/import" aria-label={SCREEN.importExport}>
-            <IconImport />
-            <span>{SCREEN.importExport}</span>
-          </NavLink>
-          <NavLink to="/settings" aria-label={SCREEN.settings}>
-            <IconGear />
-            <span>{SCREEN.settings}</span>
-          </NavLink>
+        <nav className="nav" aria-label="Screens">
+          {renderNav(NAV_STUDY)}
+          <hr />
+          {renderNav(NAV_BUILD)}
         </nav>
-        <div className="sidebar-foot">
+        <nav className="nav sidebar-foot" aria-label="Data and settings">
+          {renderNav(NAV_DATA)}
           <button
-            className="btn"
-            onClick={() => setPalette(true)}
-            aria-label="Open command palette"
+            className="rail-toggle"
+            onClick={toggleRail}
+            aria-expanded={railOpen}
+            aria-label={railOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            title={railOpen ? 'Collapse sidebar' : 'Expand sidebar'}
           >
-            <IconSearch /> <span className="muted">Search</span>{' '}
-            <span style={{ marginLeft: 'auto' }}>
-              <kbd>⌘K</kbd>
-            </span>
+            <IconChevron />
+            <span>Collapse</span>
           </button>
-        </div>
+        </nav>
       </aside>
       <div className="main">
         <header className="topbar">
+          <span className="path" aria-hidden="true">
+            ~/cipherkeep/<b>{screenName(loc.pathname)}</b>
+          </span>
+          <span style={{ flex: 1 }} />
+          <button className="cmdk" onClick={() => setPalette(true)} aria-label="Open command palette">
+            <IconSearch />
+            <span className="cmdk-label">Jump to or run…</span>
+            <kbd>⌘K</kbd>
+          </button>
           {overview.data && (
             <div
               className="status-pill"
@@ -156,7 +201,6 @@ export function Shell() {
               </span>
             </div>
           )}
-          <span style={{ flex: 1 }} />
           <button
             className="btn ghost icon"
             aria-label="Toggle sensitive-content blur"

@@ -1,24 +1,40 @@
-/* ---------- shell ---------- */
+/* ---------- shell: the Console rail ----------
+   A 56 px icon rail (208 px when opened), a path-style top bar and a jump bar. Labels and counts stay in the page
+   but are hidden while the rail is closed; every link keeps its aria-label and a tooltip. */
 .app {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: 56px minmax(0, 1fr);
   height: 100%;
+}
+.app.rail-open {
+  grid-template-columns: 208px minmax(0, 1fr);
 }
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-2) var(--space-3);
-  background: var(--bg);
+  gap: 2px;
+  padding: 10px 8px;
+  background: var(--surface);
   border-right: 1px solid var(--border-soft);
+  overflow: hidden auto;
 }
 .brand {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  padding: 4px 8px 8px;
+  padding: 2px 0 12px;
   font-weight: 650;
-  letter-spacing: 0.01em;
+}
+.sidebar.open .brand {
+  justify-content: flex-start;
+  padding-left: 6px;
+}
+.brand-name {
+  display: none;
+}
+.sidebar.open .brand-name {
+  display: inline;
 }
 .brand-mark {
   width: 26px;
@@ -35,49 +51,122 @@
   flex-direction: column;
   gap: 2px;
 }
-.nav a {
+.nav hr {
+  width: 24px;
+  margin: 6px auto;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.sidebar.open .nav hr {
+  width: 100%;
+}
+.nav a,
+.rail-toggle {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  padding: 6px 10px;
+  height: 36px;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-md);
-  color: var(--text-muted);
+  background: transparent;
+  color: var(--text-faint);
+  font: inherit;
   font-weight: var(--weight-medium);
+  cursor: pointer;
   transition:
     background var(--dur-fast),
     color var(--dur-fast);
 }
-.nav a svg {
-  color: var(--text-faint);
+.nav a > span,
+.rail-toggle > span {
+  display: none;
 }
-.nav a:hover {
+.sidebar.open .nav a,
+.sidebar.open .rail-toggle {
+  justify-content: flex-start;
+  padding: 0 10px;
+  color: var(--text-muted);
+}
+.sidebar.open .nav a > span,
+.sidebar.open .rail-toggle > span {
+  display: inline;
+}
+.nav a:hover,
+.rail-toggle:hover {
   background: var(--surface-2);
   color: var(--text);
 }
 .nav a.active {
   background: var(--surface-3);
-  color: var(--text);
-}
-.nav a.active svg {
   color: var(--accent-text);
+  box-shadow: inset 2px 0 0 var(--primary);
+}
+.sidebar.open .nav a.active {
+  color: var(--text);
 }
 .nav .count {
   margin-left: auto;
   font: 500 11px var(--mono);
   color: var(--text-faint);
 }
-.nav-label {
-  padding: 10px 10px 4px;
-  font-size: var(--text-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-faint);
+.sidebar:not(.open) .nav .count {
+  display: none;
 }
 .sidebar-foot {
   margin-top: auto;
-  display: flex;
-  flex-direction: column;
+}
+.rail-toggle svg {
+  transition: transform var(--dur-fast);
+}
+.sidebar.open .rail-toggle svg {
+  transform: rotate(180deg);
+}
+.path {
+  font: 12.5px var(--mono);
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.path b {
+  color: var(--text);
+  font-weight: 500;
+}
+.cmdk {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  height: 28px;
+  min-width: 220px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-faint);
+  font: 12.5px var(--mono);
+  cursor: pointer;
+}
+.cmdk kbd {
+  margin-left: auto;
+}
+.cmdk:hover {
+  color: var(--text);
+  border-color: var(--text-faint);
+}
+@media (max-width: 1000px) {
+  .path,
+  .cmdk-label,
+  .cmdk kbd {
+    display: none;
+  }
+  .cmdk {
+    min-width: 0;
+    width: 32px;
+    justify-content: center;
+    padding: 0;
+  }
 }
 .main {
   display: flex;
@@ -782,15 +871,24 @@ kbd,
   }
 }
 @media (max-width: 900px) {
-  .app {
+  /* Narrow windows always use the closed rail, whatever was chosen. */
+  .app,
+  .app.rail-open {
     grid-template-columns: 56px minmax(0, 1fr);
   }
-  .sidebar .brand span,
-  .nav a span,
-  .nav .count,
-  .nav-label,
-  .sidebar-foot {
+  .sidebar.open .brand-name,
+  .sidebar.open .nav a > span,
+  .sidebar.open .nav .count,
+  .rail-toggle {
     display: none;
+  }
+  .sidebar.open .nav a {
+    justify-content: center;
+    padding: 0;
+  }
+  .sidebar.open .brand {
+    justify-content: center;
+    padding-left: 0;
   }
   .library {
     grid-template-columns: minmax(0, 1fr);
