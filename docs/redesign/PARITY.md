@@ -4,7 +4,8 @@ Every feature, setting, shortcut and flow that exists today, and how it is check
 when a test or a screenshot shows it working in the new layout. `parity` is `e2e/parity.spec.ts`; `app` and `a11y` are the
 other e2e specs; "unit" is a vitest file. Updated at the end of each phase.
 
-Status after Phase 3 (the Console shell, screens unchanged inside it): CI green on 347a497.
+Status after Phase 8 (all screens restyled, Labs tabs added): CI green on e692042. Not checked by a test or by hand yet: export files,
+error toasts, the desktop menu and the packaged app (rebuild needed), 200% text zoom.
 
 ## Navigation
 
@@ -12,10 +13,10 @@ Status after Phase 3 (the Console shell, screens unchanged inside it): CI green 
 | --- | --- | --- |
 | 13 screens reachable from the rail (Home, Review, Commands, Concepts, Notes and guides, Snippets, Labs, Projects, Learning log, Graph, Questions, Import and export, Settings) | parity: every screen opens | ✅ |
 | Unknown address shows "Page not found" and a way home | parity | ✅ |
-| Rail opens and closes, choice remembered | not yet tested | ⬜ |
+| Rail opens and closes, choice remembered | parity | ✅ |
 | Counts next to Commands, Concepts, Labs, Projects, Log, Notes, Snippets | app (restart check) | ✅ |
 | Command palette (⌘K): search, Enter copies the primary example, ⇧Enter opens | app, parity, unit | ✅ |
-| Jump bar in the top bar opens the palette | not yet tested | ⬜ |
+| Jump bar in the top bar opens the palette | parity | ✅ |
 | Help dialog with `?` | parity | ✅ |
 | Skip-to-content link is first on Tab | a11y | ✅ |
 | Desktop menu (File, Edit, View incl. zoom, Go ⌘1–9, Window, Help incl. About on Windows and Linux) | not testable in CI; checked by hand on release builds | ⬜ |
@@ -27,6 +28,7 @@ Status after Phase 3 (the Console shell, screens unchanged inside it): CI green 
 | Commands: search, filters, list and grid, `↑↓` `N` `E` `C` `1`–`4`, copy with placeholders, mastery, archive and undo, edit, delete | unit, app, parity (archive and undo) | ◐ |
 | Review: session, typed answers, ratings, summary, due and new limits | app, unit | ✅ |
 | Concepts, Labs, Projects, Log, Notes, Snippets: create, edit, delete (dialog) | app (lab), parity (snippet delete), unit | ◐ |
+| Labs: tab per platform, sub tab per type (new), board and table, filters | parity | ✅ |
 | Note editor: block editor, source editor, byte-exact open, wiki links | unit | ✅ |
 | Graph: filters, highlight, unlinked, zoom and pan, list alternative | unit (layout), a11y | ◐ |
 | Import: Notion zip, CSV, Markdown, JSON; preview; report; undo | app, a11y | ◐ |
