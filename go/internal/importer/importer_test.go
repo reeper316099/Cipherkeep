@@ -95,7 +95,7 @@ func TestSyntheticNotionExport(t *testing.T) {
 	eq(t, len(plan.Templates), 4)
 	eq(t, len(plan.Attachments), 1)
 	for _, i := range plan.Items {
-		if i.Title == "Lab Dashboard" && !strings.Contains(i.SkipByDefault, "dashboard page") {
+		if i.Title == "Lab Dashboard" && !strings.Contains(i.SkipByDefault, "hub") {
 			t.Fatalf("hub page not skipped by default: %q", i.SkipByDefault)
 		}
 	}

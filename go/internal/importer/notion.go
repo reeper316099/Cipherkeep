@@ -504,7 +504,7 @@ func PlanNotion(vfs *VirtualFS, opts NotionOptions) *Plan {
 			item.Collection, item.Input = "notes", noteInput
 		}
 		if isHub {
-			item.SkipByDefault = "This is a dashboard page. Cipherkeep builds its own progress view, so it is skipped. Choose it to import it as a note anyway."
+			item.SkipByDefault = "dashboard hub page (progress and navigation are computed natively); override to import as a note"
 		}
 		if len(parsed.Props) > 0 {
 			props := map[string]any{}
@@ -560,12 +560,12 @@ func PlanNotion(vfs *VirtualFS, opts NotionOptions) *Plan {
 			}
 			for _, r := range p.refs {
 				if !add(resolve(p.target, r)) {
-					item.Warnings = append(item.Warnings, fmt.Sprintf("Linked %s item \"%s\" was not in the export, so the link was left out", strings.TrimSuffix(p.target, "s"), r.Title))
+					item.Warnings = append(item.Warnings, fmt.Sprintf("unresolved %s relation: \"%s\"", p.target, r.Title))
 				}
 			}
 			for _, t := range p.titles {
 				if !add(resolve(p.target, notion.RelationRef{Title: t})) && p.warnUnresolved && mentionRe.MatchString(t) {
-					item.Warnings = append(item.Warnings, fmt.Sprintf("Mentioned %s \"%s\" was not found, so it was not linked", strings.TrimSuffix(p.target, "s"), t))
+					item.Warnings = append(item.Warnings, fmt.Sprintf("mentioned %s \"%s\" not found", strings.TrimSuffix(p.target, "s"), t))
 				}
 			}
 			if len(targets) > 0 {

@@ -35,6 +35,20 @@ interface Report {
 
 const sum = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
 
+/**
+ * The importer's messages are a stable, tested format shared with the Notion API importer, so they are reworded here for
+ * display only. Anything not recognized is shown as written.
+ */
+export function plainWarning(m: string): string {
+  const rel = /^unresolved (\w+) relation: "(.+)"$/.exec(m);
+  if (rel) return `"${rel[2]}" is linked here but was not in the export, so the link was left out`;
+  const men = /^mentioned (\w+) "(.+)" not found$/.exec(m);
+  if (men) return `Mentions ${men[1]} "${men[2]}", which was not found, so it was not linked`;
+  if (m.startsWith('dashboard hub page'))
+    return 'This is a dashboard page. Cipherkeep builds its own progress view, so it is skipped. Choose it to import it as a note anyway';
+  return m;
+}
+
 export function ImportPage() {
   const [prev, setPrev] = useState<Preview | null>(null);
   const [report, setReport] = useState<Report | null>(null);
@@ -206,7 +220,7 @@ export function ImportPage() {
                 .filter((i) => i.warnings.length)
                 .map((i) => (
                   <div key={i.ref} className="faint" style={{ fontSize: 12 }}>
-                    {i.title}: {i.warnings.join('; ')}
+                    {i.title}: {i.warnings.map(plainWarning).join('; ')}
                   </div>
                 ))}
             </details>
@@ -254,12 +268,12 @@ export function ImportPage() {
             </div>
             {report.skipped.map((s, i) => (
               <div key={i} className="faint" style={{ fontSize: 12 }}>
-                Skipped “{s.title}”: {s.reason}
+                Skipped “{s.title}”: {plainWarning(s.reason)}
               </div>
             ))}
             {report.itemWarnings.map((w, i) => (
               <div key={i} className="muted" style={{ fontSize: 12.5 }}>
-                <IconAlert /> {w.title}: {w.warnings.join('; ')}
+                <IconAlert /> {w.title}: {w.warnings.map(plainWarning).join('; ')}
               </div>
             ))}
             <div className="rowflex">
