@@ -14,7 +14,7 @@ Other accents are checked in the browser: `lib/theme.ts` picks black or white te
 | Faint text on page | 6.4 | 5.4 |
 | Faint text on card | 6.1 | 5.8 |
 | Faint text on raised surface | 5.3 | 4.8 |
-| Primary button label | 11.5 | 5.6 |
+| Primary button label | 11.5 | 4.6 |
 | Accent text on page | 11.7 | 9.5 |
 | Accent text on card | 11.2 | 10.2 |
 | Success text on card | 10.8 | 7.1 |

@@ -21,9 +21,12 @@ function block(needle) {
   return out;
 }
 const base = block(':root'); // a selector that is exactly :root (the dark block lists :root too, so it counts as base)
+// lib/theme.ts sets --on-accent at run time (dark text on a bright accent, white on a dark one), so the static value in
+// tokens.css is not what the app shows. The default amber is bright, so both themes use the dark label colour.
+const RUNTIME = { '--on-accent': '#04110e' };
 const themes = {
-  dark: { ...base, ...block(":root[data-theme='dark']") },
-  light: { ...base, ...block(":root[data-theme='light']") },
+  dark: { ...base, ...block(":root[data-theme='dark']"), ...RUNTIME },
+  light: { ...base, ...block(":root[data-theme='light']"), ...RUNTIME },
 };
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);

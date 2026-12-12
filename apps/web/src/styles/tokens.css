@@ -109,7 +109,7 @@
   --text-muted: #55585f;
   --text-faint: #626570;
   --primary: var(--accent);
-  --primary: color-mix(in oklab, var(--accent) 62%, #000);
+  --primary: color-mix(in oklab, var(--accent) 70%, #000);
   --secondary: var(--primary);
   --secondary: color-mix(in oklab, var(--accent) 45%, #5b46e6);
   --accent-text: #0d6b57;
