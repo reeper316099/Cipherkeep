@@ -21,8 +21,8 @@ ellipses, one word per concept (Delete = gone for good, Archive = recoverable).
 | P-08 | Import | Microcopy | Report warnings read like internals ("Is: unresolved labs relation", "computed natively"). | screenshot 09-import-report-dark | S2 | Rewrite in plain words | open |
 | P-09 | Import | Consistency | Native "Choose File" control is unstyled; ellipses mix "..." and "…". | screenshot 09-import-report-dark | S2 | Styled file button, one ellipsis style | open |
 | P-10 | Settings | Consistency | Lowercase options ("dark", "comfortable") next to Title Case labels; narrow column. | screenshot 33-settings-dark | S3 | Sentence case options; align the layout | open |
-| P-11 | Nav, pages | Consistency | "Import / Export" vs "Import & export"; "Knowledge Graph" vs "Graph". | `Shell.tsx`, `go/app/app.go:256` | S3 | One name per screen in nav, title and menu | open |
-| P-12 | Whole app | Consistency | British "favourite" mixed with American spelling. | `CommandDetail.tsx:126` and others | S3 | American spelling throughout | open |
+| P-11 | Nav, pages | Consistency | "Import / Export" vs "Import & export"; "Knowledge Graph" vs "Graph". | `Shell.tsx`, `go/app/app.go:256` | S3 | One name per screen in nav, title and menu | fixed (phase 2) |
+| P-12 | Whole app | Consistency | British "favourite" mixed with American spelling. | `CommandDetail.tsx:126` and others | S3 | American spelling throughout | fixed (phase 2) |
 | P-13 | Packaging | Project finish | `productVersion` is "0.1.0" in the repo (the build script overrides it). | `go/app/wails.json` | S3 | Keep it in step with the release | open |
 | P-14 | Menu | Chrome | No zoom shortcuts, no Help link for licenses or issues. | `go/app/app.go:262-293` | S2 | Zoom in/out/reset, Help items | needs-approval |
 | P-15 | Whole app | States | Long titles, very small window and 200% text are untested; charts have no loading or error state. | none yet | S2 | Test and fix in Phase 7 | open |

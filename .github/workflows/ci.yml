@@ -26,9 +26,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      # Warning only for now: it turns blocking (--strict) once the count is zero. See tool/consistency-lint.mjs.
-      - run: npm run lint:consistency
-        continue-on-error: true
+      # Blocking: the count is zero, so a new hard-coded color, debug line or off-scale radius fails the build.
+      - run: npm run lint:consistency -- --strict
 
   # The Go backend and shell. Race detector on, all three systems: path separators and file watching differ.
   go:
