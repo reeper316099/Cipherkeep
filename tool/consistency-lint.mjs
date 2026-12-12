@@ -5,8 +5,9 @@
 // No dependencies. Rules are plain regular expressions, so they are best effort; each prints file:line.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'apps/web/src');
 const strict = process.argv.includes('--strict');
 
