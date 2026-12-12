@@ -8,6 +8,7 @@ import { EntityPicker } from '../../components/EntityPicker';
 import { MarkdownEditor } from '../../components/MarkdownEditor';
 import { QuickCreate } from '../../components/QuickCreate';
 import { SaveBar } from '../../components/SaveBar';
+import { Tabs } from '../../components/Tabs';
 import { api } from '../../lib/api';
 import { useEntities, useEntityMutations } from '../../lib/entities';
 import {
@@ -40,10 +41,24 @@ export function LabsPage() {
     () => [...new Set(live.map((l) => l.platform).filter(Boolean))].sort(),
     [live],
   );
+  // Tabs: one per platform (picoCTF, TryHackMe, ...), and under the chosen platform one per type of challenge (its domain).
+  const platformCount = useMemo(() => {
+    const c: Record<string, number> = {};
+    for (const l of live) c[l.platform] = (c[l.platform] ?? 0) + 1;
+    return c;
+  }, [live]);
+  const typeCount = useMemo(() => {
+    const c: Record<string, number> = {};
+    for (const l of live)
+      if (l.domain && (!f.platform || l.platform === f.platform)) c[l.domain] = (c[l.domain] ?? 0) + 1;
+    return c;
+  }, [live, f.platform]);
+  // Every domain in the library, offered as suggestions in the lab editor.
   const domains = useMemo(
     () => [...new Set(live.map((l) => l.domain).filter((d): d is string => !!d))].sort(),
     [live],
   );
+  const types = useMemo(() => Object.keys(typeCount).sort(), [typeCount]);
   const list = useMemo(() => filterLabs(live, f), [live, f]);
   const groups = useMemo(() => groupByStatus(list), [list]);
   const sorted = useMemo(
@@ -83,34 +98,12 @@ export function LabsPage() {
         />
         <select
           className="select"
-          aria-label="Platform"
-          value={f.platform}
-          onChange={(e) => setF({ ...f, platform: e.target.value })}
-        >
-          <option value="">All platforms</option>
-          {platforms.map((p) => (
-            <option key={p}>{p}</option>
-          ))}
-        </select>
-        <select
-          className="select"
           aria-label="Difficulty"
           value={f.difficulty}
           onChange={(e) => setF({ ...f, difficulty: e.target.value })}
         >
           <option value="">Any difficulty</option>
           {DIFFS.map((p) => (
-            <option key={p}>{p}</option>
-          ))}
-        </select>
-        <select
-          className="select"
-          aria-label="Domain"
-          value={f.domain}
-          onChange={(e) => setF({ ...f, domain: e.target.value })}
-        >
-          <option value="">Any domain</option>
-          {domains.map((p) => (
             <option key={p}>{p}</option>
           ))}
         </select>
@@ -126,6 +119,32 @@ export function LabsPage() {
           + New lab
         </button>
       </div>
+
+      {live.length > 0 && (
+        <>
+          <Tabs
+            label="Platform"
+            value={f.platform}
+            onChange={(v) => setF({ ...f, platform: v, domain: '' })}
+            tabs={[
+              { value: '', label: 'All', count: live.length },
+              ...platforms.map((p) => ({ value: p, label: p, count: platformCount[p] ?? 0 })),
+            ]}
+          />
+          {types.length > 0 && (
+            <Tabs
+              sub
+              label="Type"
+              value={f.domain}
+              onChange={(v) => setF({ ...f, domain: v })}
+              tabs={[
+                { value: '', label: 'All types', count: Object.values(typeCount).reduce((a, b) => a + b, 0) },
+                ...types.map((t) => ({ value: t, label: t, count: typeCount[t] ?? 0 })),
+              ]}
+            />
+          )}
+        </>
+      )}
 
       {isLoading ? (
         <Loading />

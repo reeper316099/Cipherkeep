@@ -1907,3 +1907,52 @@ kbd,
 :focus-visible {
   transition: outline-offset var(--dur-fast);
 }
+
+/* ---------- Tabs (Labs: platform, then type) ---------- */
+.tabs {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: var(--space-3);
+}
+.tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px var(--space-3);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--text-muted);
+  font: var(--weight-medium) var(--text-sm) var(--font-label);
+  white-space: nowrap;
+}
+.tabs button:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.tabs button[aria-selected='true'] {
+  color: var(--accent-text);
+  border-bottom-color: var(--primary);
+}
+.tabs .count {
+  font-size: var(--text-xs);
+  color: var(--text-faint);
+}
+.tabs.sub {
+  border-bottom: 0;
+  margin-top: calc(-1 * var(--space-2));
+}
+.tabs.sub button {
+  padding: 4px var(--space-2);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-pill);
+  margin: 0 4px 0 0;
+  font-size: var(--text-xs);
+}
+.tabs.sub button[aria-selected='true'] {
+  border-color: var(--primary);
+  background: rgb(var(--accent-rgb) / 0.12);
+}

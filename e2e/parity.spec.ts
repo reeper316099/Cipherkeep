@@ -144,3 +144,49 @@ test('the main flows still work: archive and undo, delete dialog, help, theme an
     removeDir(dataDir);
   }
 });
+
+test('the rail opens and closes and is remembered, the jump bar opens search, Labs filter by platform and type', async ({
+  browser,
+}) => {
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), 'ck-parity-'));
+  try {
+    server = await startGo(dataDir);
+    context = await browser.newContext();
+    const page = await openApp(context, server);
+
+    // --- rail: closed by default (names hidden), opens, and stays open after a reload ---
+    const home = page.getByRole('link', { name: 'Home', exact: true });
+    await expect(home.locator('span').first()).toBeHidden();
+    await page.getByRole('button', { name: 'Expand sidebar' }).click();
+    await expect(home.locator('span').first()).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible();
+    await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+    await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
+
+    // --- jump bar opens the palette ---
+    await page.getByRole('button', { name: 'Open command palette' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    // --- labs: a tab per platform, a sub tab per type ---
+    await seed(page, 'labs', { title: 'E2E web lab', platform: 'picoCTF', domain: 'Web', difficulty: 'Easy' });
+    await seed(page, 'labs', { title: 'E2E crypto lab', platform: 'picoCTF', domain: 'Crypto', difficulty: 'Easy' });
+    await seed(page, 'labs', { title: 'E2E room', platform: 'TryHackMe', domain: 'Linux', difficulty: 'Easy' });
+    await page.evaluate(() => (window.location.hash = '#/labs'));
+    await expect(page.getByText('E2E web lab')).toBeVisible();
+    await expect(page.getByText('E2E room')).toBeVisible();
+    await page.getByRole('tab', { name: /^picoCTF/ }).click();
+    await expect(page.getByText('E2E room')).toHaveCount(0);
+    await page.getByRole('tab', { name: /^Crypto/ }).click();
+    await expect(page.getByText('E2E crypto lab')).toBeVisible();
+    await expect(page.getByText('E2E web lab')).toHaveCount(0);
+    await page.getByRole('tab', { name: /^All types/ }).click();
+    await expect(page.getByText('E2E web lab')).toBeVisible();
+  } finally {
+    await context?.close().catch(() => undefined);
+    await server?.close().catch(() => undefined);
+    context = server = undefined;
+    removeDir(dataDir);
+  }
+});
