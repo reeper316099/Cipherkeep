@@ -1790,3 +1790,77 @@ kbd,
   color: var(--accent-text);
   font-weight: 400;
 }
+
+/* ---------- Console screens: the rest ---------- */
+/* Page titles, lists, forms, chips and tabs share one voice: mono headings and labels, tight rows, 3 px controls. */
+.page-title {
+  font: var(--weight-medium) var(--text-lg) / var(--leading-tight) var(--font-display);
+  letter-spacing: 0;
+}
+.page-title::before {
+  content: '> ';
+  color: var(--accent-text);
+}
+.card h2,
+.detail h2,
+.dialog-body h2,
+.field > span {
+  font-family: var(--font-label);
+}
+.field > span {
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.chip {
+  font-family: var(--font-label);
+  font-size: var(--text-xs);
+}
+.seg button {
+  font-family: var(--font-label);
+  font-size: var(--text-xs);
+}
+.input,
+.select,
+.textarea {
+  border-radius: var(--radius-md);
+}
+/* Master/detail lists (Concepts, Labs, Projects, Log, Notes, Snippets, Questions). */
+.row-tall {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.row-tall .title {
+  font-family: var(--mono);
+  font-size: var(--text-sm);
+}
+.row-tall .title::before {
+  content: '# ';
+  color: var(--text-faint);
+  font-weight: 400;
+}
+.row-tall .sub {
+  font-family: var(--font-label);
+}
+.detail-head h1,
+.detail-head .title {
+  font-family: var(--font-display);
+}
+.detail-empty,
+.empty h3 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-medium);
+}
+.lib-tools .btn.primary {
+  margin-left: auto;
+}
+.savebar {
+  font-family: var(--font-label);
+  font-size: var(--text-xs);
+}
+.dialog-body h2,
+.dialog h2 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-medium);
+}
