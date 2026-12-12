@@ -15,7 +15,7 @@ ellipses, one word per concept (Delete = gone for good, Archive = recoverable).
 | P-02 | Not found | Microcopy, states | Unknown routes say "Not built yet. This screen arrives in —." | `features/Home.tsx:55`, `App.tsx:70` | S1 | A true "Page not found" screen with a way home | fixed (phase 4) |
 | P-03 | Editors | Forgiveness | Delete is a two-click confirm that names no item and no consequence. | `LabsPage.tsx:596`, `CommandEditor.tsx:77`, 4 more | S1 | Dialog naming the item and what is lost; button repeats the verb | needs-approval |
 | P-04 | Windows, Linux | Chrome | No About window (macOS only). | `go/app/main.go:125` | S2 | About dialog: name, version, license, third-party licenses | needs-approval |
-| P-05 | Unlock | Microcopy | A raw `err.message` is shown to the user. | `features/vault/VaultGate.tsx:61` | S2 | Plain-language message per cause | open |
+| P-05 | Unlock | Microcopy | A raw `err.message` is shown to the user. | `features/vault/VaultGate.tsx:61` | S2 | Plain-language message per cause | partly fixed (phase 5: generic fallbacks) |
 | P-06 | Home | Hierarchy | With nothing due, the primary button is still "Start review". | screenshot 11-home-dark | S2 | Quiet the button and offer the next real action when 0 are due | needs-approval |
 | P-07 | Home | States | Skill map and 13 domain bars show no empty state on a fresh library. | screenshot 11-home-dark | S2 | Empty state that says what fills them | fixed (phase 4) |
 | P-08 | Import | Microcopy | Report warnings read like internals ("Is: unresolved labs relation", "computed natively"). | screenshot 09-import-report-dark | S2 | Rewrite in plain words | open |

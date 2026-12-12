@@ -73,7 +73,7 @@ export function ImportPage() {
           ? 'This CSV needs a collection: choose one below, then pick the file again.'
           : e instanceof Error
             ? e.message
-            : 'Failed',
+            : 'The import did not finish. Please try again.',
       );
     } finally {
       setBusy(false);

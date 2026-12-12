@@ -303,9 +303,9 @@ export function CommandLibrary() {
           {all.isLoading && <Loading />}
           {search.isError && (
             <div className="empty" role="alert">
-              <h3>Search failed</h3>
+              <h3>Search did not work</h3>
               <span>
-                The search service returned an error. Clear the search box to see everything.
+                Something went wrong while searching. Clear the search box to see everything.
               </span>
             </div>
           )}

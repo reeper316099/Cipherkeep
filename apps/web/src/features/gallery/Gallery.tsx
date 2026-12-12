@@ -80,7 +80,7 @@ export default function Gallery() {
           </div>
           <div className="card">
             <ErrorState
-              title="Couldn’t load this"
+              title="Could not load this"
               hint="Your data is safe. Try again, or restart the app if it keeps happening."
               action={<button className="btn">Try again</button>}
             />

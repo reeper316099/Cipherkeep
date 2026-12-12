@@ -374,7 +374,7 @@ function LogEditor({ entry }: { entry: LogEntry }) {
         onDelete={async () => {
           if (!confirm) return setConfirm(true);
           await m.remove.mutateAsync(entry.id);
-          toast('Entry deleted');
+          toast(copy.deleted('entry'));
           nav('/log');
         }}
         extra={confirm ? <span className="muted">Click Delete again to confirm</span> : null}

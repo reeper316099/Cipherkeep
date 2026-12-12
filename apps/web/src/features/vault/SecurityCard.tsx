@@ -8,7 +8,7 @@ import { vaultKey, useLockNow, useVaultStatus } from '../../lib/vault';
 
 const MIN = 10;
 const message = (e: unknown) =>
-  e instanceof ApiError || e instanceof Error ? e.message : 'Failed';
+  e instanceof ApiError || e instanceof Error ? e.message : 'Something went wrong. Please try again.';
 
 /** Optional encryption at rest: turn it on or off, lock now, change the passphrase, replace the recovery key. */
 export function SecurityCard() {
