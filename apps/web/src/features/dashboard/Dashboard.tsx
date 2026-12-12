@@ -212,7 +212,7 @@ export function Dashboard() {
                   fillOpacity={0.25}
                   isAnimationActive={false}
                 />
-                <Tooltip contentStyle={tooltipStyle} />
+                <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: tk.text }} />
               </RadarChart>
             </ResponsiveContainer>
           </div>
@@ -321,7 +321,7 @@ export function Dashboard() {
                 <CartesianGrid stroke={tk.border} strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="week" tick={{ fill: tk.muted, fontSize: 10 }} interval={1} />
                 <YAxis tick={{ fill: tk.muted, fontSize: 10 }} width={28} allowDecimals={false} />
-                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'transparent' }} />
+                <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: tk.text }} cursor={{ fill: 'transparent' }} />
                 <Bar
                   dataKey="hours"
                   fill={tk.accent}
@@ -353,7 +353,7 @@ export function Dashboard() {
                     tick={{ fill: tk.muted, fontSize: 11 }}
                     width={80}
                   />
-                  <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'transparent' }} />
+                  <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: tk.text }} cursor={{ fill: 'transparent' }} />
                   <Bar
                     dataKey="completed"
                     stackId="a"
