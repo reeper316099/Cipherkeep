@@ -23,7 +23,13 @@ import { parseWikiText } from '../../lib/markdown';
 import { openExternal } from '../MarkdownView';
 import { describeWidgets } from './a11y';
 import { codeTheme } from './codeTheme';
-import { changeListener, imageDrop, imageView, syntaxDecorations } from './plugins';
+import {
+  changeListener,
+  foldableLists,
+  imageDrop,
+  imageView,
+  syntaxDecorations,
+} from './plugins';
 import { configureSerializer } from './serialize';
 import type { EditorProps } from './SourceEditor';
 
@@ -69,6 +75,7 @@ export function createEditor(
     )
     .use(imageView)
     .use(syntaxDecorations)
+    .use(foldableLists)
     .use(imageDrop(uploadAttachment))
     .use(changeListener(opts.onDocChange));
   // Empty lines would be written to the file as `<br />`.

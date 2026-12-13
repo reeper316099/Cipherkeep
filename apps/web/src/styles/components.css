@@ -1956,3 +1956,32 @@ kbd,
   border-color: var(--primary);
   background: rgb(var(--accent-rgb) / 0.12);
 }
+
+/* Collapsible list items: a chevron on any item that has a nested list. */
+.ck-fold {
+  position: absolute;
+  left: -22px;
+  top: 0.15em;
+  z-index: 2;
+  width: 20px;
+  height: 1.5em;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ck-fold:hover,
+.ck-fold:focus-visible {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.md li.foldable {
+  position: relative;
+}
+.md li.folded > :is(ul, ol) {
+  display: none;
+}

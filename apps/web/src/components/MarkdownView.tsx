@@ -32,6 +32,34 @@ function AttachmentImage({ src, alt }: { src: string; alt?: string }) {
   );
 }
 
+/** A list item with a nested list gets a chevron that hides the children; nothing is saved. */
+function FoldItem({
+  className,
+  foldable,
+  children,
+}: {
+  className?: string;
+  foldable: boolean;
+  children?: React.ReactNode;
+}) {
+  const [closed, setClosed] = useState(false);
+  if (!foldable) return <li className={className}>{children}</li>;
+  return (
+    <li className={`${className ?? ''} foldable${closed ? ' folded' : ''}`.trim()}>
+      <button
+        type="button"
+        className="ck-fold"
+        aria-expanded={!closed}
+        aria-label={closed ? 'Expand list item' : 'Collapse list item'}
+        onClick={() => setClosed(!closed)}
+      >
+        {closed ? '▸' : '▾'}
+      </button>
+      {children}
+    </li>
+  );
+}
+
 export function openExternal(url: string): void {
   const b = (window as unknown as { cipherkeep?: { openExternal?: (u: string) => void } })
     .cipherkeep;
@@ -79,6 +107,22 @@ export const MarkdownView = memo(function MarkdownView({
           );
         }
         return <span>{children}</span>;
+      },
+      li({
+        className,
+        node,
+        children,
+      }: {
+        className?: string;
+        node?: { children?: { type: string; tagName?: string }[] };
+        children?: React.ReactNode;
+      }) {
+        const foldable = !!node?.children?.some((c) => c.tagName === 'ul' || c.tagName === 'ol');
+        return (
+          <FoldItem className={className} foldable={foldable}>
+            {children}
+          </FoldItem>
+        );
       },
       img({ src = '', alt }: { src?: string; alt?: string }) {
         return src.startsWith('ck://attachments/') ? (

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { MarkdownView } from '../src/components/MarkdownView';
 import { mockApi, renderApp } from './helpers';
@@ -89,5 +89,20 @@ describe('MarkdownView features', () => {
     expect(container.querySelector('code.language-bash')).not.toBeNull();
     expect(container.querySelector('.callout.callout-tip')).not.toBeNull();
     expect(screen.getByText('TIP')).toBeInTheDocument();
+  });
+});
+
+describe('MarkdownView collapsible list items', () => {
+  it('folds only items that have a nested list', () => {
+    mockApi(lists);
+    const { container } = render('- parent\n  - child\n- plain');
+    expect(container.querySelectorAll('button.ck-fold')).toHaveLength(1);
+    const btn = screen.getByRole('button', { name: 'Collapse list item' });
+    fireEvent.click(btn);
+    expect(container.querySelector('li.folded')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Expand list item' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
   });
 });

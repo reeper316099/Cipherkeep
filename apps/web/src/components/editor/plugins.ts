@@ -117,3 +117,65 @@ export const imageView = $view(imageSchema.node, () => (node) => {
   }
   return { dom, ignoreMutation: () => true };
 });
+
+const FOLD = new PluginKey<number[]>('CK_FOLD');
+const isList = (n: Node) => n.type.name === 'bullet_list' || n.type.name === 'ordered_list';
+
+/** Draws a chevron on every list item that has a nested list; folding hides the children and is never saved. */
+export const foldableLists = $prose(
+  () =>
+    new Plugin<number[]>({
+      key: FOLD,
+      state: {
+        init: () => [],
+        apply(tr, folded) {
+          const toggle = tr.getMeta(FOLD) as { pos: number } | undefined;
+          const mapped = tr.docChanged ? folded.map((p) => tr.mapping.map(p)) : folded;
+          if (!toggle) return mapped;
+          return mapped.includes(toggle.pos)
+            ? mapped.filter((p) => p !== toggle.pos)
+            : [...mapped, toggle.pos];
+        },
+      },
+      props: {
+        decorations(state) {
+          const folded = FOLD.getState(state) ?? [];
+          const found: Decoration[] = [];
+          state.doc.descendants((node, pos) => {
+            if (node.type.name === 'code_block') return false;
+            if (node.type.name !== 'list_item') return true;
+            let nested = false;
+            node.forEach((c) => {
+              if (isList(c)) nested = true;
+            });
+            if (!nested) return true;
+            const closed = folded.includes(pos);
+            if (closed) found.push(Decoration.node(pos, pos + node.nodeSize, { class: 'ck-folded' }));
+            found.push(
+              Decoration.widget(
+                pos + 1,
+                (view, getPos) => {
+                  const b = document.createElement('button');
+                  b.type = 'button';
+                  b.className = 'ck-fold';
+                  b.contentEditable = 'false';
+                  b.setAttribute('aria-label', closed ? 'Expand list item' : 'Collapse list item');
+                  b.setAttribute('aria-expanded', String(!closed));
+                  b.textContent = closed ? '▸' : '▾';
+                  b.addEventListener('mousedown', (e) => e.preventDefault());
+                  b.addEventListener('click', () => {
+                    const at = getPos();
+                    if (at !== undefined) view.dispatch(view.state.tr.setMeta(FOLD, { pos: at - 1 }));
+                  });
+                  return b;
+                },
+                { side: -1, key: `fold-${pos}-${closed}`, ignoreSelection: true },
+              ),
+            );
+            return true;
+          });
+          return DecorationSet.create(state.doc, found);
+        },
+      },
+    }),
+);

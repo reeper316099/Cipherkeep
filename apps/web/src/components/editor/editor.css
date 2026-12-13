@@ -152,3 +152,11 @@
   font-size: var(--text-xs);
   letter-spacing: 0.04em;
 }
+
+.block-editor .milkdown .milkdown-list-item-block > li,
+.block-editor .milkdown .milkdown-list-item-block {
+  position: relative;
+}
+.block-editor .milkdown .ck-folded :is(ul, ol) {
+  display: none;
+}
