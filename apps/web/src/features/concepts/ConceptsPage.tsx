@@ -1,6 +1,5 @@
 import { copy } from '../../lib/copy';
 import { Loading } from '../../components/ui';
-import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Concept } from '@cipherkeep/shared';
@@ -11,16 +10,15 @@ import { MarkdownView } from '../../components/MarkdownView';
 import { MasterDetail } from '../../components/MasterDetail';
 import { QuickCreate } from '../../components/QuickCreate';
 import { SaveBar } from '../../components/SaveBar';
-import { api } from '../../lib/api';
 import {
   countOpen,
   INTUITION_KEY,
   isBlank,
-  missingSections,
   parseQuestions,
   QUESTIONS_KEY,
   toggleQuestion,
-  type TemplateSection,
+  notesOf,
+  NOTES_KEY,
 } from '../../lib/concepts';
 import { useEntities, useEntityMutations } from '../../lib/entities';
 import { useSettings } from '../../lib/queries';
@@ -39,20 +37,11 @@ function Dots({ n }: { n: number }) {
   );
 }
 
-function useTemplate() {
-  return useQuery({
-    queryKey: ['template', 'concepts'],
-    queryFn: () => api<{ sections: TemplateSection[] }>('/templates/concepts'),
-    staleTime: 60_000,
-  });
-}
-
 export function ConceptsPage() {
   const { id } = useParams();
   const nav = useNavigate();
   const { data = [], isLoading } = useEntities('concepts');
   const m = useEntityMutations('concepts');
-  const tpl = useTemplate();
   const toast = useUI((s) => s.toast);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
@@ -81,11 +70,7 @@ export function ConceptsPage() {
   };
 
   const create = async (title: string) => {
-    const sections = (tpl.data?.sections ?? []).map((s) => ({
-      key: s.key,
-      title: s.title,
-      markdown: '',
-    }));
+    const sections = [{ key: NOTES_KEY, title: 'Notes', markdown: '' }];
     const c = await m.create.mutateAsync({ title, category: cat || 'General', sections });
     toast(copy.created(c.title));
     nav(`/concepts/${c.id}`);
@@ -155,11 +140,7 @@ export function ConceptsPage() {
         footer={<span>{list.length} concepts</span>}
         detail={
           selected ? (
-            <ConceptDetail
-              key={selected.id}
-              concept={selected}
-              template={tpl.data?.sections ?? []}
-            />
+            <ConceptDetail key={selected.id} concept={selected} />
           ) : (
             <div className="empty detail-empty">
               <h3>Not found</h3>
@@ -179,7 +160,7 @@ export function ConceptsPage() {
   );
 }
 
-function ConceptDetail({ concept, template }: { concept: Concept; template: TemplateSection[] }) {
+function ConceptDetail({ concept }: { concept: Concept }) {
   const [mode, setMode] = useState<'read' | 'edit' | 'teach'>('read');
   const nav = useNavigate();
   const m = useEntityMutations('concepts');
@@ -210,7 +191,7 @@ function ConceptDetail({ concept, template }: { concept: Concept; template: Temp
         relatedCommandIds: draft.relatedCommandIds,
         relatedConceptIds: draft.relatedConceptIds,
         confidence: draft.confidence,
-        questionsOpen: questions ? countOpen(questions.markdown) : draft.questionsOpen,
+        questionsOpen: questions ? countOpen(questions.markdown) : 0,
       },
     });
     markSaved(saved);
@@ -228,16 +209,14 @@ function ConceptDetail({ concept, template }: { concept: Concept; template: Temp
     return () => window.removeEventListener('keydown', h);
   });
 
-  const setSection = (key: string, markdown: string) =>
-    set(
-      'sections',
-      c.sections.map((s) => (s.key === key ? { ...s, markdown } : s)),
-    );
+  /** Older concepts had many sections; editing folds them into one Notes body. */
+  const setNotes = (markdown: string) =>
+    set('sections', [{ key: NOTES_KEY, title: 'Notes', markdown }]);
   const quick = async (patch: Record<string, unknown>) =>
     void (await m.patch.mutateAsync({ id: concept.id, payload: patch }));
   const questions = c.sections.find((s) => s.key === QUESTIONS_KEY);
   const intuition = c.sections.find((s) => s.key === INTUITION_KEY);
-  const missing = missingSections(c.sections, template);
+  const recall = intuition?.markdown.trim() ? intuition.markdown : notesOf(c.sections);
 
   const toggleQ = (line: number) => {
     if (!questions) return;
@@ -330,14 +309,12 @@ function ConceptDetail({ concept, template }: { concept: Concept; template: Temp
             </button>
           </div>
           {revealed &&
-            (intuition?.markdown.trim() ? (
+            (recall.trim() ? (
               <div style={{ marginTop: 12 }}>
-                <MarkdownView source={intuition.markdown} />
+                <MarkdownView source={recall} />
               </div>
             ) : (
-              <p className="muted">
-                You haven’t written an intuition yet. Switch to Edit and fill in “Intuition”.
-              </p>
+              <p className="muted">You haven’t written any notes yet. Switch to Edit and add some.</p>
             ))}
         </section>
       )}
@@ -356,41 +333,43 @@ function ConceptDetail({ concept, template }: { concept: Concept; template: Temp
               </section>
             ),
           )}
-          <section>
-            <h2>
-              Open questions{' '}
-              {questions && <span className="chip">{countOpen(questions.markdown)} open</span>}
-            </h2>
-            {questions && parseQuestions(questions.markdown).length ? (
-              <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 6 }}>
-                {parseQuestions(questions.markdown).map((q) => (
-                  <li key={q.line}>
-                    <label
-                      className="rowflex"
-                      style={{ gap: 8, alignItems: 'flex-start', flexWrap: 'nowrap' }}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={q.done}
-                        onChange={() => toggleQ(q.line)}
-                        aria-label={q.text}
-                      />
-                      <span
-                        style={{
-                          textDecoration: q.done ? 'line-through' : 'none',
-                          color: q.done ? 'var(--text-faint)' : undefined,
-                        }}
+          {questions && (
+            <section>
+              <h2>
+                Open questions{' '}
+                {questions && <span className="chip">{countOpen(questions.markdown)} open</span>}
+              </h2>
+              {questions && parseQuestions(questions.markdown).length ? (
+                <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0, gap: 6 }}>
+                  {parseQuestions(questions.markdown).map((q) => (
+                    <li key={q.line}>
+                      <label
+                        className="rowflex"
+                        style={{ gap: 8, alignItems: 'flex-start', flexWrap: 'nowrap' }}
                       >
-                        {q.text}
-                      </span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <span className="faint">None. Add bullets under “Questions I still have”.</span>
-            )}
-          </section>
+                        <input
+                          type="checkbox"
+                          checked={q.done}
+                          onChange={() => toggleQ(q.line)}
+                          aria-label={q.text}
+                        />
+                        <span
+                          style={{
+                            textDecoration: q.done ? 'line-through' : 'none',
+                            color: q.done ? 'var(--text-faint)' : undefined,
+                          }}
+                        >
+                          {q.text}
+                        </span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <span className="faint">None. Add bullets under “Questions I still have”.</span>
+              )}
+            </section>
+          )}
           <section>
             <h2>Related</h2>
             <div className="rowflex u-gap-sm">
@@ -474,37 +453,17 @@ function ConceptDetail({ concept, template }: { concept: Concept; template: Temp
               onChange={(v) => set('relatedConceptIds', v)}
             />
           </div>
-          {c.sections.map((s) => (
-            <section key={s.key} className="stack u-gap-sm">
-              <h2>{s.title}</h2>
-              {template.find((t) => t.key === s.key)?.hint && !s.markdown && (
-                <span className="faint u-text-sm">
-                  {template.find((t) => t.key === s.key)!.hint}
-                </span>
-              )}
-              <MarkdownEditor
-                label={s.title}
-                value={s.markdown}
-                onChange={(v) => setSection(s.key, v)}
-                vimMode={settings.data?.vimMode}
-                onSave={() => void save()}
-                minHeight={90}
-              />
-            </section>
-          ))}
-          {missing.length > 0 && (
-            <button
-              className="btn"
-              onClick={() =>
-                set('sections', [
-                  ...c.sections,
-                  ...missing.map((t) => ({ key: t.key, title: t.title, markdown: '' })),
-                ])
-              }
-            >
-              Add {missing.length} missing section{missing.length > 1 ? 's' : ''} from the template
-            </button>
-          )}
+          <section className="stack u-gap-sm">
+            <h2>Notes</h2>
+            <MarkdownEditor
+              label="Notes"
+              value={notesOf(c.sections)}
+              onChange={setNotes}
+              vimMode={settings.data?.vimMode}
+              onSave={() => void save()}
+              minHeight={360}
+            />
+          </section>
           <SaveBar
             dirty={dirty}
             saving={m.patch.isPending}

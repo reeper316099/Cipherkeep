@@ -47,3 +47,14 @@ export function missingSections(
 
 /** True for sections holding only whitespace or empty bullets (`- `), as left by a fresh template. */
 export const isBlank = (md: string) => md.replace(/^\s*(?:[-*+]|\d+\.)\s*$/gm, '').trim() === '';
+
+export const NOTES_KEY = 'notes';
+
+/** One Markdown body for a concept; older multi-section concepts become `## Title` blocks. */
+export function notesOf(sections: { key: string; title: string; markdown: string }[]): string {
+  if (sections.length === 1 && sections[0]!.key === NOTES_KEY) return sections[0]!.markdown;
+  return sections
+    .filter((s) => !isBlank(s.markdown))
+    .map((s) => `## ${s.title}\n\n${s.markdown.trim()}`)
+    .join('\n\n');
+}

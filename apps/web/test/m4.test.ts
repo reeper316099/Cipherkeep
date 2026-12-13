@@ -4,6 +4,7 @@ import {
   countOpen,
   isBlank,
   missingSections,
+  notesOf,
   parseQuestions,
   toggleQuestion,
 } from '../src/lib/concepts';
@@ -56,6 +57,16 @@ describe('concept questions checklist', () => {
         ],
       ).map((s) => s.key),
     ).toEqual(['b']);
+  });
+  it('folds old multi-section concepts into one notes body', () => {
+    expect(notesOf([{ key: 'notes', title: 'Notes', markdown: 'hi' }])).toBe('hi');
+    expect(
+      notesOf([
+        { key: 'a', title: 'A', markdown: 'one\n' },
+        { key: 'b', title: 'B', markdown: '- \n' },
+        { key: 'c', title: 'C', markdown: 'three' },
+      ]),
+    ).toBe('## A\n\none\n\n## C\n\nthree');
   });
 });
 
