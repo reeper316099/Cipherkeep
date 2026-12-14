@@ -141,6 +141,44 @@ export const foldableLists = $prose(
         decorations(state) {
           const folded = FOLD.getState(state) ?? [];
           const found: Decoration[] = [];
+          const chevron = (pos: number, closed: boolean, what: string) =>
+            Decoration.widget(
+              pos + 1,
+              (view, getPos) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'ck-fold';
+                b.contentEditable = 'false';
+                b.setAttribute('aria-label', `${closed ? 'Expand' : 'Collapse'} ${what}`);
+                b.setAttribute('aria-expanded', String(!closed));
+                b.textContent = closed ? '▸' : '▾';
+                b.addEventListener('mousedown', (e) => e.preventDefault());
+                b.addEventListener('click', () => {
+                  const at = getPos();
+                  if (at !== undefined) view.dispatch(view.state.tr.setMeta(FOLD, { pos: at - 1 }));
+                });
+                return b;
+              },
+              { side: -1, key: `fold-${pos}-${closed}`, ignoreSelection: true },
+            );
+          // Headings fold everything under them, up to the next heading of the same or a higher level.
+          const top: { node: Node; pos: number }[] = [];
+          state.doc.forEach((node, pos) => top.push({ node, pos }));
+          top.forEach(({ node, pos }, i) => {
+            if (node.type.name !== 'heading') return;
+            const level = Number(node.attrs.level ?? 1);
+            const closed = folded.includes(pos);
+            found.push(chevron(pos, closed, 'heading'));
+            if (!closed) return;
+            for (const next of top.slice(i + 1)) {
+              if (next.node.type.name === 'heading' && Number(next.node.attrs.level ?? 1) <= level)
+                break;
+              found.push(
+                Decoration.node(next.pos, next.pos + next.node.nodeSize, { class: 'ck-hidden' }),
+              );
+            }
+          });
+          // List items with a nested list fold their children.
           state.doc.descendants((node, pos) => {
             if (node.type.name === 'code_block') return false;
             if (node.type.name !== 'list_item') return true;
@@ -150,28 +188,9 @@ export const foldableLists = $prose(
             });
             if (!nested) return true;
             const closed = folded.includes(pos);
-            if (closed) found.push(Decoration.node(pos, pos + node.nodeSize, { class: 'ck-folded' }));
-            found.push(
-              Decoration.widget(
-                pos + 1,
-                (view, getPos) => {
-                  const b = document.createElement('button');
-                  b.type = 'button';
-                  b.className = 'ck-fold';
-                  b.contentEditable = 'false';
-                  b.setAttribute('aria-label', closed ? 'Expand list item' : 'Collapse list item');
-                  b.setAttribute('aria-expanded', String(!closed));
-                  b.textContent = closed ? '▸' : '▾';
-                  b.addEventListener('mousedown', (e) => e.preventDefault());
-                  b.addEventListener('click', () => {
-                    const at = getPos();
-                    if (at !== undefined) view.dispatch(view.state.tr.setMeta(FOLD, { pos: at - 1 }));
-                  });
-                  return b;
-                },
-                { side: -1, key: `fold-${pos}-${closed}`, ignoreSelection: true },
-              ),
-            );
+            if (closed)
+              found.push(Decoration.node(pos, pos + node.nodeSize, { class: 'ck-folded' }));
+            found.push(chevron(pos, closed, 'list item'));
             return true;
           });
           return DecorationSet.create(state.doc, found);

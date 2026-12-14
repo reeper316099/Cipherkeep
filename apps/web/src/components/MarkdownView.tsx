@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Link } from 'react-router-dom';
 import rehypeHighlight from 'rehype-highlight';
@@ -60,6 +60,41 @@ function FoldItem({
   );
 }
 
+/** Adds a chevron to each heading that hides the blocks under it; nothing is saved. */
+function useFoldableHeadings(root: React.RefObject<HTMLElement>, source: string) {
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const undo: (() => void)[] = [];
+    el.querySelectorAll<HTMLElement>(':scope > :is(h1, h2, h3, h4, h5, h6)').forEach((h) => {
+      const level = Number(h.tagName[1]);
+      const under: HTMLElement[] = [];
+      for (let n = h.nextElementSibling; n; n = n.nextElementSibling) {
+        if (/^H[1-6]$/.test(n.tagName) && Number(n.tagName[1]) <= level) break;
+        under.push(n as HTMLElement);
+      }
+      if (!under.length) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ck-fold';
+      const set = (closed: boolean) => {
+        b.textContent = closed ? '▸' : '▾';
+        b.setAttribute('aria-expanded', String(!closed));
+        b.setAttribute('aria-label', `${closed ? 'Expand' : 'Collapse'} heading`);
+        under.forEach((u) => (u.hidden = closed));
+      };
+      set(false);
+      b.addEventListener('click', () => set(b.getAttribute('aria-expanded') === 'true'));
+      h.prepend(b);
+      undo.push(() => {
+        under.forEach((u) => (u.hidden = false));
+        b.remove();
+      });
+    });
+    return () => undo.forEach((f) => f());
+  }, [root, source]);
+}
+
 export function openExternal(url: string): void {
   const b = (window as unknown as { cipherkeep?: { openExternal?: (u: string) => void } })
     .cipherkeep;
@@ -75,6 +110,8 @@ export const MarkdownView = memo(function MarkdownView({
   className?: string;
 }) {
   const index = useTitleIndex();
+  const box = useRef<HTMLDivElement>(null);
+  useFoldableHeadings(box, source);
   const components = useMemo(
     () => ({
       a({ href = '', children }: { href?: string; children?: React.ReactNode }) {
@@ -135,7 +172,7 @@ export const MarkdownView = memo(function MarkdownView({
     [index],
   );
   return (
-    <div className={`md ${className}`}>
+    <div ref={box} className={`md ${className}`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkWikiLinks, remarkCallouts]}
         rehypePlugins={[

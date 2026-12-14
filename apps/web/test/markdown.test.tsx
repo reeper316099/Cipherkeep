@@ -105,4 +105,15 @@ describe('MarkdownView collapsible list items', () => {
       'false',
     );
   });
+
+  it('folds the blocks under a heading', () => {
+    mockApi(lists);
+    const { container } = render('# Top\n\nbody\n\n## Sub\n\ndeep\n\n# Next\n\nother');
+    const first = container.querySelector('h1 button.ck-fold') as HTMLElement;
+    fireEvent.click(first);
+    const hidden = [...container.querySelectorAll<HTMLElement>('.md > *')]
+      .filter((e) => e.hidden)
+      .map((e) => e.textContent?.replace(/[▾▸]/g, ''));
+    expect(hidden).toEqual(['body', 'Sub', 'deep']);
+  });
 });

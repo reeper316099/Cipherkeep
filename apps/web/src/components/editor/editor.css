@@ -160,3 +160,9 @@
 .block-editor .milkdown .ck-folded :is(ul, ol) {
   display: none;
 }
+.block-editor .milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6) {
+  position: relative;
+}
+.block-editor .milkdown .ProseMirror .ck-hidden {
+  display: none;
+}
