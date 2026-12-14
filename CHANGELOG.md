@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.5.0 - 2026-12-14
+
+### Changed
+
+- **Concepts are one Notes body** instead of a dozen template sections. Category, difficulty, tags, confidence and the
+  linked commands and concepts stay as fields. Older concepts open as one Notes body, each old section a heading; nothing
+  changes on disk until you edit and save one.
+- Wide tables in the editor wrap long text onto more lines instead of stretching sideways.
+
+### Added
+
+- **Resizable table columns:** drag the bar on a header cell's right edge. Widths are saved in the note as a
+  `<!--ck-cols:...-->` comment after the table (other Markdown readers ignore it) and applied in the reader too.
+- **Collapsible headings and bullets**, with a large arrow, in the editor and the reader. A bullet gets one once it has an
+  indented sub-bullet. Folding is not saved.
+- **Toggle list** and **Toggle heading** in the `/` menu.
+
 ## 1.4.0 - 2026-12-11
 
 ### Changed
