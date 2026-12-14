@@ -31,13 +31,27 @@ test('dragging a header cell edge resizes the column and saves the width', async
     }, md);
     await page.evaluate((id) => (window.location.hash = `#/concepts/${id}`), c.id);
     await page.getByRole('button', { name: 'Edit', exact: true }).click();
-    const table = page.locator('.block-editor table').first();
-    await expect(table).toBeVisible();
+    await expect(page.locator('.block-editor .ProseMirror')).toBeVisible();
+    await page.waitForTimeout(1500);
+    // Everything about the tables as the browser sees them, so a failure says why.
+    const info = await page.evaluate(() => {
+      const box = (e: Element) => {
+        const r = e.getBoundingClientRect();
+        const cs = getComputedStyle(e);
+        return `${e.tagName.toLowerCase()}.${(e as HTMLElement).className} ${Math.round(r.width)}x${Math.round(r.height)} vis=${cs.visibility} disp=${cs.display} pos=${cs.position} ov=${cs.overflow}`;
+      };
+      const out: string[] = [];
+      document.querySelectorAll('.block-editor table').forEach((t, i) => {
+        out.push(`table ${i}: ${box(t)} parent: ${box(t.parentElement!)}`);
+        t.querySelectorAll('th,td').forEach((c) => out.push(`  ${box(c)} kids=${[...c.children].map((k) => k.tagName + '.' + (k as HTMLElement).className).join(',')}`));
+      });
+      out.push(document.querySelector('.block-editor .milkdown-table-block')?.outerHTML.slice(0, 2500) ?? 'no table block');
+      return out.join('\n');
+    });
+    console.log('TABLEDOM\n' + info);
+    const table = page.locator('.block-editor .ProseMirror table').first();
     const handles = page.locator('.ck-col-resize');
-    const info = async () =>
-      `handles=${await handles.count()}\n` +
-      (await page.locator('.block-editor .milkdown-table-block').first().evaluate((e) => e.outerHTML.slice(0, 3000)));
-    await expect.poll(() => handles.count(), { message: await info() }).toBeGreaterThan(0);
+    await expect(handles, info).not.toHaveCount(0);
 
     const before = (await table.locator('th').first().boundingBox())!;
     const box = (await handles.first().boundingBox())!;
