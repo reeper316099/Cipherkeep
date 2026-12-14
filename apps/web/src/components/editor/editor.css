@@ -188,7 +188,7 @@
   bottom: 18%;
   left: 4px;
   width: 2px;
-  border-radius: 1px;
+  border-radius: var(--radius-sm);
   background: var(--text-muted);
   opacity: 0.55;
 }
