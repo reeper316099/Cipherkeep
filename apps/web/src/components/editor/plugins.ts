@@ -208,11 +208,81 @@ const MAX_COL = 900;
  * Dragging the right edge of a header cell resizes its column. Widths live in `cols` (one entry per
  * table) and `onChange` runs after each drag so the note can be saved.
  */
-export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
-  $prose(
+export const columnWidths = (cols: { current: Widths }, onChange: () => void) => {
+  /** Where each handle sits in the document; the handle itself is only a picture. */
+  const where = new WeakMap<HTMLElement, () => number | undefined>();
+  const overHandle = (view: EditorView, e: MouseEvent) =>
+    [...view.dom.querySelectorAll<HTMLElement>('.ck-col-resize')].find((h) => {
+      const r = h.getBoundingClientRect();
+      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    });
+
+  function begin(view: EditorView, h: HTMLElement, e: MouseEvent) {
+    const cellEl = h.parentElement as HTMLElement;
+    const startX = e.clientX;
+    const startW = cellEl.getBoundingClientRect().width;
+    document.body.style.cursor = 'col-resize';
+    const move = (m: MouseEvent) => {
+      const next = Math.min(MAX_COL, Math.max(MIN_COL, startW + m.clientX - startX));
+      cellEl.style.width = cellEl.style.minWidth = `${Math.round(next)}px`;
+    };
+    const up = () => {
+      window.removeEventListener('mousemove', move, true);
+      window.removeEventListener('mouseup', up, true);
+      document.body.style.cursor = '';
+      const at = where.get(h)?.();
+      if (at === undefined) return;
+      const $p = view.state.doc.resolve(at);
+      const tPos = $p.before($p.depth - 2);
+      const col = $p.index($p.depth - 1);
+      let idx = 0;
+      let target = -1;
+      view.state.doc.descendants((n, pos) => {
+        if (n.type.name !== 'table') return true;
+        if (pos === tPos) target = idx;
+        idx++;
+        return false;
+      });
+      if (target < 0) return;
+      const all = [...cellEl.parentElement!.children].map((c) =>
+        Math.round((c as HTMLElement).getBoundingClientRect().width),
+      );
+      all[col] = Math.round(cellEl.getBoundingClientRect().width);
+      cols.current[target] = all;
+      view.dispatch(view.state.tr.setMeta(COLS, 1));
+      onChange();
+    };
+    window.addEventListener('mousemove', move, true);
+    window.addEventListener('mouseup', up, true);
+  }
+
+  return $prose(
     () =>
       new Plugin({
         key: COLS,
+        // The table block draws its own handles on the same borders, so the drag is caught before they see it.
+        view: (view) => {
+          const down = (e: MouseEvent) => {
+            const h = e.button === 0 ? overHandle(view, e) : undefined;
+            if (!h) return;
+            e.preventDefault();
+            e.stopPropagation();
+            begin(view, h, e);
+          };
+          const hover = (e: MouseEvent) => {
+            if (e.buttons) return;
+            document.body.style.cursor = overHandle(view, e) ? 'col-resize' : '';
+          };
+          window.addEventListener('mousedown', down, true);
+          window.addEventListener('mousemove', hover, true);
+          return {
+            destroy: () => {
+              window.removeEventListener('mousedown', down, true);
+              window.removeEventListener('mousemove', hover, true);
+              document.body.style.cursor = '';
+            },
+          };
+        },
         props: {
           decorations(state) {
             const found: Decoration[] = [];
@@ -228,50 +298,12 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
                 found.push(
                   Decoration.widget(
                     pos + 1,
-                    (view, getPos) => {
+                    (_view, getPos) => {
                       const h = document.createElement('div');
                       h.className = 'ck-col-resize';
                       h.contentEditable = 'false';
                       h.title = 'Drag to resize the column';
-                      h.addEventListener('mousedown', (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        const cellEl = h.parentElement as HTMLElement;
-                        const startX = e.clientX;
-                        const startW = cellEl.getBoundingClientRect().width;
-                        const move = (m: MouseEvent) => {
-                          const next = Math.min(MAX_COL, Math.max(MIN_COL, startW + m.clientX - startX));
-                          cellEl.style.width = cellEl.style.minWidth = `${Math.round(next)}px`;
-                        };
-                        const up = () => {
-                          window.removeEventListener('mousemove', move);
-                          window.removeEventListener('mouseup', up);
-                          const at = getPos();
-                          if (at === undefined) return;
-                          const $p = view.state.doc.resolve(at);
-                          const tPos = $p.before($p.depth - 2);
-                          const col = $p.index($p.depth - 1);
-                          let idx = 0;
-                          let target = -1;
-                          view.state.doc.descendants((n, pos) => {
-                            if (n.type.name !== 'table') return true;
-                            if (pos === tPos) target = idx;
-                            idx++;
-                            return false;
-                          });
-                          if (target < 0) return;
-                          const rowEl = cellEl.parentElement!;
-                          const all = [...rowEl.children].map((c) =>
-                            Math.round((c as HTMLElement).getBoundingClientRect().width),
-                          );
-                          all[col] = Math.round(cellEl.getBoundingClientRect().width);
-                          cols.current[target] = all;
-                          view.dispatch(view.state.tr.setMeta(COLS, 1));
-                          onChange();
-                        };
-                        window.addEventListener('mousemove', move);
-                        window.addEventListener('mouseup', up);
-                      });
+                      where.set(h, getPos);
                       return h;
                     },
                     { side: -1, key: `col-${pos}`, ignoreSelection: true },
@@ -292,3 +324,4 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
         },
       }),
   );
+};
