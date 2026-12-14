@@ -1,0 +1,64 @@
+// A table in a concept's Notes can be resized by dragging the right edge of a header cell, and the width is saved.
+import { expect, test, type BrowserContext } from '@playwright/test';
+import { mkdtempSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { removeDir } from './cleanup';
+import { openApp, startGo, type GoServer } from './go-app';
+
+let server: GoServer | undefined;
+let context: BrowserContext | undefined;
+
+test('dragging a header cell edge resizes the column and saves the width', async ({ browser }) => {
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), 'ck-table-'));
+  try {
+    server = await startGo(dataDir);
+    context = await browser.newContext();
+    const page = await openApp(context, server);
+    const md = '| Name | Meaning |\n| --- | --- |\n| ls | list |\n| cd | change dir |';
+    const c = await page.evaluate(async (markdown) => {
+      const t = (window as unknown as { cipherkeep: { token: string } }).cipherkeep.token;
+      const r = await fetch('/api/v1/concepts', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${t}`, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          title: 'E2E table concept',
+          category: 'Bash',
+          sections: [{ key: 'notes', title: 'Notes', markdown }],
+        }),
+      });
+      return (await r.json()) as { id: string };
+    }, md);
+    await page.evaluate((id) => (window.location.hash = `#/concepts/${id}`), c.id);
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    const table = page.locator('.block-editor table').first();
+    await expect(table).toBeVisible();
+    const handles = page.locator('.ck-col-resize');
+    const info = async () =>
+      `handles=${await handles.count()}\n` +
+      (await page.locator('.block-editor .milkdown-table-block').first().evaluate((e) => e.outerHTML.slice(0, 3000)));
+    await expect.poll(() => handles.count(), { message: await info() }).toBeGreaterThan(0);
+
+    const before = (await table.locator('th').first().boundingBox())!;
+    const box = (await handles.first().boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2, { steps: 6 });
+    await page.mouse.up();
+    const after = (await table.locator('th').first().boundingBox())!;
+    expect(after.width).toBeGreaterThan(before.width + 40);
+
+    await page.getByRole('button', { name: /^Save/ }).first().click();
+    const saved = await page.evaluate(async (id) => {
+      const t = (window as unknown as { cipherkeep: { token: string } }).cipherkeep.token;
+      const r = await fetch(`/api/v1/concepts/${id}`, { headers: { authorization: `Bearer ${t}` } });
+      return (await r.json()) as { sections: { markdown: string }[] };
+    }, c.id);
+    expect(saved.sections[0]!.markdown).toMatch(/<!--ck-cols:\d+,\d+-->/);
+  } finally {
+    await context?.close().catch(() => undefined);
+    await server?.close().catch(() => undefined);
+    context = server = undefined;
+    removeDir(dataDir);
+  }
+});
