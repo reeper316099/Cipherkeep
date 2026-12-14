@@ -223,9 +223,11 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
       const w = cols.current[t++];
       const row = table.firstChild;
       if (!row || !w || w.length !== row.childCount) return false;
-      row.forEach((_cell, off, col) => {
-        const el = view.nodeDOM(tablePos + 2 + off);
-        if (el instanceof HTMLElement && w[col]) el.style.width = el.style.minWidth = `${w[col]}px`;
+      const dom = view.nodeDOM(tablePos);
+      const first = dom instanceof HTMLElement ? (dom.matches('tr') ? dom : dom.querySelector('tr')) : null;
+      const cells = [...(first?.children ?? [])].filter((c) => /^T[HD]$/.test(c.tagName));
+      cells.forEach((el, i) => {
+        if (w[i]) (el as HTMLElement).style.width = (el as HTMLElement).style.minWidth = `${w[i]}px`;
       });
       return false;
     });
@@ -233,52 +235,34 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
 
   function begin(view: EditorView, h: HTMLElement, e: MouseEvent) {
     const cellEl = h.parentElement as HTMLElement;
-    const trace = (t: string) => (document.body.dataset.ckColTrace = `${document.body.dataset.ckColTrace ?? ''}${t};`);
-    trace('begin');
-    // Found now, from the DOM: the widget's own position can be gone by the time the drag ends.
-    const at = view.posAtDOM(cellEl, 0);
+    // Everything is worked out from the document now. The table block may redraw its cells during the drag,
+    // so the cell elements are looked up again on every move rather than held on to.
+    const $p = view.state.doc.resolve(view.posAtDOM(cellEl, 0));
+    const tPos = $p.before($p.depth - 2);
+    const col = $p.index($p.depth - 1);
+    let target = -1;
+    let idx = 0;
+    view.state.doc.descendants((n, pos) => {
+      if (n.type.name !== 'table') return true;
+      if (pos === tPos) target = idx;
+      idx++;
+      return false;
+    });
+    if (target < 0) return;
+    const base = [...cellEl.parentElement!.children]
+      .filter((c) => /^T[HD]$/.test(c.tagName))
+      .map((c) => Math.round(c.getBoundingClientRect().width));
     const startX = e.clientX;
-    const startW = cellEl.getBoundingClientRect().width;
     document.body.style.cursor = 'col-resize';
     const move = (m: MouseEvent) => {
-      const next = Math.min(MAX_COL, Math.max(MIN_COL, startW + m.clientX - startX));
-      cellEl.style.width = cellEl.style.minWidth = `${Math.round(next)}px`;
-      trace('m');
+      const next = Math.round(Math.min(MAX_COL, Math.max(MIN_COL, base[col]! + m.clientX - startX)));
+      cols.current[target] = base.map((w, i) => (i === col ? next : w));
+      apply(view);
     };
     const up = () => {
-      try {
-        finish();
-      } catch (err) {
-        document.body.dataset.ckColError = String(err);
-      }
-    };
-    const finish = () => {
       window.removeEventListener('mousemove', move, true);
       window.removeEventListener('mouseup', up, true);
       document.body.style.cursor = '';
-      trace(`up at=${at}`);
-      const $p = view.state.doc.resolve(at);
-      const tPos = $p.before($p.depth - 2);
-      const col = $p.index($p.depth - 1);
-      let idx = 0;
-      let target = -1;
-      view.state.doc.descendants((n, pos) => {
-        if (n.type.name !== 'table') return true;
-        if (pos === tPos) target = idx;
-        idx++;
-        return false;
-      });
-      trace(`t=${target} col=${col}`);
-      if (target < 0) return;
-      const all = [...cellEl.parentElement!.children]
-        .filter((c) => /^T[HD]$/.test(c.tagName))
-        .map((c) =>
-        Math.round((c as HTMLElement).getBoundingClientRect().width),
-      );
-      all[col] = Math.round(cellEl.getBoundingClientRect().width);
-      cols.current[target] = all;
-      view.dispatch(view.state.tr.setMeta(COLS, 1));
-      apply(view);
       onChange();
     };
     window.addEventListener('mousemove', move, true);
