@@ -219,12 +219,15 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
 
   function begin(view: EditorView, h: HTMLElement, e: MouseEvent) {
     const cellEl = h.parentElement as HTMLElement;
+    const trace = (t: string) => (document.body.dataset.ckColTrace = `${document.body.dataset.ckColTrace ?? ''}${t};`);
+    trace('begin');
     const startX = e.clientX;
     const startW = cellEl.getBoundingClientRect().width;
     document.body.style.cursor = 'col-resize';
     const move = (m: MouseEvent) => {
       const next = Math.min(MAX_COL, Math.max(MIN_COL, startW + m.clientX - startX));
       cellEl.style.width = cellEl.style.minWidth = `${Math.round(next)}px`;
+      trace('m');
     };
     const up = () => {
       try {
@@ -238,6 +241,7 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
       window.removeEventListener('mouseup', up, true);
       document.body.style.cursor = '';
       const at = where.get(h)?.();
+      trace(`up at=${at}`);
       if (at === undefined) return;
       const $p = view.state.doc.resolve(at);
       const tPos = $p.before($p.depth - 2);
@@ -250,6 +254,7 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
         idx++;
         return false;
       });
+      trace(`t=${target} col=${col}`);
       if (target < 0) return;
       const all = [...cellEl.parentElement!.children]
         .filter((c) => /^T[HD]$/.test(c.tagName))
