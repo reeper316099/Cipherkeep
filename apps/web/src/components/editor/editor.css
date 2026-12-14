@@ -173,15 +173,29 @@
 .ck-col-resize {
   position: absolute;
   top: 0;
-  right: -3px;
+  right: -5px;
   bottom: 0;
-  z-index: 3;
-  width: 7px;
+  z-index: 6;
+  width: 10px;
   cursor: col-resize;
   user-select: none;
 }
-.ck-col-resize:hover,
-.ck-col-resize:active {
+/* A thin bar is always drawn, so the handle can be found; it brightens on hover and while dragging. */
+.ck-col-resize::after {
+  content: '';
+  position: absolute;
+  top: 18%;
+  bottom: 18%;
+  left: 4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--text-muted);
+  opacity: 0.55;
+}
+.ck-col-resize:hover::after,
+.ck-col-resize:active::after {
+  top: 0;
+  bottom: 0;
   background: var(--accent);
-  opacity: 0.6;
+  opacity: 1;
 }

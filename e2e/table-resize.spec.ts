@@ -49,10 +49,11 @@ test('dragging a header cell edge resizes the column and saves the width', async
       return out.join('\n');
     });
     console.log('TABLEDOM\n' + info);
-    const table = page.locator('.block-editor .ProseMirror table').first();
+    const table = page.locator('.block-editor .table-wrapper table').first();
     const handles = page.locator('.ck-col-resize');
     await expect(handles, info).not.toHaveCount(0);
 
+    await expect(handles.first()).toBeVisible();
     const before = (await table.locator('th').first().boundingBox())!;
     const box = (await handles.first().boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
