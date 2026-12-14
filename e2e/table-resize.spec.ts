@@ -49,18 +49,18 @@ test('dragging a header cell edge resizes the column and saves the width', async
       return out.join('\n');
     });
     console.log('TABLEDOM\n' + info);
-    const table = page.locator('.block-editor .table-wrapper table').first();
     const handles = page.locator('.ck-col-resize');
     await expect(handles, info).not.toHaveCount(0);
 
     await expect(handles.first()).toBeVisible();
-    const before = (await table.locator('th').first().boundingBox())!;
+    const cell = handles.first().locator('xpath=..');
+    const before = (await cell.boundingBox())!;
     const box = (await handles.first().boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2, { steps: 6 });
     await page.mouse.up();
-    const after = (await table.locator('th').first().boundingBox())!;
+    const after = (await cell.boundingBox())!;
     expect(after.width).toBeGreaterThan(before.width + 40);
 
     await page.getByRole('button', { name: /^Save/ }).first().click();
