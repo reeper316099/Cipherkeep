@@ -152,3 +152,46 @@ test('plain headings are not toggles; the slash menu makes toggle headings and t
     removeDir(dataDir);
   }
 });
+
+test('a concept source is saved, searchable and has its own tab; the chapter stays out of the list', async ({
+  browser,
+}) => {
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), 'ck-source-'));
+  try {
+    server = await startGo(dataDir);
+    context = await browser.newContext();
+    const page = await openApp(context, server);
+    const make = (title: string, extra: Record<string, string>) =>
+      page.evaluate(
+        async ([t, e]) => {
+          const tok = (window as unknown as { cipherkeep: { token: string } }).cipherkeep.token;
+          const r = await fetch('/api/v1/concepts', {
+            method: 'POST',
+            headers: { authorization: `Bearer ${tok}`, 'content-type': 'application/json' },
+            body: JSON.stringify({ title: t, category: 'Bash', ...(e as object) }),
+          });
+          return (await r.json()) as { id: string };
+        },
+        [title, extra] as const,
+      );
+    await make('Pipes', { source: 'The Linux Command Line', chapter: 'Chapter 6' });
+    await make('Quoting', { source: 'The Linux Command Line', chapter: 'Chapter 7' });
+    const loose = await make('Loose idea', {});
+    await page.evaluate((id) => (window.location.hash = `#/concepts/${id}`), loose.id);
+    await expect(page.getByRole('tab', { name: /The Linux Command Line/ })).toBeVisible();
+    await expect(page.getByRole('tab', { name: /No source/ })).toBeVisible();
+    await page.getByRole('tab', { name: /The Linux Command Line/ }).click();
+    await expect(page.getByText('Chapter 6')).toHaveCount(0);
+    await expect(page.getByRole('option', { name: /Pipes/ })).toBeVisible();
+    await expect(page.getByRole('option', { name: /Loose idea/ })).toHaveCount(0);
+    await page.getByRole('tab', { name: /^All/ }).click();
+    await page.getByLabel('Search concepts').fill('linux command');
+    await expect(page.getByRole('option', { name: /Quoting/ })).toBeVisible();
+    await expect(page.getByRole('option', { name: /Loose idea/ })).toHaveCount(0);
+  } finally {
+    await context?.close().catch(() => undefined);
+    await server?.close().catch(() => undefined);
+    context = server = undefined;
+    removeDir(dataDir);
+  }
+});

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Source for concepts.** Each concept can name where you learned it (a book, course or video). The source shows on the
+  concept, is searched along with the title, and gets its own tab above the list (like platforms in Labs), with a
+  "No source" tab for the rest. A separate **Chapter / section** field is kept with the concept but only shown while
+  editing, not in the list, the page or search.
+
 ## 1.5.0 - 2026-12-14
 
 ### Changed

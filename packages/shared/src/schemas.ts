@@ -53,6 +53,10 @@ export type Command = z.infer<typeof CommandSchema>;
 
 export const ConceptSchema = CommonSchema.extend({
   difficulty: z.string().default('Easy'),
+  /** Where this was learned (a book, course, video). Shown, searched and used to group the list. */
+  source: z.string().default(''),
+  /** Chapter or section within the source. Kept for the user; not shown in lists or search. */
+  chapter: z.string().default(''),
   sections: z
     .array(z.object({ key: z.string(), title: z.string(), markdown: z.string() }))
     .default([]),

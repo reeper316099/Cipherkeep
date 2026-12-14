@@ -82,6 +82,8 @@ var Schemas = map[string]*Schema{
 	),
 	"concepts": schema("concepts",
 		fStrD("difficulty", "Easy"),
+		fStrD("source", ""),
+		fStrD("chapter", ""),
 		fObjList("sections", fStr("key"), fStr("title"), fStr("markdown")),
 		fStrList("relatedCommandIds"),
 		fStrList("relatedConceptIds"),

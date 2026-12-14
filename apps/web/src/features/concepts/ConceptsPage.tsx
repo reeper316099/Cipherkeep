@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { Concept } from '@cipherkeep/shared';
 import { BacklinksPanel } from '../../components/BacklinksPanel';
 import { EntityPicker } from '../../components/EntityPicker';
+import { Tabs } from '../../components/Tabs';
 import { MarkdownEditor } from '../../components/MarkdownEditor';
 import { MarkdownView } from '../../components/MarkdownView';
 import { MasterDetail } from '../../components/MasterDetail';
@@ -25,6 +26,8 @@ import { useSettings } from '../../lib/queries';
 import { useDraft } from '../../lib/useDraft';
 import { useUI } from '../../lib/store';
 
+/** Tab value for concepts that have no source. */
+const NONE = '\u0000none';
 const CONF = ['Unsure', 'Shaky', 'Comfortable', 'Solid'];
 
 function Dots({ n }: { n: number }) {
@@ -45,23 +48,34 @@ export function ConceptsPage() {
   const toast = useUI((s) => s.toast);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
+  const [source, setSource] = useState('');
   const [creating, setCreating] = useState(false);
 
   const cats = useMemo(
     () => [...new Set(data.map((c) => c.category).filter(Boolean))].sort(),
     [data],
   );
+  const live = useMemo(() => data.filter((c) => !c.archived), [data]);
+  const sourceCount = useMemo(() => {
+    const n: Record<string, number> = {};
+    for (const c of live) if (c.source) n[c.source] = (n[c.source] ?? 0) + 1;
+    return n;
+  }, [live]);
+  const sources = useMemo(() => Object.keys(sourceCount).sort(), [sourceCount]);
+  const noSource = live.length - Object.values(sourceCount).reduce((a, b) => a + b, 0);
   const list = useMemo(() => {
     const n = q.trim().toLowerCase();
     return data.filter(
       (c) =>
         !c.archived &&
         (!cat || c.category === cat) &&
+        (!source || (source === NONE ? !c.source : c.source === source)) &&
         (!n ||
           c.title.toLowerCase().includes(n) ||
+          (c.source ?? '').toLowerCase().includes(n) ||
           c.tags.some((t) => t.toLowerCase().includes(n))),
     );
-  }, [data, q, cat]);
+  }, [data, q, cat, source]);
   const selected = data.find((c) => c.id === id);
   const move = (d: number) => {
     const i = list.findIndex((c) => c.id === id);
@@ -71,7 +85,12 @@ export function ConceptsPage() {
 
   const create = async (title: string) => {
     const sections = [{ key: NOTES_KEY, title: 'Notes', markdown: '' }];
-    const c = await m.create.mutateAsync({ title, category: cat || 'General', sections });
+    const c = await m.create.mutateAsync({
+      title,
+      category: cat || 'General',
+      sections,
+      ...(source && source !== NONE ? { source } : {}),
+    });
     toast(copy.created(c.title));
     nav(`/concepts/${c.id}`);
   };
@@ -110,6 +129,20 @@ export function ConceptsPage() {
             <button className="btn primary" onClick={() => setCreating(true)}>
               + New concept
             </button>
+            {sources.length > 0 && (
+              <div style={{ flex: '1 1 100%', minWidth: 0 }}>
+                <Tabs
+                  label="Source"
+                  value={source}
+                  onChange={setSource}
+                  tabs={[
+                    { value: '', label: 'All', count: live.length },
+                    ...sources.map((x) => ({ value: x, label: x, count: sourceCount[x] ?? 0 })),
+                    ...(noSource > 0 ? [{ value: NONE, label: 'No source', count: noSource }] : []),
+                  ]}
+                />
+              </div>
+            )}
           </>
         }
         renderRow={(c) => (
@@ -118,6 +151,7 @@ export function ConceptsPage() {
             <span className="sub">
               <span>{c.category || '—'}</span>
               <span>· {c.difficulty}</span>
+              {c.source && <span>· {c.source}</span>}
               {c.questionsOpen > 0 && (
                 <span className="u-warn">· {c.questionsOpen} open ?</span>
               )}
@@ -186,6 +220,8 @@ function ConceptDetail({ concept }: { concept: Concept }) {
         title: draft.title,
         category: draft.category,
         difficulty: draft.difficulty,
+        source: draft.source,
+        chapter: draft.chapter,
         tags: draft.tags,
         sections: draft.sections,
         relatedCommandIds: draft.relatedCommandIds,
@@ -252,6 +288,7 @@ function ConceptDetail({ concept }: { concept: Concept }) {
           <div className="rowflex u-gap-sm">
             {c.category && <span className="chip">{c.category}</span>}
             <span className="chip">{c.difficulty}</span>
+            {c.source && <span className="chip">📖 {c.source}</span>}
             {c.tags.map((t) => (
               <span key={t} className="chip">
                 #{t}
@@ -407,6 +444,30 @@ function ConceptDetail({ concept }: { concept: Concept }) {
                 className="input"
                 value={c.category}
                 onChange={(e) => set('category', e.target.value)}
+              />
+            </label>
+            <label className="field">
+              <span>SOURCE</span>
+              <input
+                className="input"
+                list="concept-sources"
+                placeholder="Book, course, video…"
+                value={c.source ?? ''}
+                onChange={(e) => set('source', e.target.value)}
+              />
+              <datalist id="concept-sources">
+                {[...new Set((all.data ?? []).map((x) => x.source).filter(Boolean))].sort().map((x) => (
+                  <option key={x} value={x} />
+                ))}
+              </datalist>
+            </label>
+            <label className="field">
+              <span>CHAPTER / SECTION (only shown here)</span>
+              <input
+                className="input"
+                placeholder="e.g. Chapter 7"
+                value={c.chapter ?? ''}
+                onChange={(e) => set('chapter', e.target.value)}
               />
             </label>
             <label className="field">
