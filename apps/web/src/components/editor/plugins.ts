@@ -209,8 +209,6 @@ const MAX_COL = 900;
  * table) and `onChange` runs after each drag so the note can be saved.
  */
 export const columnWidths = (cols: { current: Widths }, onChange: () => void) => {
-  /** Where each handle sits in the document; the handle itself is only a picture. */
-  const where = new WeakMap<HTMLElement, () => number | undefined>();
   const overHandle = (view: EditorView, e: MouseEvent) =>
     [...view.dom.querySelectorAll<HTMLElement>('.ck-col-resize')].find((h) => {
       const r = h.getBoundingClientRect();
@@ -221,6 +219,8 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
     const cellEl = h.parentElement as HTMLElement;
     const trace = (t: string) => (document.body.dataset.ckColTrace = `${document.body.dataset.ckColTrace ?? ''}${t};`);
     trace('begin');
+    // Found now, from the DOM: the widget's own position can be gone by the time the drag ends.
+    const at = view.posAtDOM(cellEl, 0);
     const startX = e.clientX;
     const startW = cellEl.getBoundingClientRect().width;
     document.body.style.cursor = 'col-resize';
@@ -240,9 +240,7 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
       window.removeEventListener('mousemove', move, true);
       window.removeEventListener('mouseup', up, true);
       document.body.style.cursor = '';
-      const at = where.get(h)?.();
       trace(`up at=${at}`);
-      if (at === undefined) return;
       const $p = view.state.doc.resolve(at);
       const tPos = $p.before($p.depth - 2);
       const col = $p.index($p.depth - 1);
@@ -312,12 +310,11 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
                 found.push(
                   Decoration.widget(
                     pos + 1,
-                    (_view, getPos) => {
+                    () => {
                       const h = document.createElement('div');
                       h.className = 'ck-col-resize';
                       h.contentEditable = 'false';
                       h.title = 'Drag to resize the column';
-                      where.set(h, getPos);
                       return h;
                     },
                     { side: -1, key: `col-${pos}`, ignoreSelection: true },
