@@ -215,24 +215,6 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
       return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
     });
 
-  /** Puts the saved widths on the header cells. Done on the DOM after each update, since the table block redraws its cells. */
-  function apply(view: EditorView) {
-    let t = 0;
-    view.state.doc.descendants((table, tablePos) => {
-      if (table.type.name !== 'table') return true;
-      const w = cols.current[t++];
-      const row = table.firstChild;
-      if (!row || !w || w.length !== row.childCount) return false;
-      const dom = view.nodeDOM(tablePos);
-      const first = dom instanceof HTMLElement ? (dom.matches('tr') ? dom : dom.querySelector('tr')) : null;
-      const cells = [...(first?.children ?? [])].filter((c) => /^T[HD]$/.test(c.tagName));
-      cells.forEach((el, i) => {
-        if (w[i]) (el as HTMLElement).style.width = (el as HTMLElement).style.minWidth = `${w[i]}px`;
-      });
-      return false;
-    });
-  }
-
   function begin(view: EditorView, h: HTMLElement, e: MouseEvent) {
     const cellEl = h.parentElement as HTMLElement;
     // Everything is worked out from the document now. The table block may redraw its cells during the drag,
@@ -257,7 +239,7 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
     const move = (m: MouseEvent) => {
       const next = Math.round(Math.min(MAX_COL, Math.max(MIN_COL, base[col]! + m.clientX - startX)));
       cols.current[target] = base.map((w, i) => (i === col ? next : w));
-      apply(view);
+      view.dispatch(view.state.tr.setMeta(COLS, 1));
     };
     const up = () => {
       window.removeEventListener('mousemove', move, true);
@@ -288,11 +270,8 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
           };
           window.addEventListener('mousedown', down, true);
           window.addEventListener('mousemove', hover, true);
-          const later = window.requestAnimationFrame(() => apply(view));
           return {
-            update: (v) => apply(v),
             destroy: () => {
-              window.cancelAnimationFrame(later);
               window.removeEventListener('mousedown', down, true);
               window.removeEventListener('mousemove', hover, true);
               document.body.style.cursor = '';
@@ -302,12 +281,14 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
         props: {
           decorations(state) {
             const found: Decoration[] = [];
+            let t = 0;
             state.doc.descendants((table, tablePos) => {
               if (table.type.name !== 'table') return true;
               const row = table.firstChild;
               if (!row) return false;
+              const w = cols.current[t++];
               const rowPos = tablePos + 1;
-              row.forEach((_cell, off) => {
+              row.forEach((cell, off, col) => {
                 const pos = rowPos + 1 + off;
                 found.push(
                   Decoration.widget(
@@ -322,6 +303,13 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
                     { side: -1, key: `col-${pos}`, ignoreSelection: true },
                   ),
                 );
+                const width = w && w.length === row.childCount ? w[col] : undefined;
+                if (width)
+                  found.push(
+                    Decoration.node(pos, pos + cell.nodeSize, {
+                      style: `width:${width}px;min-width:${width}px`,
+                    }),
+                  );
               });
               return false;
             });

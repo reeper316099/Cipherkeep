@@ -17,8 +17,6 @@ test('dragging a header cell edge resizes the column and saves the width', async
     server = await startGo(dataDir);
     context = await browser.newContext();
     const page = await openApp(context, server);
-    const logs: string[] = [];
-    page.on('console', (m) => logs.push(m.text().slice(0, 200)));
     const md = '| Name | Meaning |\n| --- | --- |\n| ls | list |\n| cd | change dir |';
     const c = await page.evaluate(async (markdown) => {
       const t = (window as unknown as { cipherkeep: { token: string } }).cipherkeep.token;
@@ -61,23 +59,26 @@ test('dragging a header cell edge resizes the column and saves the width', async
     const before = (await cell.boundingBox())!;
     const box = (await handles.first().boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    const hit = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x!, y!); return e ? `${e.tagName}.${(e as HTMLElement).className}` : 'none'; }, [box.x + box.width / 2, box.y + box.height / 2]);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2, { steps: 6 });
-    const mid = await page.evaluate(() => `cursor=${document.body.style.cursor}`);
     await page.mouse.up();
-    const dbg = await page.evaluate(() => { const h = document.querySelector('.ck-col-resize')!; const c = h.parentElement as HTMLElement; const t = c.closest('table')!; return `rowKids=${[...c.parentElement!.children].map((k) => k.tagName).join('/')} cellStyle=[${c.getAttribute('style')}] tableLayout=${getComputedStyle(t).tableLayout} tableW=${t.getBoundingClientRect().width} cellW=${c.getBoundingClientRect().width} cellCSSwidth=${getComputedStyle(c).width}`; });
-    console.log(`DRAGDBG hit=${hit} ${mid} ${dbg} logs=${logs.join(' | ')} `);
     const after = (await cell.boundingBox())!;
-    expect(after.width, `hit=${hit} ${mid} ${dbg}`).toBeGreaterThan(before.width + 40);
+    expect(after.width).toBeGreaterThan(before.width + 40);
 
     await page.getByRole('button', { name: /^Save/ }).first().click();
-    const saved = await page.evaluate(async (id) => {
-      const t = (window as unknown as { cipherkeep: { token: string } }).cipherkeep.token;
-      const r = await fetch(`/api/v1/concepts/${id}`, { headers: { authorization: `Bearer ${t}` } });
-      return (await r.json()) as { sections: { markdown: string }[] };
-    }, c.id);
-    expect(saved.sections[0]!.markdown).toMatch(/<!--ck-cols:\d+,\d+-->/);
+    const savedMarkdown = () =>
+      page.evaluate(async (id) => {
+        const t = (window as unknown as { cipherkeep: { token: string } }).cipherkeep.token;
+        const r = await fetch(`/api/v1/concepts/${id}`, { headers: { authorization: `Bearer ${t}` } });
+        return ((await r.json()) as { sections: { markdown: string }[] }).sections[0]!.markdown;
+      }, c.id);
+    await expect.poll(savedMarkdown).toMatch(/<!--ck-cols:\d+,\d+-->/);
+
+    // Reopened, the column is still that wide.
+    await page.reload();
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    const again = page.locator('.ck-col-resize').first().locator('xpath=..');
+    await expect.poll(async () => (await again.boundingBox())?.width ?? 0).toBeGreaterThan(before.width + 40);
   } finally {
     await context?.close().catch(() => undefined);
     await server?.close().catch(() => undefined);
