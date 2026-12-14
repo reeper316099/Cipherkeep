@@ -6,6 +6,8 @@ import path from 'node:path';
 import { removeDir } from './cleanup';
 import { openApp, startGo, type GoServer } from './go-app';
 
+test.setTimeout(45_000); // fail fast: a hung editor test used to hold CI for 50 minutes
+
 let server: GoServer | undefined;
 let context: BrowserContext | undefined;
 
