@@ -287,6 +287,12 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
               const row = table.firstChild;
               if (!row) return false;
               const w = cols.current[t++];
+              if (w && row && w.length === row.childCount)
+                found.push(
+                  Decoration.node(tablePos, tablePos + table.nodeSize, {
+                    style: `--ck-table-w:${w.reduce((a, b) => a + b, 0)}px`,
+                  }),
+                );
               const rowPos = tablePos + 1;
               row.forEach((cell, off, col) => {
                 const pos = rowPos + 1 + off;

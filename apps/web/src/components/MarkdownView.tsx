@@ -120,6 +120,9 @@ export const MarkdownView = memo(function MarkdownView({
       const cells = t.querySelectorAll<HTMLElement>('thead th');
       if (!w || w.length !== cells.length) return;
       cells.forEach((c, k) => (c.style.width = c.style.minWidth = `${w[k]}px`));
+      t.style.display = 'table';
+      t.style.tableLayout = 'fixed';
+      t.style.width = `${w.reduce((a, b) => a + b, 0)}px`;
     });
   }, [body, widths]);
   const components = useMemo(

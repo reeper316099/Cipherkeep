@@ -106,19 +106,22 @@
 .block-editor .milkdown .milkdown-table-block th,
 .block-editor .milkdown .milkdown-table-block td {
   padding: 4px 10px;
-  min-width: 12ch;
+  min-width: 48px;
   vertical-align: top;
+  /* Long text wraps onto more lines instead of stretching the column. */
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
-/* Wide tables scroll sideways inside the editor instead of being clipped or squeezed. */
+/* Columns share the page width until one is dragged; then the widths you set are kept. */
 .block-editor .milkdown .milkdown-table-block {
   max-width: 100%;
   overflow-x: auto;
   padding-bottom: 28px;
 }
 .block-editor .milkdown .milkdown-table-block table {
-  width: max-content;
-  min-width: 100%;
-  table-layout: auto;
+  display: table;
+  width: var(--ck-table-w, 100%);
+  table-layout: fixed;
 }
 /* Room for the row and column handles at the left of the page. */
 @media (max-width: 900px) {
