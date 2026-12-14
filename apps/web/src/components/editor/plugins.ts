@@ -1,10 +1,11 @@
 import type { Node } from '@milkdown/kit/prose/model';
-import { Plugin, PluginKey } from '@milkdown/kit/prose/state';
+import { Plugin, PluginKey, type EditorState } from '@milkdown/kit/prose/state';
 import { Decoration, DecorationSet, type EditorView } from '@milkdown/kit/prose/view';
 import { imageSchema } from '@milkdown/kit/preset/commonmark';
 import { $prose, $view } from '@milkdown/kit/utils';
 import { attachmentUrl } from '../../lib/attachments';
 import type { Widths } from '../../lib/tableWidths';
+import type { Toggles } from '../../lib/toggles';
 import { CALLOUT_MARK, WIKI_LINK } from './serialize';
 
 /** Styles `[[wiki links]]` and `> [!TIP]` callouts where they are typed, without changing the text. */
@@ -119,86 +120,145 @@ export const imageView = $view(imageSchema.node, () => (node) => {
   return { dom, ignoreMutation: () => true };
 });
 
-const FOLD = new PluginKey<number[]>('CK_FOLD');
-const isList = (n: Node) => n.type.name === 'bullet_list' || n.type.name === 'ordered_list';
+const TOG = new PluginKey<TogState>('CK_TOGGLES');
+/** Positions of the blocks that are toggles, and of the toggles that are folded shut. Positions follow edits. */
+interface TogState {
+  toggled: number[];
+  folded: number[];
+}
+type TogMeta = { type: 'fold' | 'mark'; pos: number } | { type: 'reload' };
 
-/** Draws a chevron on every list item that has a nested list; folding hides the children and is never saved. */
-export const foldableLists = $prose(
-  () =>
-    new Plugin<number[]>({
-      key: FOLD,
-      state: {
-        init: () => [],
-        apply(tr, folded) {
-          const toggle = tr.getMeta(FOLD) as { pos: number } | undefined;
-          const mapped = tr.docChanged ? folded.map((p) => tr.mapping.map(p)) : folded;
-          if (!toggle) return mapped;
-          return mapped.includes(toggle.pos)
-            ? mapped.filter((p) => p !== toggle.pos)
-            : [...mapped, toggle.pos];
-        },
-      },
-      props: {
-        decorations(state) {
-          const folded = FOLD.getState(state) ?? [];
-          const found: Decoration[] = [];
-          const chevron = (pos: number, closed: boolean, what: string) =>
-            Decoration.widget(
-              pos + 1,
-              (view, getPos) => {
-                const b = document.createElement('button');
-                b.type = 'button';
-                b.className = 'ck-fold';
-                b.contentEditable = 'false';
-                b.setAttribute('aria-label', `${closed ? 'Expand' : 'Collapse'} ${what}`);
-                b.setAttribute('aria-expanded', String(!closed));
-                b.textContent = closed ? '▸' : '▾';
-                b.addEventListener('mousedown', (e) => e.preventDefault());
-                b.addEventListener('click', () => {
-                  const at = getPos();
-                  if (at !== undefined) view.dispatch(view.state.tr.setMeta(FOLD, { pos: at - 1 }));
-                });
-                return b;
-              },
-              { side: -1, key: `fold-${pos}-${closed}`, ignoreSelection: true },
-            );
-          // Headings fold everything under them, up to the next heading of the same or a higher level.
-          const top: { node: Node; pos: number }[] = [];
-          state.doc.forEach((node, pos) => top.push({ node, pos }));
-          top.forEach(({ node, pos }, i) => {
-            if (node.type.name !== 'heading') return;
-            const level = Number(node.attrs.level ?? 1);
-            const closed = folded.includes(pos);
-            found.push(chevron(pos, closed, 'heading'));
-            if (!closed) return;
-            for (const next of top.slice(i + 1)) {
-              if (next.node.type.name === 'heading' && Number(next.node.attrs.level ?? 1) <= level)
-                break;
-              found.push(
-                Decoration.node(next.pos, next.pos + next.node.nodeSize, { class: 'ck-hidden' }),
-              );
+/** Where the saved `h` and `l` numbers (nth heading, nth list item) sit in this document. */
+function positionsOf(doc: Node, t: Toggles): number[] {
+  const out: number[] = [];
+  let h = 0;
+  let l = 0;
+  doc.descendants((n, pos) => {
+    if (n.type.name === 'heading' && t.h.includes(h++)) out.push(pos);
+    if (n.type.name === 'list_item' && t.l.includes(l++)) out.push(pos);
+    return true;
+  });
+  return out;
+}
+
+/** The toggles in this document as the saved `h` and `l` numbers. */
+export function snapshotToggles(state: EditorState): Toggles {
+  const on = new Set(TOG.getState(state)?.toggled ?? []);
+  const t: Toggles = { h: [], l: [] };
+  let h = 0;
+  let l = 0;
+  state.doc.descendants((n, pos) => {
+    if (n.type.name === 'heading') {
+      if (on.has(pos)) t.h.push(h);
+      h++;
+    }
+    if (n.type.name === 'list_item') {
+      if (on.has(pos)) t.l.push(l);
+      l++;
+    }
+    return true;
+  });
+  return t;
+}
+
+/** Makes the block at `pos` (a heading or a list item) a toggle. */
+export const markToggle = (view: EditorView, pos: number, tr = view.state.tr) =>
+  view.dispatch(tr.setMeta(TOG, { type: 'mark', pos } satisfies TogMeta));
+
+/** Re-reads which blocks are toggles from `marks`, after the note was loaded or replaced. */
+export const reloadToggles = (view: EditorView) =>
+  view.dispatch(view.state.tr.setMeta(TOG, { type: 'reload' } satisfies TogMeta));
+
+/**
+ * Toggle headings and toggle lists get a fold arrow; plain headings and bullets do not. A toggle heading folds
+ * everything under it, up to the next heading of the same or a higher level; a toggle list item folds its sub-list.
+ * Folding is never saved; which blocks are toggles is (see lib/toggles.ts).
+ */
+export const toggleBlocks = (marks: { current: Toggles }) =>
+  $prose(
+    () =>
+      new Plugin<TogState>({
+        key: TOG,
+        state: {
+          init: (_, s) => ({ toggled: positionsOf(s.doc, marks.current), folded: [] }),
+          apply(tr, old) {
+            const move = (ps: number[]) => (tr.docChanged ? ps.map((p) => tr.mapping.map(p)) : ps);
+            let toggled = move(old.toggled);
+            let folded = move(old.folded);
+            const meta = tr.getMeta(TOG) as TogMeta | undefined;
+            if (meta?.type === 'reload') {
+              toggled = positionsOf(tr.doc, marks.current);
+              folded = [];
+            } else if (meta?.type === 'mark') {
+              if (!toggled.includes(meta.pos)) toggled = [...toggled, meta.pos];
+            } else if (meta?.type === 'fold') {
+              folded = folded.includes(meta.pos)
+                ? folded.filter((p) => p !== meta.pos)
+                : [...folded, meta.pos];
             }
-          });
-          // List items with a nested list fold their children.
-          state.doc.descendants((node, pos) => {
-            if (node.type.name === 'code_block') return false;
-            if (node.type.name !== 'list_item') return true;
-            let nested = false;
-            node.forEach((c) => {
-              if (isList(c)) nested = true;
-            });
-            if (!nested) return true;
-            const closed = folded.includes(pos);
-            if (closed)
-              found.push(Decoration.node(pos, pos + node.nodeSize, { class: 'ck-folded' }));
-            found.push(chevron(pos, closed, 'list item'));
-            return true;
-          });
-          return DecorationSet.create(state.doc, found);
+            return { toggled, folded };
+          },
         },
-      },
-    }),
-);
+        props: {
+          decorations(state) {
+            const { toggled, folded } = TOG.getState(state) ?? { toggled: [], folded: [] };
+            const found: Decoration[] = [];
+            const chevron = (pos: number, closed: boolean, what: string) =>
+              Decoration.widget(
+                pos + 1,
+                (view, getPos) => {
+                  const b = document.createElement('button');
+                  b.type = 'button';
+                  b.className = 'ck-fold';
+                  b.contentEditable = 'false';
+                  b.setAttribute('aria-label', `${closed ? 'Expand' : 'Collapse'} ${what}`);
+                  b.setAttribute('aria-expanded', String(!closed));
+                  b.textContent = closed ? '▸' : '▾';
+                  b.addEventListener('mousedown', (e) => e.preventDefault());
+                  b.addEventListener('click', () => {
+                    const at = getPos();
+                    if (at !== undefined)
+                      view.dispatch(
+                        view.state.tr.setMeta(TOG, { type: 'fold', pos: at - 1 } satisfies TogMeta),
+                      );
+                  });
+                  return b;
+                },
+                { side: -1, key: `fold-${pos}-${closed}`, ignoreSelection: true },
+              );
+            const top: { node: Node; pos: number }[] = [];
+            state.doc.forEach((node, pos) => top.push({ node, pos }));
+            top.forEach(({ node, pos }, i) => {
+              if (node.type.name !== 'heading' || !toggled.includes(pos)) return;
+              const level = Number(node.attrs.level ?? 1);
+              const closed = folded.includes(pos);
+              found.push(chevron(pos, closed, 'heading'));
+              if (!closed) return;
+              for (const next of top.slice(i + 1)) {
+                if (
+                  next.node.type.name === 'heading' &&
+                  Number(next.node.attrs.level ?? 1) <= level
+                )
+                  break;
+                found.push(
+                  Decoration.node(next.pos, next.pos + next.node.nodeSize, { class: 'ck-hidden' }),
+                );
+              }
+            });
+            state.doc.descendants((node, pos) => {
+              if (node.type.name === 'code_block') return false;
+              if (node.type.name !== 'list_item' || !toggled.includes(pos)) return true;
+              const closed = folded.includes(pos);
+              if (closed)
+                found.push(Decoration.node(pos, pos + node.nodeSize, { class: 'ck-folded' }));
+              found.push(chevron(pos, closed, 'list item'));
+              return true;
+            });
+            return DecorationSet.create(state.doc, found);
+          },
+        },
+      }),
+  );
 
 const COLS = new PluginKey('CK_COLS');
 const MIN_COL = 48;

@@ -540,12 +540,12 @@ kbd {
   flex-direction: column;
   gap: var(--space-4);
 }
-.detail h1 {
+.detail-head h1 {
   margin: 0;
   font: var(--weight-bold) 24px / var(--leading-tight) var(--sans);
   letter-spacing: var(--tracking-tight);
 }
-.detail h2 {
+.detail > section > h2 {
   margin: 0 0 8px;
   font-size: var(--text-xs);
   letter-spacing: 0.09em;
@@ -1782,10 +1782,10 @@ kbd,
 .detail {
   padding: var(--space-4) var(--space-5);
 }
-.detail h1 {
+.detail-head h1 {
   font-family: var(--font-display);
 }
-.detail h1::before {
+.detail-head h1::before {
   content: '$ ';
   color: var(--accent-text);
   font-weight: 400;
@@ -1802,7 +1802,7 @@ kbd,
   color: var(--accent-text);
 }
 .card h2,
-.detail h2,
+.detail > section > h2,
 .dialog-body h2,
 .field > span {
   font-family: var(--font-label);
@@ -1960,19 +1960,46 @@ kbd,
 /* Collapsible list items: a chevron on any item that has a nested list. */
 .ck-fold {
   position: absolute;
-  left: -34px;
-  top: 0;
+  left: -32px;
+  top: 0.15em;
   z-index: 2;
-  width: 30px;
-  height: 1.6em;
+  width: 26px;
+  height: 28px;
   padding: 0;
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
   color: var(--accent-text, var(--text));
-  font-size: 26px;
-  line-height: 1.6em;
+  font-size: 0; /* the arrow is drawn below, so it can be big */
   cursor: pointer;
+}
+.ck-fold::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -6px 0 0 -8px;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 12px solid currentColor;
+  transition: transform 120ms;
+}
+.ck-fold[aria-expanded='false']::before {
+  transform: rotate(-90deg);
+}
+/* In the reader the arrow sits in the line, since the page has no left gutter. */
+.md:not(.ProseMirror) :is(h1, h2, h3, h4, h5, h6) > .ck-fold {
+  position: relative;
+  display: inline-block;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 20px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.md:not(.ProseMirror) li > .ck-fold {
+  left: -46px;
 }
 .ck-fold:hover,
 .ck-fold:focus-visible {

@@ -8,6 +8,7 @@ import { resolveWikiLink } from '@cipherkeep/shared';
 import { attachmentUrl, cachedAttachmentUrl } from '../lib/attachments';
 import { useTitleIndex } from '../lib/entities';
 import { splitWidths } from '../lib/tableWidths';
+import { splitToggles, type Toggles } from '../lib/toggles';
 import { parseWikiHref, remarkCallouts, remarkWikiLinks, sanitizeSchema } from '../lib/markdown';
 
 /** Images come only from local attachments, fetched through the authenticated API. Remote images are blocked. */
@@ -33,67 +34,53 @@ function AttachmentImage({ src, alt }: { src: string; alt?: string }) {
   );
 }
 
-/** A list item with a nested list gets a chevron that hides the children; nothing is saved. */
-function FoldItem({
-  className,
-  foldable,
-  children,
-}: {
-  className?: string;
-  foldable: boolean;
-  children?: React.ReactNode;
-}) {
-  const [closed, setClosed] = useState(false);
-  if (!foldable) return <li className={className}>{children}</li>;
-  return (
-    <li className={`${className ?? ''} foldable${closed ? ' folded' : ''}`.trim()}>
-      <button
-        type="button"
-        className="ck-fold"
-        aria-expanded={!closed}
-        aria-label={closed ? 'Expand list item' : 'Collapse list item'}
-        onClick={() => setClosed(!closed)}
-      >
-        {closed ? '▸' : '▾'}
-      </button>
-      {children}
-    </li>
-  );
-}
-
-/** Adds a chevron to each heading that hides the blocks under it; nothing is saved. */
-function useFoldableHeadings(root: React.RefObject<HTMLElement>, source: string) {
+/** Adds a fold arrow to the headings and bullets the note marks as toggles; nothing is saved. */
+function useToggles(root: React.RefObject<HTMLElement>, source: string, marks: Toggles) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
     const undo: (() => void)[] = [];
-    el.querySelectorAll<HTMLElement>(':scope > :is(h1, h2, h3, h4, h5, h6)').forEach((h) => {
-      const level = Number(h.tagName[1]);
-      const under: HTMLElement[] = [];
-      for (let n = h.nextElementSibling; n; n = n.nextElementSibling) {
-        if (/^H[1-6]$/.test(n.tagName) && Number(n.tagName[1]) <= level) break;
-        under.push(n as HTMLElement);
-      }
-      if (!under.length) return;
+    const arrow = (what: string, apply: (closed: boolean) => void) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'ck-fold';
       const set = (closed: boolean) => {
         b.textContent = closed ? '▸' : '▾';
         b.setAttribute('aria-expanded', String(!closed));
-        b.setAttribute('aria-label', `${closed ? 'Expand' : 'Collapse'} heading`);
-        under.forEach((u) => (u.hidden = closed));
+        b.setAttribute('aria-label', `${closed ? 'Expand' : 'Collapse'} ${what}`);
+        apply(closed);
       };
       set(false);
       b.addEventListener('click', () => set(b.getAttribute('aria-expanded') === 'true'));
+      return b;
+    };
+    el.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6').forEach((h, i) => {
+      if (!marks.h.includes(i) || h.parentElement !== el) return;
+      const level = Number(h.tagName[1]);
+      const under: HTMLElement[] = [];
+      for (let n = h.nextElementSibling; n; n = n.nextElementSibling) {
+        if (/^H[1-6]$/.test(n.tagName) && Number(n.tagName[1]) <= level) break;
+        under.push(n as HTMLElement);
+      }
+      const b = arrow('heading', (closed) => under.forEach((u) => (u.hidden = closed)));
       h.prepend(b);
       undo.push(() => {
         under.forEach((u) => (u.hidden = false));
         b.remove();
       });
     });
+    el.querySelectorAll<HTMLElement>('li').forEach((li, i) => {
+      if (!marks.l.includes(i)) return;
+      li.classList.add('foldable');
+      const b = arrow('list item', (closed) => li.classList.toggle('folded', closed));
+      li.prepend(b);
+      undo.push(() => {
+        li.classList.remove('foldable', 'folded');
+        b.remove();
+      });
+    });
     return () => undo.forEach((f) => f());
-  }, [root, source]);
+  }, [root, source, marks]);
 }
 
 export function openExternal(url: string): void {
@@ -112,8 +99,12 @@ export const MarkdownView = memo(function MarkdownView({
 }) {
   const index = useTitleIndex();
   const box = useRef<HTMLDivElement>(null);
-  const { md: body, widths } = useMemo(() => splitWidths(source), [source]);
-  useFoldableHeadings(box, body);
+  const parsed = useMemo(() => {
+    const t = splitToggles(source);
+    return { ...splitWidths(t.md), toggles: t.toggles };
+  }, [source]);
+  const { md: body, widths, toggles } = parsed;
+  useToggles(box, body, toggles);
   useEffect(() => {
     box.current?.querySelectorAll('table').forEach((t, i) => {
       const w = widths[i];
@@ -157,22 +148,6 @@ export const MarkdownView = memo(function MarkdownView({
           );
         }
         return <span>{children}</span>;
-      },
-      li({
-        className,
-        node,
-        children,
-      }: {
-        className?: string;
-        node?: { children?: { type: string; tagName?: string }[] };
-        children?: React.ReactNode;
-      }) {
-        const foldable = !!node?.children?.some((c) => c.tagName === 'ul' || c.tagName === 'ol');
-        return (
-          <FoldItem className={className} foldable={foldable}>
-            {children}
-          </FoldItem>
-        );
       },
       img({ src = '', alt }: { src?: string; alt?: string }) {
         return src.startsWith('ck://attachments/') ? (

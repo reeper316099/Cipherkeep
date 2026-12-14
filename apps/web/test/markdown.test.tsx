@@ -92,13 +92,12 @@ describe('MarkdownView features', () => {
   });
 });
 
-describe('MarkdownView collapsible list items', () => {
-  it('folds only items that have a nested list', () => {
+describe('MarkdownView toggles', () => {
+  it('only the bullets the note marks get a fold arrow', () => {
     mockApi(lists);
-    const { container } = render('- parent\n  - child\n- plain');
+    const { container } = render('- parent\n  - child\n- plain\n\n<!--ck-toggles:l0-->');
     expect(container.querySelectorAll('button.ck-fold')).toHaveLength(1);
-    const btn = screen.getByRole('button', { name: 'Collapse list item' });
-    fireEvent.click(btn);
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse list item' }));
     expect(container.querySelector('li.folded')).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Expand list item' })).toHaveAttribute(
       'aria-expanded',
@@ -106,11 +105,16 @@ describe('MarkdownView collapsible list items', () => {
     );
   });
 
-  it('folds the blocks under a heading', () => {
+  it('plain headings are not toggles; a marked one folds the blocks under it', () => {
     mockApi(lists);
-    const { container } = render('# Top\n\nbody\n\n## Sub\n\ndeep\n\n# Next\n\nother');
-    const first = container.querySelector('h1 button.ck-fold') as HTMLElement;
-    fireEvent.click(first);
+    const none = render('# Top\n\nbody');
+    expect(none.container.querySelector('button.ck-fold')).toBeNull();
+    none.unmount();
+    const { container } = render(
+      '# Top\n\nbody\n\n## Sub\n\ndeep\n\n# Next\n\nother\n\n<!--ck-toggles:h0-->',
+    );
+    expect(container.querySelectorAll('button.ck-fold')).toHaveLength(1);
+    fireEvent.click(container.querySelector('h1 button.ck-fold') as HTMLElement);
     const hidden = [...container.querySelectorAll<HTMLElement>('.md > *')]
       .filter((e) => e.hidden)
       .map((e) => e.textContent?.replace(/[▾▸]/g, ''));

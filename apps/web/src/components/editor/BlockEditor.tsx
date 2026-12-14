@@ -27,13 +27,17 @@ import { uploadAttachment } from '../../lib/attachments';
 import { useTitleIndex } from '../../lib/entities';
 import { parseWikiText } from '../../lib/markdown';
 import { joinWidths, splitWidths, type Widths } from '../../lib/tableWidths';
+import { joinToggles, splitToggles, type Toggles } from '../../lib/toggles';
 import { openExternal } from '../MarkdownView';
 import { describeWidgets } from './a11y';
 import { codeTheme } from './codeTheme';
 import {
   changeListener,
   columnWidths,
-  foldableLists,
+  markToggle,
+  reloadToggles,
+  snapshotToggles,
+  toggleBlocks,
   imageDrop,
   imageView,
   syntaxDecorations,
@@ -65,6 +69,8 @@ export function createEditor(
     onDocChange(): void;
     /** Saved table column widths, and what to do after one is dragged. */
     cols?: { current: Widths };
+    /** Which headings and bullets are toggles. */
+    toggles?: { current: Toggles };
     onCols?(): void;
   },
 ): CrepeBuilder {
@@ -76,6 +82,7 @@ export function createEditor(
     .addFeature(blockEdit, {
       // Toggles are ordinary Markdown underneath: a bullet with an indented list, or a heading.
       buildMenu: (builder) => {
+        const changed = opts.onCols ?? (() => {});
         const group = builder.addGroup('toggle', 'Toggle');
         group.addItem('toggle-list', {
           label: 'Toggle list',
@@ -92,8 +99,9 @@ export function createEditor(
               const nested = view.state.schema.nodes.bullet_list!.createAndFill();
               if (!nested) return;
               const tr = view.state.tr.insert(end, nested);
-              // The cursor stays on the toggle's own line, ready for its title.
-              view.dispatch(tr.setSelection(TextSelection.create(tr.doc, $from.pos)));
+              tr.setSelection(TextSelection.create(tr.doc, $from.pos));
+              markToggle(view, $from.before(d), tr);
+              changed();
               view.focus();
               return;
             }
@@ -109,6 +117,10 @@ export function createEditor(
               nodeType: headingSchema.type(ctx),
               attrs: { level: 2 },
             });
+            const view = ctx.get(editorViewCtx);
+            const { $from } = view.state.selection;
+            if ($from.parent.type.name === 'heading') markToggle(view, $from.before());
+            changed();
           },
         });
       },
@@ -131,7 +143,7 @@ export function createEditor(
     )
     .use(imageView)
     .use(syntaxDecorations)
-    .use(foldableLists)
+    .use(toggleBlocks(opts.toggles ?? { current: { h: [], l: [] } }))
     .use(columnWidths(opts.cols ?? { current: [] }, opts.onCols ?? (() => {})))
     .use(imageDrop(uploadAttachment))
     .use(changeListener(opts.onDocChange));
@@ -153,8 +165,16 @@ export default function BlockEditor(p: EditorProps) {
   const pending = useRef<number>();
   const edited = useRef(false);
   const cols = useRef<Widths>([]);
-  /** The Markdown as saved: the editor's own text plus the table-width comments. */
-  const out = (c: CrepeBuilder) => joinWidths(c.getMarkdown(), cols.current);
+  const marks = useRef<Toggles>({ h: [], l: [] });
+  /** The Markdown as saved: the editor's own text plus the table-width and toggle comments. */
+  const out = (c: CrepeBuilder) =>
+    joinToggles(
+      joinWidths(c.getMarkdown(), cols.current),
+      c.editor.action((ctx) => snapshotToggles(ctx.get(editorViewCtx).state)),
+    );
+  /** Tells the editor to read the toggles from `marks` again, after a note was loaded or replaced. */
+  const reload = (c: CrepeBuilder) =>
+    c.editor.action((ctx) => reloadToggles(ctx.get(editorViewCtx)));
 
   function emit() {
     window.clearTimeout(pending.current);
@@ -179,10 +199,13 @@ export default function BlockEditor(p: EditorProps) {
     const undescribe = describeWidgets(root);
     let gone = false;
     const initial = cb.current.value;
-    const split = splitWidths(initial);
+    const t = splitToggles(initial);
+    marks.current = t.toggles;
+    const split = splitWidths(t.md);
     cols.current = split.widths;
     const crepe = createEditor(root, split.md, {
       cols,
+      toggles: marks,
       onCols: () => emit(),
       label: cb.current.label,
       placeholder: cb.current.placeholder,
@@ -200,6 +223,7 @@ export default function BlockEditor(p: EditorProps) {
     const creating = crepe.create().then(() => {
       if (gone) return;
       known.current = initial;
+      reload(crepe);
       written.current = out(crepe);
       editor.current = crepe;
       if (cb.current.value !== initial) replace(cb.current.value);
@@ -221,9 +245,12 @@ export default function BlockEditor(p: EditorProps) {
     known.current = value;
     // Not an edit: detach while the new value goes in, so it is not reported back.
     editor.current = null;
-    const split = splitWidths(value);
+    const t = splitToggles(value);
+    marks.current = t.toggles;
+    const split = splitWidths(t.md);
     cols.current = split.widths;
     crepe.setMarkdown(split.md, { addToHistory: false });
+    reload(crepe);
     editor.current = crepe;
     written.current = out(crepe);
     edited.current = false;

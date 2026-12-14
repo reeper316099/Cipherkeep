@@ -87,7 +87,9 @@ test('dragging a header cell edge resizes the column and saves the width', async
   }
 });
 
-test('the slash menu offers Toggle list and Toggle heading, and a toggle list folds', async ({ browser }) => {
+test('plain headings are not toggles; the slash menu makes toggle headings and toggle lists, and they are saved', async ({
+  browser,
+}) => {
   const dataDir = mkdtempSync(path.join(os.tmpdir(), 'ck-toggle-'));
   try {
     server = await startGo(dataDir);
@@ -98,21 +100,51 @@ test('the slash menu offers Toggle list and Toggle heading, and a toggle list fo
       const r = await fetch('/api/v1/concepts', {
         method: 'POST',
         headers: { authorization: `Bearer ${t}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ title: 'E2E toggle concept', category: 'Bash' }),
+        body: JSON.stringify({
+          title: 'E2E toggle concept',
+          category: 'Bash',
+          sections: [{ key: 'notes', title: 'Notes', markdown: '## Plain heading\n\nsome text\n\n- plain bullet\n  - child' }],
+        }),
       });
       return (await r.json()) as { id: string };
     });
     await page.evaluate((id) => (window.location.hash = `#/concepts/${id}`), c.id);
+    // Read mode: nothing is a toggle yet.
+    await expect(page.getByText('some text')).toBeVisible();
+    await expect(page.locator('.ck-fold')).toHaveCount(0);
     await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await expect(page.locator('.block-editor .ProseMirror')).toBeVisible();
+    await page.waitForTimeout(800);
+    await expect(page.locator('.block-editor .ck-fold')).toHaveCount(0);
+
+    // A toggle heading from the slash menu, with a line under it.
     await page.locator('.block-editor .ProseMirror').click();
+    await page.keyboard.press(`${process.platform === 'darwin' ? 'Meta' : 'Control'}+End`);
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
     await page.keyboard.type('/Toggle');
-    await expect(page.getByText('Toggle heading', { exact: true })).toBeVisible();
     await expect(page.getByText('Toggle list', { exact: true })).toBeVisible();
-    await page.getByText('Toggle list', { exact: true }).click();
-    await page.keyboard.type('Parent');
-    await expect(page.locator('.block-editor .ck-fold').first()).toBeVisible();
+    await page.getByText('Toggle heading', { exact: true }).click();
+    await page.keyboard.type('Mine');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('under it');
+    await expect(page.locator('.block-editor .ck-fold')).toHaveCount(1);
     await page.locator('.block-editor .ck-fold').first().click();
-    await expect(page.locator('.block-editor .ck-folded')).toHaveCount(1);
+    await expect(page.locator('.block-editor .ck-hidden')).toHaveCount(1);
+
+    await page.getByRole('button', { name: /^Save/ }).first().click();
+    const saved = () =>
+      page.evaluate(async (id) => {
+        const t = (window as unknown as { cipherkeep: { token: string } }).cipherkeep.token;
+        const r = await fetch(`/api/v1/concepts/${id}`, { headers: { authorization: `Bearer ${t}` } });
+        return ((await r.json()) as { sections: { markdown: string }[] }).sections[0]!.markdown;
+      }, c.id);
+    await expect.poll(saved).toMatch(/<!--ck-toggles:h1-->/);
+
+    // Reopened and read: only that one heading has an arrow.
+    await page.reload();
+    await expect(page.getByText('under it')).toBeVisible();
+    await expect(page.locator('.ck-fold')).toHaveCount(1);
   } finally {
     await context?.close().catch(() => undefined);
     await server?.close().catch(() => undefined);

@@ -12,6 +12,7 @@ import { buildFolderTree, inFolder } from '../src/lib/folders';
 import { layoutGraph } from '../src/lib/graphLayout';
 import { filterLabs, formatMinutes, groupByStatus, statusPatch } from '../src/lib/labs';
 import { joinWidths, splitWidths } from '../src/lib/tableWidths';
+import { joinToggles, splitToggles } from '../src/lib/toggles';
 import { parseWikiHref, wikiHref } from '../src/lib/markdown';
 import type { Lab } from '@cipherkeep/shared';
 
@@ -184,5 +185,20 @@ describe('table column widths', () => {
   });
   it('leaves notes without widths untouched', () => {
     expect(splitWidths(table)).toEqual({ md: table, widths: [] });
+  });
+});
+
+describe('toggle marks', () => {
+  it('round-trips through one comment at the end of the note', () => {
+    const md = '# A\n\n- x\n  - y\n';
+    const withT = joinToggles(md, { h: [0], l: [0, 2] });
+    expect(withT).toBe('# A\n\n- x\n  - y\n\n<!--ck-toggles:h0,l0,l2-->\n');
+    const back = splitToggles(withT);
+    expect(back.md).toBe(md);
+    expect(back.toggles).toEqual({ h: [0], l: [0, 2] });
+  });
+  it('writes nothing for a note with no toggles', () => {
+    expect(joinToggles('# A', { h: [], l: [] })).toBe('# A');
+    expect(splitToggles('# A')).toEqual({ md: '# A', toggles: { h: [], l: [] } });
   });
 });
