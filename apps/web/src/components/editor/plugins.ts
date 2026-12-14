@@ -227,6 +227,13 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
       cellEl.style.width = cellEl.style.minWidth = `${Math.round(next)}px`;
     };
     const up = () => {
+      try {
+        finish();
+      } catch (err) {
+        console.error('ck-col-resize failed', err);
+      }
+    };
+    const finish = () => {
       window.removeEventListener('mousemove', move, true);
       window.removeEventListener('mouseup', up, true);
       document.body.style.cursor = '';
@@ -244,7 +251,9 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
         return false;
       });
       if (target < 0) return;
-      const all = [...cellEl.parentElement!.children].map((c) =>
+      const all = [...cellEl.parentElement!.children]
+        .filter((c) => /^T[HD]$/.test(c.tagName))
+        .map((c) =>
         Math.round((c as HTMLElement).getBoundingClientRect().width),
       );
       all[col] = Math.round(cellEl.getBoundingClientRect().width);

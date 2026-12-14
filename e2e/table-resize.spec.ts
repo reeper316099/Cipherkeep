@@ -15,6 +15,8 @@ test('dragging a header cell edge resizes the column and saves the width', async
     server = await startGo(dataDir);
     context = await browser.newContext();
     const page = await openApp(context, server);
+    const logs: string[] = [];
+    page.on('console', (m) => logs.push(m.text().slice(0, 200)));
     const md = '| Name | Meaning |\n| --- | --- |\n| ls | list |\n| cd | change dir |';
     const c = await page.evaluate(async (markdown) => {
       const t = (window as unknown as { cipherkeep: { token: string } }).cipherkeep.token;
@@ -62,8 +64,8 @@ test('dragging a header cell edge resizes the column and saves the width', async
     await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2, { steps: 6 });
     const mid = await page.evaluate(() => `cursor=${document.body.style.cursor}`);
     await page.mouse.up();
-    const dbg = await page.evaluate(() => { const h = document.querySelector('.ck-col-resize')!; const c = h.parentElement as HTMLElement; const t = c.closest('table')!; return `cellStyle=[${c.getAttribute('style')}] tableLayout=${getComputedStyle(t).tableLayout} tableW=${t.getBoundingClientRect().width} cellW=${c.getBoundingClientRect().width} cellCSSwidth=${getComputedStyle(c).width}`; });
-    console.log(`DRAGDBG hit=${hit} ${mid} ${dbg}`);
+    const dbg = await page.evaluate(() => { const h = document.querySelector('.ck-col-resize')!; const c = h.parentElement as HTMLElement; const t = c.closest('table')!; return `rowKids=${[...c.parentElement!.children].map((k) => k.tagName).join('/')} cellStyle=[${c.getAttribute('style')}] tableLayout=${getComputedStyle(t).tableLayout} tableW=${t.getBoundingClientRect().width} cellW=${c.getBoundingClientRect().width} cellCSSwidth=${getComputedStyle(c).width}`; });
+    console.log(`DRAGDBG hit=${hit} ${mid} ${dbg} logs=${logs.join(' | ')}`);
     const after = (await cell.boundingBox())!;
     expect(after.width, `hit=${hit} ${mid} ${dbg}`).toBeGreaterThan(before.width + 40);
 
