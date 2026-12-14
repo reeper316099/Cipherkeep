@@ -57,11 +57,15 @@ test('dragging a header cell edge resizes the column and saves the width', async
     const before = (await cell.boundingBox())!;
     const box = (await handles.first().boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const hit = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x!, y!); return e ? `${e.tagName}.${(e as HTMLElement).className}` : 'none'; }, [box.x + box.width / 2, box.y + box.height / 2]);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2, { steps: 6 });
+    const mid = await page.evaluate(() => `cursor=${document.body.style.cursor}`);
     await page.mouse.up();
+    const dbg = await page.evaluate(() => { const h = document.querySelector('.ck-col-resize')!; const c = h.parentElement as HTMLElement; const t = c.closest('table')!; return `cellStyle=[${c.getAttribute('style')}] tableLayout=${getComputedStyle(t).tableLayout} tableW=${t.getBoundingClientRect().width} cellW=${c.getBoundingClientRect().width} cellCSSwidth=${getComputedStyle(c).width}`; });
+    console.log(`DRAGDBG hit=${hit} ${mid} ${dbg}`);
     const after = (await cell.boundingBox())!;
-    expect(after.width).toBeGreaterThan(before.width + 40);
+    expect(after.width, `hit=${hit} ${mid} ${dbg}`).toBeGreaterThan(before.width + 40);
 
     await page.getByRole('button', { name: /^Save/ }).first().click();
     const saved = await page.evaluate(async (id) => {
