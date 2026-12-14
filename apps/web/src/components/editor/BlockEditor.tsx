@@ -20,11 +20,13 @@ import { resolveWikiLink } from '@cipherkeep/shared';
 import { uploadAttachment } from '../../lib/attachments';
 import { useTitleIndex } from '../../lib/entities';
 import { parseWikiText } from '../../lib/markdown';
+import { joinWidths, splitWidths, type Widths } from '../../lib/tableWidths';
 import { openExternal } from '../MarkdownView';
 import { describeWidgets } from './a11y';
 import { codeTheme } from './codeTheme';
 import {
   changeListener,
+  columnWidths,
   foldableLists,
   imageDrop,
   imageView,
@@ -49,7 +51,14 @@ import './editor.css';
 export function createEditor(
   root: HTMLElement,
   value: string,
-  opts: { label: string; placeholder?: string; onDocChange(): void },
+  opts: {
+    label: string;
+    placeholder?: string;
+    onDocChange(): void;
+    /** Saved table column widths, and what to do after one is dragged. */
+    cols?: { current: Widths };
+    onCols?(): void;
+  },
 ): CrepeBuilder {
   const crepe = new CrepeBuilder({ root, defaultValue: value, preserveSource: true });
   crepe
@@ -76,6 +85,7 @@ export function createEditor(
     .use(imageView)
     .use(syntaxDecorations)
     .use(foldableLists)
+    .use(columnWidths(opts.cols ?? { current: [] }, opts.onCols ?? (() => {})))
     .use(imageDrop(uploadAttachment))
     .use(changeListener(opts.onDocChange));
   // Empty lines would be written to the file as `<br />`.
@@ -95,11 +105,14 @@ export default function BlockEditor(p: EditorProps) {
   /** Turning a long page back into Markdown is too slow for every keystroke. */
   const pending = useRef<number>();
   const edited = useRef(false);
+  const cols = useRef<Widths>([]);
+  /** The Markdown as saved: the editor's own text plus the table-width comments. */
+  const out = (c: CrepeBuilder) => joinWidths(c.getMarkdown(), cols.current);
 
   function emit() {
     window.clearTimeout(pending.current);
     pending.current = undefined;
-    const md = editor.current?.getMarkdown();
+    const md = editor.current ? out(editor.current) : undefined;
     // Opening a note must never mark it changed or rewrite it.
     if (md === undefined || md === written.current) return;
     written.current = known.current = md;
@@ -119,7 +132,11 @@ export default function BlockEditor(p: EditorProps) {
     const undescribe = describeWidgets(root);
     let gone = false;
     const initial = cb.current.value;
-    const crepe = createEditor(root, initial, {
+    const split = splitWidths(initial);
+    cols.current = split.widths;
+    const crepe = createEditor(root, split.md, {
+      cols,
+      onCols: () => emit(),
       label: cb.current.label,
       placeholder: cb.current.placeholder,
       onDocChange: () => {
@@ -136,7 +153,7 @@ export default function BlockEditor(p: EditorProps) {
     const creating = crepe.create().then(() => {
       if (gone) return;
       known.current = initial;
-      written.current = crepe.getMarkdown();
+      written.current = out(crepe);
       editor.current = crepe;
       if (cb.current.value !== initial) replace(cb.current.value);
     });
@@ -157,9 +174,11 @@ export default function BlockEditor(p: EditorProps) {
     known.current = value;
     // Not an edit: detach while the new value goes in, so it is not reported back.
     editor.current = null;
-    crepe.setMarkdown(value, { addToHistory: false });
+    const split = splitWidths(value);
+    cols.current = split.widths;
+    crepe.setMarkdown(split.md, { addToHistory: false });
     editor.current = crepe;
-    written.current = crepe.getMarkdown();
+    written.current = out(crepe);
     edited.current = false;
   }
 

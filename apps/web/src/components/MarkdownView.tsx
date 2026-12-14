@@ -7,6 +7,7 @@ import remarkGfm from 'remark-gfm';
 import { resolveWikiLink } from '@cipherkeep/shared';
 import { attachmentUrl, cachedAttachmentUrl } from '../lib/attachments';
 import { useTitleIndex } from '../lib/entities';
+import { splitWidths } from '../lib/tableWidths';
 import { parseWikiHref, remarkCallouts, remarkWikiLinks, sanitizeSchema } from '../lib/markdown';
 
 /** Images come only from local attachments, fetched through the authenticated API. Remote images are blocked. */
@@ -111,7 +112,16 @@ export const MarkdownView = memo(function MarkdownView({
 }) {
   const index = useTitleIndex();
   const box = useRef<HTMLDivElement>(null);
-  useFoldableHeadings(box, source);
+  const { md: body, widths } = useMemo(() => splitWidths(source), [source]);
+  useFoldableHeadings(box, body);
+  useEffect(() => {
+    box.current?.querySelectorAll('table').forEach((t, i) => {
+      const w = widths[i];
+      const cells = t.querySelectorAll<HTMLElement>('thead th');
+      if (!w || w.length !== cells.length) return;
+      cells.forEach((c, k) => (c.style.width = c.style.minWidth = `${w[k]}px`));
+    });
+  }, [body, widths]);
   const components = useMemo(
     () => ({
       a({ href = '', children }: { href?: string; children?: React.ReactNode }) {
@@ -184,7 +194,7 @@ export const MarkdownView = memo(function MarkdownView({
         // The sanitize schema (http/https/mailto/ck-wiki links, ck images) is the single URL gate.
         urlTransform={(url) => url}
       >
-        {source}
+        {body}
       </ReactMarkdown>
     </div>
   );

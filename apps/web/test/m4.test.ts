@@ -11,6 +11,7 @@ import {
 import { buildFolderTree, inFolder } from '../src/lib/folders';
 import { layoutGraph } from '../src/lib/graphLayout';
 import { filterLabs, formatMinutes, groupByStatus, statusPatch } from '../src/lib/labs';
+import { joinWidths, splitWidths } from '../src/lib/tableWidths';
 import { parseWikiHref, wikiHref } from '../src/lib/markdown';
 import type { Lab } from '@cipherkeep/shared';
 
@@ -163,5 +164,25 @@ describe('wiki href encoding', () => {
     });
     expect(parseWikiHref('https://x.test')).toBeNull();
     expect(parseWikiHref('ck-wiki:%E0%A4%A')).toBeNull();
+  });
+});
+
+describe('table column widths', () => {
+  const table = '| a | b |\n| - | - |\n| 1 | 2 |';
+  it('round-trips widths through a comment after the table', () => {
+    const md = `intro\n\n${table}\n\nafter\n\n${table}`;
+    const withW = joinWidths(md, [[120, 200], undefined]);
+    expect(withW).toBe(`intro\n\n${table}\n\n<!--ck-cols:120,200-->\n\nafter\n\n${table}`);
+    const back = splitWidths(withW);
+    expect(back.md).toBe(md);
+    expect(back.widths).toEqual([[120, 200]]);
+  });
+  it('skips widths for a different column count and ignores code fences', () => {
+    expect(joinWidths(table, [[1, 2, 3]])).toBe(table);
+    const fenced = '```\n' + table + '\n```';
+    expect(joinWidths(fenced, [[1, 2]])).toBe(fenced);
+  });
+  it('leaves notes without widths untouched', () => {
+    expect(splitWidths(table)).toEqual({ md: table, widths: [] });
   });
 });

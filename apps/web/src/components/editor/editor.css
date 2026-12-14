@@ -166,3 +166,22 @@
 .block-editor .milkdown .ProseMirror .ck-hidden {
   display: none;
 }
+/* Drag the right edge of a header cell to resize its column. */
+.block-editor .milkdown .milkdown-table-block th {
+  position: relative;
+}
+.ck-col-resize {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  bottom: 0;
+  z-index: 3;
+  width: 7px;
+  cursor: col-resize;
+  user-select: none;
+}
+.ck-col-resize:hover,
+.ck-col-resize:active {
+  background: var(--accent);
+  opacity: 0.6;
+}

@@ -4,6 +4,7 @@ import { Decoration, DecorationSet, type EditorView } from '@milkdown/kit/prose/
 import { imageSchema } from '@milkdown/kit/preset/commonmark';
 import { $prose, $view } from '@milkdown/kit/utils';
 import { attachmentUrl } from '../../lib/attachments';
+import type { Widths } from '../../lib/tableWidths';
 import { CALLOUT_MARK, WIKI_LINK } from './serialize';
 
 /** Styles `[[wiki links]]` and `> [!TIP]` callouts where they are typed, without changing the text. */
@@ -198,3 +199,96 @@ export const foldableLists = $prose(
       },
     }),
 );
+
+const COLS = new PluginKey('CK_COLS');
+const MIN_COL = 48;
+const MAX_COL = 900;
+
+/**
+ * Dragging the right edge of a header cell resizes its column. Widths live in `cols` (one entry per
+ * table) and `onChange` runs after each drag so the note can be saved.
+ */
+export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
+  $prose(
+    () =>
+      new Plugin({
+        key: COLS,
+        props: {
+          decorations(state) {
+            const found: Decoration[] = [];
+            let t = 0;
+            state.doc.descendants((table, tablePos) => {
+              if (table.type.name !== 'table') return true;
+              const w = cols.current[t++];
+              const row = table.firstChild;
+              if (!row) return false;
+              const rowPos = tablePos + 1;
+              row.forEach((cell, off, col) => {
+                const pos = rowPos + 1 + off;
+                found.push(
+                  Decoration.widget(
+                    pos + 1,
+                    (view, getPos) => {
+                      const h = document.createElement('div');
+                      h.className = 'ck-col-resize';
+                      h.contentEditable = 'false';
+                      h.title = 'Drag to resize the column';
+                      h.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const cellEl = h.parentElement as HTMLElement;
+                        const startX = e.clientX;
+                        const startW = cellEl.getBoundingClientRect().width;
+                        const move = (m: MouseEvent) => {
+                          const next = Math.min(MAX_COL, Math.max(MIN_COL, startW + m.clientX - startX));
+                          cellEl.style.width = cellEl.style.minWidth = `${Math.round(next)}px`;
+                        };
+                        const up = () => {
+                          window.removeEventListener('mousemove', move);
+                          window.removeEventListener('mouseup', up);
+                          const at = getPos();
+                          if (at === undefined) return;
+                          const $p = view.state.doc.resolve(at);
+                          const tPos = $p.before($p.depth - 2);
+                          const col = $p.index($p.depth - 1);
+                          let idx = 0;
+                          let target = -1;
+                          view.state.doc.descendants((n, pos) => {
+                            if (n.type.name !== 'table') return true;
+                            if (pos === tPos) target = idx;
+                            idx++;
+                            return false;
+                          });
+                          if (target < 0) return;
+                          const rowEl = cellEl.parentElement!;
+                          const all = [...rowEl.children].map((c) =>
+                            Math.round((c as HTMLElement).getBoundingClientRect().width),
+                          );
+                          all[col] = Math.round(cellEl.getBoundingClientRect().width);
+                          cols.current[target] = all;
+                          view.dispatch(view.state.tr.setMeta(COLS, 1));
+                          onChange();
+                        };
+                        window.addEventListener('mousemove', move);
+                        window.addEventListener('mouseup', up);
+                      });
+                      return h;
+                    },
+                    { side: -1, key: `col-${pos}`, ignoreSelection: true },
+                  ),
+                );
+                const width = w && w.length === row.childCount ? w[col] : undefined;
+                if (width)
+                  found.push(
+                    Decoration.node(pos, pos + cell.nodeSize, {
+                      style: `width:${width}px;min-width:${width}px`,
+                    }),
+                  );
+              });
+              return false;
+            });
+            return DecorationSet.create(state.doc, found);
+          },
+        },
+      }),
+  );
