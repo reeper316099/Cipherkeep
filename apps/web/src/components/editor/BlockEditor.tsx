@@ -7,12 +7,18 @@ import { listItem } from '@milkdown/crepe/feature/list-item';
 import { placeholder } from '@milkdown/crepe/feature/placeholder';
 import { table } from '@milkdown/crepe/feature/table';
 import { toolbar } from '@milkdown/crepe/feature/toolbar';
-import { editorViewOptionsCtx } from '@milkdown/kit/core';
+import { commandsCtx, editorViewCtx, editorViewOptionsCtx } from '@milkdown/kit/core';
 import {
   bulletListAttr,
+  bulletListSchema,
+  clearTextInCurrentBlockCommand,
+  headingSchema,
   orderedListAttr,
   remarkPreserveEmptyLinePlugin,
+  setBlockTypeCommand,
+  wrapInBlockTypeCommand,
 } from '@milkdown/kit/preset/commonmark';
+import { TextSelection } from '@milkdown/kit/prose/state';
 import { useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -47,6 +53,8 @@ import '@milkdown/crepe/theme/common/table.css';
 import '@milkdown/crepe/theme/common/toolbar.css';
 import './editor.css';
 
+const TOGGLE_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M8 5l9 7-9 7z" fill="currentColor"/></svg>`;
+
 /** Builds the editor; exported so tests can check the Markdown it writes. */
 export function createEditor(
   root: HTMLElement,
@@ -65,7 +73,46 @@ export function createEditor(
     .addFeature(cursor)
     .addFeature(listItem)
     .addFeature(linkTooltip)
-    .addFeature(blockEdit)
+    .addFeature(blockEdit, {
+      // Toggles are ordinary Markdown underneath: a bullet with an indented list, or a heading.
+      buildMenu: (builder) => {
+        const group = builder.addGroup('toggle', 'Toggle');
+        group.addItem('toggle-list', {
+          label: 'Toggle list',
+          icon: TOGGLE_ICON,
+          onRun: (ctx) => {
+            const commands = ctx.get(commandsCtx);
+            commands.call(clearTextInCurrentBlockCommand.key);
+            commands.call(wrapInBlockTypeCommand.key, { nodeType: bulletListSchema.type(ctx) });
+            const view = ctx.get(editorViewCtx);
+            const { $from } = view.state.selection;
+            for (let d = $from.depth; d > 0; d--) {
+              if ($from.node(d).type.name !== 'list_item') continue;
+              const end = $from.end(d);
+              const nested = view.state.schema.nodes.bullet_list!.createAndFill();
+              if (!nested) return;
+              const tr = view.state.tr.insert(end, nested);
+              // The cursor stays on the toggle's own line, ready for its title.
+              view.dispatch(tr.setSelection(TextSelection.create(tr.doc, $from.pos)));
+              view.focus();
+              return;
+            }
+          },
+        });
+        group.addItem('toggle-heading', {
+          label: 'Toggle heading',
+          icon: TOGGLE_ICON,
+          onRun: (ctx) => {
+            const commands = ctx.get(commandsCtx);
+            commands.call(clearTextInCurrentBlockCommand.key);
+            commands.call(setBlockTypeCommand.key, {
+              nodeType: headingSchema.type(ctx),
+              attrs: { level: 2 },
+            });
+          },
+        });
+      },
+    })
     .addFeature(placeholder, { text: opts.placeholder ?? 'Type / for blocks' })
     .addFeature(toolbar)
     .addFeature(table)

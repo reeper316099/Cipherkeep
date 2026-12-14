@@ -83,3 +83,37 @@ test('dragging a header cell edge resizes the column and saves the width', async
     removeDir(dataDir);
   }
 });
+
+test('the slash menu offers Toggle list and Toggle heading, and a toggle list folds', async ({ browser }) => {
+  const dataDir = mkdtempSync(path.join(os.tmpdir(), 'ck-toggle-'));
+  try {
+    server = await startGo(dataDir);
+    context = await browser.newContext();
+    const page = await openApp(context, server);
+    const c = await page.evaluate(async () => {
+      const t = (window as unknown as { cipherkeep: { token: string } }).cipherkeep.token;
+      const r = await fetch('/api/v1/concepts', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${t}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ title: 'E2E toggle concept', category: 'Bash' }),
+      });
+      return (await r.json()) as { id: string };
+    });
+    await page.evaluate((id) => (window.location.hash = `#/concepts/${id}`), c.id);
+    await page.getByRole('button', { name: 'Edit', exact: true }).click();
+    await page.locator('.block-editor .ProseMirror').click();
+    await page.keyboard.type('/Toggle');
+    await expect(page.getByText('Toggle heading', { exact: true })).toBeVisible();
+    await expect(page.getByText('Toggle list', { exact: true })).toBeVisible();
+    await page.getByText('Toggle list', { exact: true }).click();
+    await page.keyboard.type('Parent');
+    await expect(page.locator('.block-editor .ck-fold').first()).toBeVisible();
+    await page.locator('.block-editor .ck-fold').first().click();
+    await expect(page.locator('.block-editor .ck-folded')).toHaveCount(1);
+  } finally {
+    await context?.close().catch(() => undefined);
+    await server?.close().catch(() => undefined);
+    context = server = undefined;
+    removeDir(dataDir);
+  }
+});
