@@ -230,7 +230,7 @@ export const columnWidths = (cols: { current: Widths }, onChange: () => void) =>
       try {
         finish();
       } catch (err) {
-        console.error('ck-col-resize failed', err);
+        document.body.dataset.ckColError = String(err);
       }
     };
     const finish = () => {

@@ -65,7 +65,7 @@ test('dragging a header cell edge resizes the column and saves the width', async
     const mid = await page.evaluate(() => `cursor=${document.body.style.cursor}`);
     await page.mouse.up();
     const dbg = await page.evaluate(() => { const h = document.querySelector('.ck-col-resize')!; const c = h.parentElement as HTMLElement; const t = c.closest('table')!; return `rowKids=${[...c.parentElement!.children].map((k) => k.tagName).join('/')} cellStyle=[${c.getAttribute('style')}] tableLayout=${getComputedStyle(t).tableLayout} tableW=${t.getBoundingClientRect().width} cellW=${c.getBoundingClientRect().width} cellCSSwidth=${getComputedStyle(c).width}`; });
-    console.log(`DRAGDBG hit=${hit} ${mid} ${dbg} logs=${logs.join(' | ')}`);
+    console.log(`DRAGDBG hit=${hit} ${mid} ${dbg} logs=${logs.join(' | ')} err=${await page.evaluate(() => document.body.dataset.ckColError ?? 'none')}`);
     const after = (await cell.boundingBox())!;
     expect(after.width, `hit=${hit} ${mid} ${dbg}`).toBeGreaterThan(before.width + 40);
 
