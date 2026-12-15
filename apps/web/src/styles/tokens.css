@@ -213,7 +213,7 @@
   --accent-soft: rgb(var(--accent-rgb) / 0.14);
   --accent-line: rgb(var(--accent-rgb) / 0.5);
 
-  --state-ok: #047857;
+  --state-ok: #046c4e;
   --state-attention: #92400e;
   --state-alert: #0b5f9a;
   --state-danger: #c2281c;
@@ -264,19 +264,23 @@
   --mood: var(--state-ok);
   --mood-text: var(--state-ok);
 }
-:root[data-state='attention'] {
+[data-state='calm'] {
+  --mood: var(--state-ok);
+  --mood-text: var(--state-ok);
+}
+[data-state='attention'] {
   --mood: var(--state-attention);
   --mood-text: var(--state-attention);
 }
-:root[data-state='alert'] {
+[data-state='alert'] {
   --mood: var(--state-alert);
   --mood-text: var(--state-alert);
 }
-:root[data-state='contained'] {
+[data-state='contained'] {
   --mood: var(--state-alert);
   --mood-text: var(--state-alert);
 }
-:root[data-state='neutral'] {
+[data-state='neutral'] {
   --mood: var(--text-muted);
   --mood-text: var(--text-secondary);
 }

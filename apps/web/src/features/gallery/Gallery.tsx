@@ -4,6 +4,8 @@ import { Dialog } from '../../components/Dialog';
 import { Tabs } from '../../components/Tabs';
 import { EmptyState, ErrorState, FileButton, Loading, Skeleton } from '../../components/ui';
 import { useUI } from '../../lib/store';
+import { ACCENT_PRESETS, hexToRgb, onAccent } from '../../lib/theme';
+import { MOOD_WORD, type Mood } from '../../lib/mood';
 
 // Development-only page (#/gallery): the living component library. Every shared building block, in each variant and
 // state, so a change can be checked against all of them in both themes. Not part of release builds (see App.tsx).
@@ -17,6 +19,134 @@ const ROWS = [
   { title: 'Blue', platform: 'HTB', difficulty: 'Easy' },
   { title: 'Kenobi', platform: 'THM', difficulty: 'Medium' },
 ];
+
+const MOODS: { mood: Mood; badge: string; lead: string; rest: string; days: [string, string, string, boolean][] }[] = [
+  { mood: 'calm', badge: 'ok', lead: '8 cards due.', rest: 'A 6-day streak, last practised today.', days: [['-2 d', 'Review', '14 cards', false], ['-1 d', 'Lab', 'Bandit 2', false], ['', 'Quiet', '', true]] },
+  { mood: 'attention', badge: 'attention', lead: '5 cards have waited more than 3 days.', rest: 'Short, regular sessions beat long gaps.', days: [['-4 d', 'Review', '6 cards', false], ['', 'Quiet', '', true], ['', 'Quiet', '', true]] },
+  { mood: 'alert', badge: 'alert', lead: 'The longer cards wait, the more you forget.', rest: 'One short session today starts to turn it around.', days: [['-9 d', 'Review', '5 cards', false], ['', 'Quiet', '', true], ['', 'Quiet', '', true]] },
+  { mood: 'contained', badge: 'alert', lead: 'Your library is locked.', rest: 'Unlock it to see what is due.', days: [['', 'Quiet', '', true]] },
+];
+
+function ModernCyber() {
+  return (
+    <>
+      <Section id="moods" title="States (Modern Cyber)">
+        <div className="stack">
+          {MOODS.map((m) => (
+            <div key={m.mood} className="stack" data-state={m.mood} data-testid={`mood-${m.mood}`}>
+              <div className="rowflex">
+                <span className="t-state" style={{ fontSize: 56 }}>
+                  {MOOD_WORD[m.mood]}
+                </span>
+                <span className={`badge ${m.badge}`}>
+                  <i className="mood-dot" aria-hidden="true" />
+                  {m.mood}
+                </span>
+                <span className="dpill">
+                  <i />
+                  Linux <b>42</b>
+                </span>
+                <span className="dpill attention">
+                  <i />
+                  Networking <b>8</b>
+                </span>
+                <span className="dpill alert">
+                  <i />
+                  Cryptography <b>5</b>
+                </span>
+              </div>
+              <div className="callout-state" role="note">
+                <I.IconInfo />
+                <span>
+                  <b>{m.lead}</b> {m.rest}
+                </span>
+              </div>
+              <div className="timeline">
+                <div className="timeline-head">
+                  <span>Your last 7 days</span>
+                  <span>Today</span>
+                </div>
+                <ol className="timeline-track">
+                  {m.days.map(([when, what, detail, quiet], i) => (
+                    <li key={i} className={`tl-ev${quiet ? ' quiet' : ''}`}>
+                      {when && <span className="tl-when">{when}</span>}
+                      <b>{what}</b>
+                      {detail && <span>{detail}</span>}
+                    </li>
+                  ))}
+                  <li className="tl-ev now">
+                    <span className="tl-when">Today</span>
+                    <b>Nothing yet</b>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section id="accents" title="Accent on every control (Modern Cyber)">
+        <div className="stack">
+          {ACCENT_PRESETS.map((a) => {
+            const rgb = hexToRgb(a.value)!;
+            return (
+              <div
+                key={a.name}
+                className="rowflex"
+                data-testid={`accent-${a.name}`}
+                style={
+                  {
+                    '--accent': a.value,
+                    '--accent-rgb': rgb.join(' '),
+                    '--on-accent': onAccent(a.value),
+                    // Derived tokens are resolved where they are declared (the root), so a per-row accent restates the gradient.
+                    '--gradient-primary': `linear-gradient(180deg, color-mix(in oklab, ${a.value} 86%, #ffffff), ${a.value})`,
+                  } as React.CSSProperties
+                }
+              >
+                <span className="t-small" style={{ width: 56 }}>
+                  {a.name}
+                </span>
+                <button className="btn primary stack-label">
+                  Start review
+                  <span className="btn-sub">Recommended</span>
+                </button>
+                <div className="seg" role="group" aria-label={`${a.name} session size`}>
+                  {[10, 20, 30].map((n) => (
+                    <button key={n} aria-pressed={n === 20}>
+                      {n}
+                    </button>
+                  ))}
+                </div>
+                <div className="tiles" style={{ width: 300 }}>
+                  <button className="tile" aria-pressed="true">
+                    <span className="tile-n">56</span>
+                    <span className="tile-l">Both</span>
+                  </button>
+                  <button className="tile" aria-pressed="false">
+                    <span className="tile-n">45</span>
+                    <span className="tile-l">Commands</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+          <div className="stat-tile" style={{ maxWidth: 260 }}>
+            <span className="stat-l">Retention, last 30 days</span>
+            <span className="stat-n">75%</span>
+            <span className="stat-meter" aria-hidden="true">
+              <i style={{ width: '75%' }} />
+            </span>
+          </div>
+          <div className="card glass-card panel" style={{ maxWidth: 360 }}>
+            <h2>Glass card</h2>
+            <p className="u-m0-md muted">Blurs what is behind it; solid when effects are off.</p>
+          </div>
+        </div>
+      </Section>
+    </>
+  );
+}
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -49,6 +179,8 @@ export default function Gallery() {
           <p className="page-sub">Every shared building block, in each variant and state.</p>
         </div>
       </header>
+
+      <ModernCyber />
 
       <Section id="buttons" title="Buttons">
         <div className="rowflex">
