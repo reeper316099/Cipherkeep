@@ -1862,6 +1862,23 @@ table.lab-table td:first-child {
 .swatch:hover {
   transform: scale(1.08);
 }
+.swatch-custom {
+  padding: 0;
+  overflow: hidden;
+  background: conic-gradient(from 90deg, var(--danger), var(--warning), var(--success), var(--info), var(--violet), var(--danger));
+  appearance: none;
+}
+.swatch-custom::-webkit-color-swatch-wrapper {
+  padding: 4px;
+}
+.swatch-custom::-webkit-color-swatch {
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+}
+.swatch-custom::-moz-color-swatch {
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+}
 .swatch[aria-pressed='true'] {
   box-shadow:
     0 0 0 2px var(--surface),
@@ -1904,7 +1921,9 @@ table.lab-table td:first-child {
 }
 .settings-grid .card {
   padding: var(--space-5);
-  display: flex;
+  /* inline-flex, not flex: WebKit only keeps a multi-column item whole when it is inline-level. A block-level flex card
+     was split across the columns, leaving its bottom edge at the top of the right column. */
+  display: inline-flex;
   flex-direction: column;
   gap: var(--space-3);
 }

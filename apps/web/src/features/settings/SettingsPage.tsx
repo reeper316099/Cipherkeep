@@ -80,6 +80,7 @@ export function SettingsPage() {
               ))}
               <input
                 type="color"
+                className="swatch swatch-custom"
                 aria-label="Custom accent color"
                 value={/^#[0-9a-f]{6}$/i.test(custom || s.accent) ? custom || s.accent : DEFAULT_ACCENT}
                 onChange={(e) => (setCustom(e.target.value), upd({ accent: e.target.value }))}

@@ -161,8 +161,8 @@ export function LabsPage() {
             title="No labs logged yet"
             hint="Track picoCTF, TryHackMe, Bandit and more. Add your first one."
             action={
-              <button className="btn primary" onClick={() => setCreating(true)}>
-                <IconPlus /> New lab
+              <button className="btn" onClick={() => setCreating(true)}>
+                Add your first lab
               </button>
             }
           />
