@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.7.0 - 2026-12-15
+
+- **A complete UI overhaul.** Every screen now shares one design system: a type scale, spacing grid, corner radii,
+  shadows and motion tokens. Pages have matching headers with a one-line description, and the top bar shows a
+  breadcrumb such as Library / Concepts.
+- **A new Home.** A greeting, today's due count beside Start review, stat tiles with icons and progress bars, gradient
+  charts, and icons on recent activity.
+- **Icons instead of emoji** throughout the interface (your own notes are untouched), tooltips on icon buttons, toasts
+  with a close button, on/off switches, and search boxes with icons.
+- **Works at every size.** Phones get a slide-in menu, tablets an icon strip, and the Labs board, toolbars and Home wrap
+  instead of overflowing.
+- **Small touches.** The project repository link is checked as you type, marking a question answered can be undone,
+  `[` collapses the sidebar, the shortcuts list is grouped, and empty screens say what to do next.
+- **Accessibility.** Every accent colour now meets contrast guidelines (the Rose and Violet button labels did not).
+- **Fixed:** a flash of the wrong theme and accent at startup, the Settings columns starting at different heights, and
+  the custom accent picker showing as an unstyled bar.
+- New libraries now follow the system light or dark theme until you pick one.
+
 ## 1.6.0 - 2026-12-14
 
 - **A new look.** The terminal-style "Console" theme is replaced by a calmer, professional design: one clean sans-serif
