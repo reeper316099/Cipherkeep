@@ -80,7 +80,7 @@ function UnlockScreen() {
         <span className="faint">Your library is encrypted on this computer.</span>
         {mode === 'passphrase' ? (
           <label className="field">
-            <span>PASSPHRASE</span>
+            <span>Passphrase</span>
             <input
               className="input"
               type="password"
@@ -93,7 +93,7 @@ function UnlockScreen() {
         ) : (
           <>
             <label className="field">
-              <span>RECOVERY KEY</span>
+              <span>Recovery key</span>
               <input
                 className="input mono"
                 autoFocus
@@ -105,7 +105,7 @@ function UnlockScreen() {
               />
             </label>
             <label className="field">
-              <span>NEW PASSPHRASE (at least 10 characters)</span>
+              <span>New passphrase (at least 10 characters)</span>
               <input
                 className="input"
                 type="password"

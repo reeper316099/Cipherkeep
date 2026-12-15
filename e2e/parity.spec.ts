@@ -154,15 +154,15 @@ test('the rail opens and closes and is remembered, the jump bar opens search, La
     context = await browser.newContext();
     const page = await openApp(context, server);
 
-    // --- rail: closed by default (names hidden), opens, and stays open after a reload ---
+    // --- sidebar: open by default (names shown), collapses to icons, and stays collapsed after a reload ---
     const home = page.getByRole('link', { name: 'Home', exact: true });
-    await expect(home.locator('span').first()).toBeHidden();
-    await page.getByRole('button', { name: 'Expand sidebar' }).click();
     await expect(home.locator('span').first()).toBeVisible();
-    await page.reload();
-    await expect(page.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible();
     await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+    await expect(home.locator('span').first()).toBeHidden();
+    await page.reload();
     await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
+    await page.getByRole('button', { name: 'Expand sidebar' }).click();
+    await expect(page.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible();
 
     // --- jump bar opens the palette ---
     await page.getByRole('button', { name: 'Open command palette' }).click();

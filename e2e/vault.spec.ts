@@ -51,10 +51,10 @@ test('an encrypted library starts locked, rejects a wrong passphrase, and unlock
     context = await browser.newContext();
     page = await openApp(context, server);
     await expect(page.getByRole('heading', { name: /is locked/i })).toBeVisible();
-    await page.getByLabel('PASSPHRASE').fill('not the passphrase');
+    await page.getByLabel('Passphrase', { exact: true }).fill('not the passphrase');
     await page.getByRole('button', { name: 'Unlock' }).click();
     await expect(page.getByRole('alert')).toContainText('not right');
-    await page.getByLabel('PASSPHRASE').fill(PASS);
+    await page.getByLabel('Passphrase', { exact: true }).fill(PASS);
     await page.getByRole('button', { name: 'Unlock' }).click();
     await expect(page.getByRole('heading', { name: /is locked/i })).toBeHidden();
     await page.evaluate(() => (window.location.hash = '#/notes'));

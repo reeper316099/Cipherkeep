@@ -95,7 +95,7 @@ export function CommandEditor({
       <form id="cmd-form" className="dialog-body" onSubmit={submit}>
         <div className="grid2">
           <label className="field">
-            <span>NAME</span>
+            <span>Name</span>
             <input
               className="input mono"
               value={d.name}
@@ -104,7 +104,7 @@ export function CommandEditor({
             />
           </label>
           <label className="field">
-            <span>CATEGORY</span>
+            <span>Category</span>
             <input
               className="input"
               list="cmd-cats"
@@ -120,7 +120,7 @@ export function CommandEditor({
         </div>
         <div className="grid2">
           <label className="field">
-            <span>SYNTAX</span>
+            <span>Syntax</span>
             <input
               className="input mono"
               value={d.syntax}
@@ -129,7 +129,7 @@ export function CommandEditor({
             />
           </label>
           <label className="field">
-            <span>ONE-LINER</span>
+            <span>One-liner</span>
             <input
               className="input"
               value={d.explanation}
@@ -139,7 +139,7 @@ export function CommandEditor({
         </div>
         <div className="rowflex">
           <div className="field">
-            <span>RISK</span>
+            <span>Risk</span>
             <div className="seg" role="group" aria-label="Risk">
               {(['safe', 'caution', 'destructive'] as const).map((r) => (
                 <button
@@ -154,7 +154,7 @@ export function CommandEditor({
             </div>
           </div>
           <div className="field">
-            <span>PLATFORMS</span>
+            <span>Platforms</span>
             <div className="seg" role="group" aria-label="Platforms">
               {PLATFORMS.map((p) => (
                 <button
@@ -178,12 +178,12 @@ export function CommandEditor({
             </div>
           </div>
           <label className="field u-fill">
-            <span>TAGS (comma separated)</span>
+            <span>Tags (comma separated)</span>
             <input className="input" value={d.tags} onChange={(e) => set('tags', e.target.value)} />
           </label>
         </div>
         <label className="field">
-          <span>WHAT IT DOES</span>
+          <span>What it does</span>
           <textarea
             className="textarea"
             style={{ fontFamily: 'var(--sans)' }}
@@ -193,7 +193,7 @@ export function CommandEditor({
         </label>
         <div className="grid2">
           <label className="field">
-            <span>EXAMPLES — one per line: command = "description"</span>
+            <span>Examples — one per line: command = "description"</span>
             <textarea
               className="textarea"
               rows={5}
@@ -203,7 +203,7 @@ export function CommandEditor({
             />
           </label>
           <label className="field">
-            <span>OPTIONS — one per line: flag | meaning</span>
+            <span>Options — one per line: flag | meaning</span>
             <textarea
               className="textarea"
               rows={5}
@@ -214,7 +214,7 @@ export function CommandEditor({
           </label>
         </div>
         <label className="field">
-          <span>ARGUMENTS — one per line: name → meaning</span>
+          <span>Arguments — one per line: name → meaning</span>
           <textarea
             className="textarea"
             rows={2}
@@ -224,7 +224,7 @@ export function CommandEditor({
           />
         </label>
         <label className="field">
-          <span>NOTES</span>
+          <span>Notes</span>
           <textarea
             className="textarea"
             style={{ fontFamily: 'var(--sans)' }}

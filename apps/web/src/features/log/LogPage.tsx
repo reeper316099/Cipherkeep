@@ -122,7 +122,7 @@ function QuickLog({ onCreated }: { onCreated(id: string): void }) {
     >
       <div className="grid2">
         <label className="field">
-          <span>DATE</span>
+          <span>Date</span>
           <input
             className="input"
             type="date"
@@ -132,7 +132,7 @@ function QuickLog({ onCreated }: { onCreated(id: string): void }) {
           />
         </label>
         <label className="field">
-          <span>TIME SPENT</span>
+          <span>Time spent</span>
           <input
             className="input"
             value={time}
@@ -149,11 +149,11 @@ function QuickLog({ onCreated }: { onCreated(id: string): void }) {
         </label>
       </div>
       <label className="field">
-        <span>TOPICS (comma separated)</span>
+        <span>Topics (comma separated)</span>
         <input className="input" value={topics} onChange={(e) => setTopics(e.target.value)} />
       </label>
       <label className="field">
-        <span>KEY TAKEAWAY</span>
+        <span>Key takeaway</span>
         <input className="input" value={take} onChange={(e) => setTake(e.target.value)} />
       </label>
       <div className="rowflex" style={{ justifyContent: 'flex-end' }}>
@@ -289,7 +289,7 @@ function LogEditor({ entry }: { entry: LogEntry }) {
       </header>
       <div className="grid2">
         <label className="field">
-          <span>DATE</span>
+          <span>Date</span>
           <input
             className="input"
             type="date"
@@ -298,7 +298,7 @@ function LogEditor({ entry }: { entry: LogEntry }) {
           />
         </label>
         <label className="field">
-          <span>TIME SPENT</span>
+          <span>Time spent</span>
           <input
             className="input"
             value={e.timeSpentRaw ?? ''}
@@ -310,7 +310,7 @@ function LogEditor({ entry }: { entry: LogEntry }) {
         </label>
       </div>
       <label className="field">
-        <span>TOPICS (comma separated)</span>
+        <span>Topics (comma separated)</span>
         <input
           className="input"
           value={e.topics.join(', ')}
@@ -326,7 +326,7 @@ function LogEditor({ entry }: { entry: LogEntry }) {
         />
       </label>
       <label className="field">
-        <span>KEY TAKEAWAY</span>
+        <span>Key takeaway</span>
         <input
           className="input"
           value={e.keyTakeaway}
@@ -336,20 +336,20 @@ function LogEditor({ entry }: { entry: LogEntry }) {
       <div className="grid2">
         <EntityPicker
           collection="commands"
-          label="COMMANDS"
+          label="Commands"
           value={e.commandIds}
           onChange={(v) => set('commandIds', v)}
         />
         <EntityPicker
           collection="concepts"
-          label="CONCEPTS"
+          label="Concepts"
           value={e.conceptIds}
           onChange={(v) => set('conceptIds', v)}
         />
       </div>
       <EntityPicker
         collection="labs"
-        label="LABS"
+        label="Labs"
         value={e.labIds}
         onChange={(v) => set('labIds', v)}
       />

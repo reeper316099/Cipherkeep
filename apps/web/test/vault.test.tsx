@@ -32,12 +32,12 @@ describe('VaultGate', () => {
     expect(await screen.findByRole('heading', { name: /is locked/i })).toBeInTheDocument();
     expect(screen.queryByText('the app')).not.toBeInTheDocument();
 
-    await user.type(screen.getByLabelText('PASSPHRASE'), 'not it');
+    await user.type(screen.getByLabelText('Passphrase'), 'not it');
     await user.click(screen.getByRole('button', { name: 'Unlock' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('not right');
-    expect(screen.getByLabelText('PASSPHRASE')).toHaveValue(''); // never kept after a try
+    expect(screen.getByLabelText('Passphrase')).toHaveValue(''); // never kept after a try
 
-    await user.type(screen.getByLabelText('PASSPHRASE'), 'correct horse battery');
+    await user.type(screen.getByLabelText('Passphrase'), 'correct horse battery');
     await user.click(screen.getByRole('button', { name: 'Unlock' }));
     expect(await screen.findByText('the app')).toBeInTheDocument();
   });
@@ -63,8 +63,8 @@ describe('VaultGate', () => {
     await user.click(await screen.findByRole('button', { name: /recovery key instead/i }));
     const submit = screen.getByRole('button', { name: /set new passphrase/i });
     expect(submit).toBeDisabled();
-    await user.type(screen.getByLabelText('RECOVERY KEY'), 'abcd-efgh');
-    await user.type(screen.getByLabelText(/NEW PASSPHRASE/), 'a brand new one');
+    await user.type(screen.getByLabelText('Recovery key'), 'abcd-efgh');
+    await user.type(screen.getByLabelText(/New passphrase/), 'a brand new one');
     await user.click(submit);
     await screen.findByText('the app');
     expect(bodies).toEqual([{ recoveryKey: 'abcd-efgh', newPassphrase: 'a brand new one' }]);
@@ -91,13 +91,13 @@ describe('SecurityCard', () => {
     await user.click(await screen.findByRole('button', { name: /encrypt my library/i }));
     expect(screen.getByText(/cannot be recovered/i)).toBeInTheDocument();
 
-    await user.type(screen.getByLabelText(/^PASSPHRASE/), 'correct horse battery');
-    await user.type(screen.getByLabelText('REPEAT PASSPHRASE'), 'something else entirely');
+    await user.type(screen.getByLabelText(/^Passphrase/), 'correct horse battery');
+    await user.type(screen.getByLabelText('Repeat passphrase'), 'something else entirely');
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('differ');
 
-    await user.clear(screen.getByLabelText('REPEAT PASSPHRASE'));
-    await user.type(screen.getByLabelText('REPEAT PASSPHRASE'), 'correct horse battery');
+    await user.clear(screen.getByLabelText('Repeat passphrase'));
+    await user.type(screen.getByLabelText('Repeat passphrase'), 'correct horse battery');
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     expect(await screen.findByText('ABCD-EFGH-JKMN-PQRS-TVWX-YZ01-2345-6789')).toBeInTheDocument();
     const done = screen.getByRole('button', { name: 'Done' });

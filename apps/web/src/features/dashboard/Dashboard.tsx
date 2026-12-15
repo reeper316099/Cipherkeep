@@ -104,10 +104,19 @@ export function Dashboard() {
   return (
     <div className="pad">
       <div className="dash">
-        <section className="card panel span-12 hero" aria-label="Overview">
+        <section className="card span-12 hero" aria-label="Overview">
           <div>
-            <h1 className="hero-title">{empty ? 'Welcome' : 'Pick up where you left off'}</h1>
-            <div className="faint" style={{ fontSize: 12.5, marginTop: 6 }}>
+            <div className="hero-eyebrow">
+              <span className="status-pill" aria-label="Status banner" title={o.banner.threat.explanation}>
+                <span className="dot" aria-hidden="true" />
+                <span>
+                  Status: <b>{o.banner.status}</b> · Mode: <b>{o.banner.mode}</b> · Threat level:{' '}
+                  <b className={`threat threat-${o.banner.threat.level}`}>{o.banner.threat.level}</b>
+                </span>
+              </span>
+            </div>
+            <h1 className="hero-title">{empty ? `Welcome to ${APP_NAME}` : 'Pick up where you left off'}</h1>
+            <div className="hero-sub">
               {o.streak.current > 0 ? (
                 <span className="streak">
                   <IconFlame />
@@ -119,11 +128,9 @@ export function Dashboard() {
               · longest {o.streak.longest} · {o.study.reviewedToday} cards reviewed today
             </div>
           </div>
-          <div className="rowflex">
-            <div style={{ textAlign: 'right' }}>
-              <div className="mono" style={{ fontSize: 26, fontWeight: 700 }}>
-                {o.study.due}
-              </div>
+          <div className="rowflex" style={{ gap: 'var(--space-5)' }}>
+            <div className="hero-stat">
+              <div className="big">{o.study.due}</div>
               <div className="faint u-text-sm">
                 cards due{o.study.newAvailable > 0 ? ` · ${o.study.newAvailable} new` : ''}
               </div>
@@ -151,7 +158,7 @@ export function Dashboard() {
             style={{ gridColumn: 'span 12' }}
             aria-label="Get started"
           >
-            <h3>Welcome to {APP_NAME}</h3>
+            <h3>Start your library</h3>
             <span>
               Import your notes or start from a blank page. Everything stays on this computer.
             </span>
@@ -167,26 +174,23 @@ export function Dashboard() {
         )}
 
         <div className="span-12 kpis u-m0">
-          {[
+          {(
             [
-              'Commands mastered',
-              o.kpis.commandsMastered,
-              `of ${o.kpis.commandsTotal}`,
-              '/commands',
-            ],
-            [
-              'Concepts studied',
-              o.kpis.conceptsStudied,
-              `${o.kpis.conceptsConfident} confident`,
-              '/concepts',
-            ],
-            ['Labs completed', o.kpis.labsCompleted, `of ${o.kpis.labsTotal}`, '/labs'],
-            ['Active projects', o.kpis.activeProjects, 'in progress', '/projects'],
-          ].map(([l, n, sub, to]) => (
-            <Link key={String(l)} to={String(to)} className="card kpi" style={{ color: 'inherit' }}>
+              ['Commands mastered', o.kpis.commandsMastered, `of ${o.kpis.commandsTotal}`, '/commands', o.kpis.commandsTotal],
+              ['Concepts studied', o.kpis.conceptsStudied, `${o.kpis.conceptsConfident} confident`, '/concepts', 0],
+              ['Labs completed', o.kpis.labsCompleted, `of ${o.kpis.labsTotal}`, '/labs', o.kpis.labsTotal],
+              ['Active projects', o.kpis.activeProjects, 'in progress', '/projects', 0],
+            ] as [string, number, string, string, number][]
+          ).map(([l, n, sub, to, of]) => (
+            <Link key={l} to={to} className="card kpi">
               <div className="n">{n}</div>
               <div>{l}</div>
               <div className="l">{sub}</div>
+              {of > 0 && (
+                <div className="meter" aria-hidden="true">
+                  <i style={{ width: `${Math.round((n / of) * 100)}%` }} />
+                </div>
+              )}
             </Link>
           ))}
         </div>
@@ -201,7 +205,7 @@ export function Dashboard() {
           ) : (
           <div style={{ width: '100%', height: 320 }}>
             <ResponsiveContainer>
-              <RadarChart data={radar} outerRadius="70%">
+              <RadarChart data={radar} outerRadius="72%">
                 <PolarGrid stroke={tk.border} />
                 <PolarAngleAxis dataKey="domain" tick={{ fill: tk.muted, fontSize: 11 }} />
                 <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
@@ -209,7 +213,8 @@ export function Dashboard() {
                   dataKey="score"
                   stroke={tk.accent}
                   fill={tk.accent}
-                  fillOpacity={0.25}
+                  fillOpacity={0.22}
+                  strokeWidth={2}
                   isAnimationActive={false}
                 />
                 <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: tk.text }} />
@@ -221,10 +226,7 @@ export function Dashboard() {
 
         <section className="card panel span-5 bars" aria-label="Domain scores">
           <h2>
-            Domains{' '}
-            <span className="faint" style={{ textTransform: 'none', letterSpacing: 0 }}>
-              score out of 100 · trend vs. last week
-            </span>
+            Domains <span className="faint">score out of 100 · trend vs. last week</span>
           </h2>
           {ranked.map((s) => (
             <div
@@ -274,26 +276,16 @@ export function Dashboard() {
         </section>
 
         <section className="card panel span-7" aria-label="Activity">
-          <h2>Streak & activity</h2>
+          <h2>Activity</h2>
           <Heatmap heat={o.heatmap} />
-          <h2 style={{ marginTop: 8 }}>Recent activity</h2>
-          <ul
-            style={{
-              listStyle: 'none',
-              padding: 0,
-              margin: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 4,
-              fontSize: 13,
-            }}
-          >
+          <h2 style={{ marginTop: 'var(--space-3)' }}>Recent activity</h2>
+          <ul className="activity">
             {o.recent.length === 0 && <li className="muted">No activity yet.</li>}
             {o.recent.map((r, i) => {
               const to = ROUTE(r.collection, r.id);
               return (
-                <li key={i} className="rowflex" style={{ gap: 8, flexWrap: 'nowrap' }}>
-                  <span className="faint" style={{ minWidth: 92 }}>
+                <li key={i}>
+                  <span className="faint">
                     {fmtDay(r.ts.slice(0, 10))}{' '}
                     {new Date(r.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
@@ -314,7 +306,9 @@ export function Dashboard() {
         </section>
 
         <section className="card panel span-6" aria-label="Time per week">
-          <h2>Time spent per week (hours)</h2>
+          <h2>
+            Time spent <span className="faint">hours per week</span>
+          </h2>
           <div style={{ width: '100%', height: 200 }}>
             <ResponsiveContainer>
               <BarChart data={weeks}>
@@ -334,7 +328,9 @@ export function Dashboard() {
         </section>
 
         <section className="card panel span-6" aria-label="Labs">
-          <h2>Labs by platform & difficulty</h2>
+          <h2>
+            Labs <span className="faint">by platform and difficulty</span>
+          </h2>
           {platforms.length === 0 ? (
             <span className="muted">No labs logged yet.</span>
           ) : (

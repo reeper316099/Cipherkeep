@@ -439,7 +439,7 @@ function ConceptDetail({ concept }: { concept: Concept }) {
         <>
           <div className="grid2">
             <label className="field">
-              <span>CATEGORY</span>
+              <span>Category</span>
               <input
                 className="input"
                 value={c.category}
@@ -447,7 +447,7 @@ function ConceptDetail({ concept }: { concept: Concept }) {
               />
             </label>
             <label className="field">
-              <span>SOURCE</span>
+              <span>Source</span>
               <input
                 className="input"
                 list="concept-sources"
@@ -462,7 +462,7 @@ function ConceptDetail({ concept }: { concept: Concept }) {
               </datalist>
             </label>
             <label className="field">
-              <span>CHAPTER / SECTION (only shown here)</span>
+              <span>Chapter / section (only shown here)</span>
               <input
                 className="input"
                 placeholder="e.g. Chapter 7"
@@ -471,7 +471,7 @@ function ConceptDetail({ concept }: { concept: Concept }) {
               />
             </label>
             <label className="field">
-              <span>DIFFICULTY</span>
+              <span>Difficulty</span>
               <select
                 className="select"
                 style={{ width: '100%' }}
@@ -485,7 +485,7 @@ function ConceptDetail({ concept }: { concept: Concept }) {
             </label>
           </div>
           <label className="field">
-            <span>TAGS (comma separated)</span>
+            <span>Tags (comma separated)</span>
             <input
               className="input"
               value={c.tags.join(', ')}
@@ -503,13 +503,13 @@ function ConceptDetail({ concept }: { concept: Concept }) {
           <div className="grid2">
             <EntityPicker
               collection="commands"
-              label="RELATED COMMANDS"
+              label="Related commands"
               value={c.relatedCommandIds}
               onChange={(v) => set('relatedCommandIds', v)}
             />
             <EntityPicker
               collection="concepts"
-              label="RELATED CONCEPTS"
+              label="Related concepts"
               value={c.relatedConceptIds.filter((x) => x !== c.id)}
               onChange={(v) => set('relatedConceptIds', v)}
             />

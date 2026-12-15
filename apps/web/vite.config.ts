@@ -47,5 +47,11 @@ export default defineConfig(({ mode }) => ({
       '/api': { target: API, changeOrigin: true, headers: { authorization: `Bearer ${TOKEN}` } },
     },
   },
-  build: { outDir: 'dist', sourcemap: false, chunkSizeWarningLimit: 900 },
+  build: {
+    outDir: 'dist',
+    sourcemap: false,
+    chunkSizeWarningLimit: 900,
+    // Fonts stay files: small ones inlined as data: URLs are refused by the CSP (font-src 'self') and never load.
+    assetsInlineLimit: (file: string) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
+  },
 }));

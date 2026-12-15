@@ -235,7 +235,7 @@ function NoteEditor({ note }: { note: Note }) {
       </header>
       <div className="grid2">
         <label className="field">
-          <span>FOLDER</span>
+          <span>Folder</span>
           <input
             className="input"
             list="note-folders"
@@ -250,7 +250,7 @@ function NoteEditor({ note }: { note: Note }) {
           </datalist>
         </label>
         <label className="field">
-          <span>KIND</span>
+          <span>Kind</span>
           <select
             className="select"
             style={{ width: '100%' }}
@@ -264,7 +264,7 @@ function NoteEditor({ note }: { note: Note }) {
         </label>
       </div>
       <label className="field">
-        <span>TAGS (comma separated)</span>
+        <span>Tags (comma separated)</span>
         <input
           className="input"
           value={n.tags.join(', ')}

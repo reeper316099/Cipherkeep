@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- **A new look.** The terminal-style "Console" theme is replaced by a calmer, professional design: one clean sans-serif
+  typeface (monospace only for commands and code), layered surfaces, softer corners, and the accent kept for what is
+  selected or primary. The sidebar now shows names by default, grouped into Library and Practice, with a new shield logo;
+  it still collapses to icons. The top bar shows the screen name, a search box and a "due" button that opens Review.
+  Home has a new header with the status line, progress bars on the stat tiles and a tidier activity list. Form labels are
+  sentence case, Settings uses two columns, and lists, boards, dialogs, tables and the editor were all restyled.
+- **Fixed:** sidebar counts included archived items (Labs showed 7 when the list had 6).
+- **Fixed:** some characters of the bundled fonts never loaded, because the build inlined small font files that the
+  app's security policy refuses.
+- **Fixed:** Markdown tables drew their border wider than the table.
+
 - **Source for concepts.** Each concept can name where you learned it (a book, course or video). The source shows on the
   concept, is searched along with the title, and gets its own tab above the list (like platforms in Labs), with a
   "No source" tab for the rest. A separate **Chapter / section** field is kept with the concept but only shown while

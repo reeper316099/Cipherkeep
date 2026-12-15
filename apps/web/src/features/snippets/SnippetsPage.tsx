@@ -190,7 +190,7 @@ function SnippetEditor({ snippet }: { snippet: Snippet }) {
       </header>
       <div className="grid2">
         <label className="field">
-          <span>LANGUAGE</span>
+          <span>Language</span>
           <input
             className="input"
             list="snip-langs"
@@ -204,7 +204,7 @@ function SnippetEditor({ snippet }: { snippet: Snippet }) {
           </datalist>
         </label>
         <label className="field">
-          <span>TAGS (comma separated)</span>
+          <span>Tags (comma separated)</span>
           <input
             className="input"
             value={s.tags.join(', ')}
@@ -221,7 +221,7 @@ function SnippetEditor({ snippet }: { snippet: Snippet }) {
         </label>
       </div>
       <label className="field">
-        <span>DESCRIPTION</span>
+        <span>Description</span>
         <input
           className="input"
           value={s.description}
@@ -229,7 +229,7 @@ function SnippetEditor({ snippet }: { snippet: Snippet }) {
         />
       </label>
       <label className="field">
-        <span>LINKED LOCAL FILE (path only; the file is never read or run)</span>
+        <span>Linked local file (path only; the file is never read or run)</span>
         <span className="rowflex" style={{ flexWrap: 'nowrap' }}>
           <input
             className="input mono"

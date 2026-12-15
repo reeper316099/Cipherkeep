@@ -15,7 +15,7 @@ function Group({ title, items }: { title: string; items: LinkRef[] }) {
   if (!items.length) return null;
   return (
     <div>
-      <h2>{title}</h2>
+      <h2 className="section-label">{title}</h2>
       <div className="rowflex u-gap-sm">
         {items.map((l) => (
           <Link

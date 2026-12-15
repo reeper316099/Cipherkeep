@@ -124,10 +124,10 @@ export function StudyPage() {
           <div className="l">last 30 days</div>
         </div>
       </div>
-      <section className="card stack" style={{ padding: 'var(--space-4)', maxWidth: 560 }}>
+      <section className="card stack" style={{ padding: 'var(--space-5)', maxWidth: 560 }}>
         <div className="rowflex">
           <label className="field">
-            <span>WHAT TO REVIEW</span>
+            <span>What to review</span>
             <select
               className="select"
               value={collection}
@@ -139,7 +139,7 @@ export function StudyPage() {
             </select>
           </label>
           <label className="field">
-            <span>SESSION SIZE</span>
+            <span>Session size</span>
             <select
               className="select"
               value={size}
@@ -476,7 +476,7 @@ function Summary({
           <div>Time</div>
         </div>
       </div>
-      <div className="card" style={{ padding: 'var(--space-4)', maxWidth: 560 }}>
+      <div className="card" style={{ padding: 'var(--space-5)', maxWidth: 560 }}>
         <div className="rowflex">
           {(['again', 'hard', 'good', 'easy'] as Rating[]).map((r) => (
             <span key={r} className="chip">

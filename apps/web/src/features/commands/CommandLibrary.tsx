@@ -181,7 +181,7 @@ export function CommandLibrary() {
   );
 
   return (
-    <div className={`library ${selected ? 'has-detail' : ''}`}>
+    <div className={`library wide-list ${selected ? 'has-detail' : ''}`}>
       <section className="lib-left" aria-label="Command list">
         <div className="lib-tools">
           <div className="search">

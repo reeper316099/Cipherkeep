@@ -25,6 +25,7 @@ import {
   IconHelp,
   IconHome,
   IconImport,
+  IconLogo,
   IconMoon,
   IconNote,
   IconSearch,
@@ -34,10 +35,12 @@ import {
 import { Palette } from './Palette';
 import { Toasts } from './Toasts';
 
-/** The rail, in three groups: what you study with, what you build, and data. Counts come from /meta. */
-const NAV_STUDY = [
+/** The sidebar, in groups: today, the library you study from, what you practice and build, and data. Counts come from /meta. */
+const NAV_TODAY = [
   { to: '/', label: SCREEN.home, icon: <IconHome />, end: true },
   { to: '/study', label: SCREEN.review, icon: <IconStudy /> },
+];
+const NAV_STUDY = [
   { to: '/commands', label: SCREEN.commands, icon: <IconTerminal />, key: 'commands' },
   { to: '/concepts', label: SCREEN.concepts, icon: <IconBook />, key: 'concepts' },
   { to: '/notes', label: SCREEN.notes, icon: <IconNote />, key: 'notes' },
@@ -47,8 +50,8 @@ const NAV_BUILD = [
   { to: '/labs', label: SCREEN.labs, icon: <IconFlask />, key: 'labs' },
   { to: '/projects', label: SCREEN.projects, icon: <IconFolder />, key: 'projects' },
   { to: '/log', label: SCREEN.log, icon: <IconCalendar />, key: 'log' },
-  { to: '/graph', label: SCREEN.graph, icon: <IconGraph /> },
   { to: '/questions', label: SCREEN.questions, icon: <IconHelp /> },
+  { to: '/graph', label: SCREEN.graph, icon: <IconGraph /> },
 ];
 const NAV_DATA = [
   { to: '/import', label: SCREEN.importExport, icon: <IconImport /> },
@@ -56,7 +59,7 @@ const NAV_DATA = [
 ];
 type NavItem = { to: string; label: string; icon: JSX.Element; end?: boolean; key?: string };
 
-/** The name of the current screen for the path in the top bar. */
+/** The name of the current screen for the title in the top bar. */
 function screenName(pathname: string): string {
   const first = pathname.split('/')[1] ?? '';
   const names: Record<string, string> = {
@@ -77,12 +80,12 @@ export function Shell() {
   const nav = useNavigate();
   const loc = useLocation();
   const [about, setAbout] = useState<string | null>(null);
-  // The rail is icons only until you open it; the choice is remembered on this computer (a layout preference, nothing else).
+  // The sidebar shows names until you collapse it to icons; the choice is remembered on this computer (layout only).
   const [railOpen, setRailOpen] = useState(() => {
     try {
-      return localStorage.getItem(RAIL_KEY) === 'open';
+      return localStorage.getItem(RAIL_KEY) !== 'closed';
     } catch {
-      return false;
+      return true;
     }
   });
   const toggleRail = () =>
@@ -152,12 +155,20 @@ export function Shell() {
       </a>
       <aside className={`sidebar${railOpen ? ' open' : ''}`} aria-label="Primary">
         <div className="brand">
-          <div className="brand-mark">ck</div>
+          <div className="brand-mark">
+            <IconLogo />
+          </div>
           <span className="brand-name">{APP_NAME}</span>
         </div>
         <nav className="nav" aria-label="Screens">
+          {renderNav(NAV_TODAY)}
+          <div className="nav-group" aria-hidden="true">
+            Library
+          </div>
           {renderNav(NAV_STUDY)}
-          <hr />
+          <div className="nav-group" aria-hidden="true">
+            Practice
+          </div>
           {renderNav(NAV_BUILD)}
         </nav>
         <nav className="nav sidebar-foot" aria-label="Data and settings">
@@ -176,31 +187,19 @@ export function Shell() {
       </aside>
       <div className="main">
         <header className="topbar">
-          <span className="path" aria-hidden="true">
-            ~/cipherkeep/<b>{screenName(loc.pathname)}</b>
-          </span>
+          <div className="crumb">{screenName(loc.pathname)}</div>
           <span className="u-fill" />
           <button className="cmdk" onClick={() => setPalette(true)} aria-label="Open command palette">
             <IconSearch />
-            <span className="cmdk-label">Jump to or run…</span>
+            <span className="cmdk-label">Search or jump to…</span>
             <kbd>⌘K</kbd>
           </button>
-          {overview.data && (
-            <div
-              className="status-pill"
-              aria-label="Status banner"
-              title={overview.data.banner.threat.explanation}
-            >
-              <span className="dot" aria-hidden="true" />
-              <span>
-                Status: <b>{overview.data.banner.status}</b> · Mode:{' '}
-                <b>{overview.data.banner.mode}</b> · Threat level:{' '}
-                <b className={`threat threat-${overview.data.banner.threat.level}`}>
-                  {overview.data.banner.threat.level}
-                </b>
-              </span>
-            </div>
+          {overview.data && overview.data.study.due > 0 && (
+            <NavLink className="due-pill" to="/study" title="Cards waiting for review">
+              <b>{overview.data.study.due}</b> due
+            </NavLink>
           )}
+          <span className="topbar-sep" aria-hidden="true" />
           <button
             className="btn ghost icon"
             aria-label="Toggle sensitive-content blur"

@@ -160,7 +160,7 @@ export function SecurityCard() {
                   a recovery key next. Store it somewhere safe and separate.
                 </p>
                 <label className="field">
-                  <span>PASSPHRASE (at least {MIN} characters)</span>
+                  <span>Passphrase (at least {MIN} characters)</span>
                   <input
                     className="input"
                     type="password"
@@ -170,7 +170,7 @@ export function SecurityCard() {
                   />
                 </label>
                 <label className="field">
-                  <span>REPEAT PASSPHRASE</span>
+                  <span>Repeat passphrase</span>
                   <input
                     className="input"
                     type="password"
@@ -192,7 +192,7 @@ export function SecurityCard() {
             {panel === 'change' && (
               <>
                 <label className="field">
-                  <span>CURRENT PASSPHRASE</span>
+                  <span>Current passphrase</span>
                   <input
                     className="input"
                     type="password"
@@ -202,7 +202,7 @@ export function SecurityCard() {
                   />
                 </label>
                 <label className="field">
-                  <span>NEW PASSPHRASE (at least {MIN} characters)</span>
+                  <span>New passphrase (at least {MIN} characters)</span>
                   <input
                     className="input"
                     type="password"
@@ -221,7 +221,7 @@ export function SecurityCard() {
                     : 'Your library is decrypted back to plain files. Backups made while encryption was on stay encrypted and need your passphrase to restore.'}
                 </p>
                 <label className="field">
-                  <span>PASSPHRASE</span>
+                  <span>Passphrase</span>
                   <input
                     className="input"
                     type="password"

@@ -248,3 +248,30 @@ export const IconInbox = () => (
   />
 );
 export const IconChevron = () => <P d={<path d="m9 6 6 6-6 6" />} />;
+
+/** The app mark: a shield with a keyhole. */
+export const IconLogo = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path
+      d="M12 2.5 4.5 5.4v6.1c0 4.6 3.1 8.7 7.5 10 4.4-1.3 7.5-5.4 7.5-10V5.4L12 2.5Z"
+      fill="currentColor"
+      fillOpacity="0.18"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+    <circle cx="12" cy="10.6" r="2.1" fill="currentColor" />
+    <path d="M12 12.4v3.6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+  </svg>
+);
+export const IconLock = () => (
+  <P
+    size={14}
+    d={
+      <>
+        <rect x="5" y="11" width="14" height="10" rx="2" />
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+      </>
+    }
+  />
+);

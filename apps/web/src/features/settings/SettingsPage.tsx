@@ -152,7 +152,7 @@ export function SettingsPage() {
           </label>
           <label className="field">
             <span>
-              EXTRA REDACTION PATTERNS for “Export sanitized writeup” (regular expressions, one per
+              Extra redaction patterns for “Export sanitized writeup” (regular expressions, one per
               line)
             </span>
             <textarea

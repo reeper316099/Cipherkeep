@@ -178,7 +178,7 @@ function ProjectEditor({ project }: { project: Project }) {
       </header>
       <div className="rowflex">
         <div className="field">
-          <span>TYPE</span>
+          <span>Type</span>
           <div className="seg" role="group" aria-label="Type">
             {['Website', 'Tool', 'Script'].map((t) => (
               <button key={t} aria-pressed={p.type === t} onClick={() => set('type', t)}>
@@ -188,7 +188,7 @@ function ProjectEditor({ project }: { project: Project }) {
           </div>
         </div>
         <div className="field">
-          <span>STATUS</span>
+          <span>Status</span>
           <div className="seg" role="group" aria-label="Status">
             {STATUSES.map((s) => (
               <button key={s} aria-pressed={p.status === s} onClick={() => set('status', s)}>
@@ -199,7 +199,7 @@ function ProjectEditor({ project }: { project: Project }) {
         </div>
       </div>
       <label className="field">
-        <span>SKILLS USED (comma separated)</span>
+        <span>Skills used (comma separated)</span>
         <input
           className="input"
           value={p.skillsUsed.join(', ')}
@@ -216,12 +216,12 @@ function ProjectEditor({ project }: { project: Project }) {
       </label>
       <EntityPicker
         collection="concepts"
-        label="RELATED CONCEPTS"
+        label="Related concepts"
         value={p.conceptIds}
         onChange={(v) => set('conceptIds', v)}
       />
       <label className="field">
-        <span>REPOSITORY LINK</span>
+        <span>Repository link</span>
         <span className="rowflex" style={{ flexWrap: 'nowrap' }}>
           <input
             className="input"

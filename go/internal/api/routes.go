@@ -71,8 +71,15 @@ func (s *Server) openHandler(lib *library.Library) http.Handler {
 	s.vaultRoutes(rt, false)
 	api("GET /meta", func(w http.ResponseWriter, r *http.Request) error {
 		counts := map[string]int{}
+		// The sidebar counts what the lists show: archived items are left out.
 		for _, c := range domain.Collections {
-			counts[c] = len(lib.Repos[c].All())
+			n := 0
+			for _, e := range lib.Repos[c].All() {
+				if a, _ := e["archived"].(bool); !a {
+					n++
+				}
+			}
+			counts[c] = n
 		}
 		return ok(w, map[string]any{"appName": domain.AppName, "apiVersion": 1, "collections": domain.Collections,
 			"counts": counts})

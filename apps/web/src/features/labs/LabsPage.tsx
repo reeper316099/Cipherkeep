@@ -1,3 +1,4 @@
+import { IconLock } from '../../components/Icons';
 import { copy } from '../../lib/copy';
 import { Loading } from '../../components/ui';
 import { useEffect, useMemo, useState } from 'react';
@@ -191,7 +192,11 @@ export function LabsPage() {
                     >
                       {l.title}
                     </button>
-                    {l.writeupPrivate && <span title="Private writeup">🔒</span>}
+                    {l.writeupPrivate && (
+                      <span className="faint" title="Private writeup" aria-label="Private writeup">
+                        <IconLock />
+                      </span>
+                    )}
                   </div>
                   <div className="rowflex" style={{ gap: 4 }}>
                     <span className="chip">{l.platform}</span>
@@ -200,8 +205,9 @@ export function LabsPage() {
                   </div>
                   <div className="rowflex u-between">
                     <span className="faint u-text-sm">
-                      {formatMinutes(l.timeSpentMin)}
-                      {l.points ? ` · ${l.points} pts` : ''}
+                      {[l.timeSpentMin ? formatMinutes(l.timeSpentMin) : '', l.points ? `${l.points} pts` : '']
+                        .filter(Boolean)
+                        .join(' · ')}
                     </span>
                     <span
                       className="rowflex"
@@ -414,12 +420,12 @@ function LabEditor({
     <Dialog title={l.title || 'Lab'} onClose={onClose} wide>
       <div className="dialog-body">
         <label className="field">
-          <span>NAME</span>
+          <span>Name</span>
           <input className="input" value={l.title} onChange={(e) => set('title', e.target.value)} />
         </label>
         <div className="grid2">
           <label className="field">
-            <span>PLATFORM</span>
+            <span>Platform</span>
             <input
               className="input"
               list="lab-platforms"
@@ -442,7 +448,7 @@ function LabEditor({
             </datalist>
           </label>
           <label className="field">
-            <span>DOMAIN</span>
+            <span>Domain</span>
             <input
               className="input"
               list="lab-domains"
@@ -471,7 +477,7 @@ function LabEditor({
         </div>
         <div className="rowflex">
           <div className="field">
-            <span>STATUS</span>
+            <span>Status</span>
             <div className="seg" role="group" aria-label="Status">
               {LAB_STATUSES.map((s) => (
                 <button
@@ -489,7 +495,7 @@ function LabEditor({
             </div>
           </div>
           <div className="field">
-            <span>DIFFICULTY</span>
+            <span>Difficulty</span>
             <div className="seg" role="group" aria-label="Difficulty">
               {DIFFS.map((s) => (
                 <button
@@ -503,7 +509,7 @@ function LabEditor({
             </div>
           </div>
           <label className="field">
-            <span>POINTS</span>
+            <span>Points</span>
             <input
               className="input"
               style={{ width: 90 }}
@@ -514,7 +520,7 @@ function LabEditor({
             />
           </label>
           <label className="field">
-            <span>HINTS USED</span>
+            <span>Hints used</span>
             <input
               className="input"
               style={{ width: 90 }}
@@ -525,7 +531,7 @@ function LabEditor({
             />
           </label>
           <label className="field">
-            <span>SOLVED ON</span>
+            <span>Solved on</span>
             <input
               className="input"
               style={{ width: 150 }}
@@ -537,7 +543,7 @@ function LabEditor({
         </div>
         <div className="rowflex">
           <label className="field">
-            <span>TIME SPENT (min)</span>
+            <span>Time spent (min)</span>
             <input
               className="input"
               style={{ width: 110 }}
@@ -558,13 +564,13 @@ function LabEditor({
         <div className="grid2">
           <EntityPicker
             collection="commands"
-            label="COMMANDS USED"
+            label="Commands used"
             value={l.commandIds}
             onChange={(v) => set('commandIds', v)}
           />
           <EntityPicker
             collection="concepts"
-            label="SKILLS / CONCEPTS USED"
+            label="Skills / concepts used"
             value={l.conceptIds}
             onChange={(v) => set('conceptIds', v)}
           />
