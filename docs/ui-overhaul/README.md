@@ -10,3 +10,4 @@ A phase-by-phase record of the Cipherkeep UI overhaul. Each phase file says what
 | 4 | [phase-4-component-library.md](phase-4-component-library.md) | Every component restyled with variants and states, SVG icons replace emoji, tooltips, toasts, switches, mobile drawer, live gallery. |
 | 5 | [phase-5-screen-redesigns.md](phase-5-screen-redesigns.md) | Every screen: shared headers, breadcrumb, new Home hero and charts, responsive fixes, inline validation, Undo, `[` shortcut. |
 | 6 | [phase-6-quality-check.md](phase-6-quality-check.md) | Every check passes (types, 172 unit tests, lint, contrast, Go, e2e in WebKit and Chromium, axe); 3 visual bugs fixed. |
+| 7 | [phase-7-final-summary.md](phase-7-final-summary.md) | Release-note summary: what changed, design system, components, no new dependencies, how to run and revert, next steps. |
