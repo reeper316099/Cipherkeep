@@ -91,7 +91,7 @@ export function QuestionsPage() {
                   <span
                     style={{
                       textDecoration: q.done ? 'line-through' : 'none',
-                      color: q.done ? 'var(--text-faint)' : undefined,
+                      color: q.done ? 'var(--text-muted)' : undefined,
                     }}
                   >
                     {q.text}

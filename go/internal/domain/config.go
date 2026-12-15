@@ -25,7 +25,7 @@ type Settings struct {
 
 // DefaultSettings returns the defaults.
 func DefaultSettings() Settings {
-	return Settings{Theme: "dark", Accent: "#fbbf24", Density: "comfortable", BackupKeep: 20, BackupIntervalHours: 6,
+	return Settings{Theme: "system", Accent: "#fbbf24", Density: "comfortable", BackupKeep: 20, BackupIntervalHours: 6,
 		StudyNewPerDay: 10, SanitizePatterns: []string{}}
 }
 

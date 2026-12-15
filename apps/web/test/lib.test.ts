@@ -110,6 +110,9 @@ describe('theme', () => {
   it('picks readable text on any accent (WCAG luminance)', () => {
     expect(onAccent('#fbbf24')).toBe('#04110e');
     expect(onAccent('#1d4ed8')).toBe('#ffffff');
+    // Mid-bright accents: the old luminance cut-off picked white on Rose (2.7:1); dark text is 7:1.
+    expect(onAccent('#fb7185')).toBe('#04110e');
+    expect(onAccent('#8b5cf6')).toBe('#04110e');
     expect(luminance(hexToRgb('#ffffff')!)).toBeCloseTo(1, 2);
     expect(hexToRgb('nope')).toBeNull();
   });

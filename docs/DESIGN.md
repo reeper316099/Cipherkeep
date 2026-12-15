@@ -22,7 +22,7 @@ All of them live in `apps/web/src/styles/tokens.css`. Components use tokens, nev
 
 | Group      | Tokens                                                                                                  |
 | ---------- | ------------------------------------------------------------------------------------------------------- |
-| Colour     | `--bg`, `--surface`, `--surface-2`, `--surface-3`, `--border`, `--border-soft`, `--text`, `--text-muted`, `--text-faint`, `--accent`, `--accent-text`, `--on-accent`, `--success`, `--warning`, `--danger` |
+| Colour     | `--bg`, `--surface`, `--surface-2`, `--surface-3`, `--border`, `--border-soft`, `--text`, `--text-secondary`, `--text-muted`, `--accent`, `--accent-text`, `--on-accent`, `--success`, `--warning`, `--danger` |
 | Shape      | `--radius-sm` 4px, `--radius-md` 6px, `--radius-lg` 10px, `--radius-pill`                               |
 | Type       | `--sans` (Inter), `--mono` (JetBrains Mono); `--text-xs` 11 to `--text-2xl` 28; `--leading-*`, `--weight-*`, `--tracking-label` |
 | Space      | `--space-1` 4px to `--space-6` 32px                                                                      |

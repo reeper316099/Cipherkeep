@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Contrast report: reads the colour tokens in apps/web/src/styles/tokens.css and checks every text/background pair the app
-// uses, in both themes, against WCAG (4.5:1 for text). No dependencies.
+// uses, in both themes and with every accent preset, against WCAG (4.5:1 for text). No dependencies.
 //   node tool/contrast-report.mjs           print the table, exit 1 if any pair fails
 //   node tool/contrast-report.mjs --write   also write docs/redesign/CONTRAST.md
+//   node tool/contrast-report.mjs --tokens  print every colour token resolved to hex, dark and light (default accent)
 // It understands hex colours, var(--x) and color-mix(in oklab, …) with a percentage, which is all tokens.css uses.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -21,12 +22,10 @@ function block(needle) {
   return out;
 }
 const base = block(':root'); // a selector that is exactly :root (the dark block lists :root too, so it counts as base)
-// lib/theme.ts sets --on-accent at run time (dark text on a bright accent, white on a dark one), so the static value in
-// tokens.css is not what the app shows. The default amber is bright, so both themes use the dark label colour.
-const RUNTIME = { '--on-accent': '#04110e' };
+// lib/theme.ts sets --accent and --on-accent at run time; withAccent() below does the same for each preset.
 const themes = {
-  dark: { ...base, ...block(":root[data-theme='dark']"), ...RUNTIME },
-  light: { ...base, ...block(":root[data-theme='light']"), ...RUNTIME },
+  dark: { ...base, ...block(":root[data-theme='dark']") },
+  light: { ...base, ...block(":root[data-theme='light']") },
 };
 
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -86,46 +85,90 @@ const PAIRS = [
   ['Text on page', '--text', '--bg'],
   ['Text on card', '--text', '--surface'],
   ['Text on raised surface', '--text', '--surface-3'],
+  ['Secondary text on page', '--text-secondary', '--bg'],
+  ['Secondary text on card', '--text-secondary', '--surface'],
+  ['Secondary text on raised surface', '--text-secondary', '--surface-3'],
   ['Muted text on page', '--text-muted', '--bg'],
   ['Muted text on card', '--text-muted', '--surface'],
   ['Muted text on raised surface', '--text-muted', '--surface-3'],
-  ['Faint text on page', '--text-faint', '--bg'],
-  ['Faint text on card', '--text-faint', '--surface'],
-  ['Faint text on raised surface', '--text-faint', '--surface-3'],
+  ['Text in the sidebar', '--text-secondary', '--sidebar'],
   ['Primary button label', '--on-accent', '--primary'],
   ['Accent text on page', '--accent-text', '--bg'],
   ['Accent text on card', '--accent-text', '--surface'],
   ['Success text on card', '--success', '--surface'],
   ['Warning text on card', '--warning', '--surface'],
   ['Danger text on card', '--danger', '--surface'],
+  ['Info text on card', '--info', '--surface'],
 ];
+// The accent presets in apps/web/src/lib/theme.ts. Pairs that depend on the accent are checked for each one.
+const ACCENTS = { Amber: '#fbbf24', Mint: '#38e8c6', Cyan: '#22d3ee', Violet: '#8b5cf6', Rose: '#fb7185', Green: '#4ade80' };
+const ACCENT_PAIRS = PAIRS.filter(([, fg]) => fg === '--on-accent' || fg === '--accent-text');
 
-const rows = [];
+/** The theme's tokens with a given accent, and --on-accent picked the way lib/theme.ts onAccent() picks it. */
+function withAccent(t, accent) {
+  const l = lum(hex(accent));
+  const dark = lum(hex('#04110e'));
+  const label = (l + 0.05) / (dark + 0.05) >= 1.05 / (l + 0.05) ? '#04110e' : '#ffffff';
+  return { ...themes[t], '--accent': accent, '--on-accent': label };
+}
+
 let failed = 0;
-for (const [label, fg, bg] of PAIRS) {
-  const cells = ['dark', 'light'].map((t) => {
-    const a = resolve(themes[t][fg], themes[t]);
-    const b = resolve(themes[t][bg], themes[t]);
-    if (!a || !b) return { text: 'n/a', ok: false, missing: true };
-    const r = ratio(a, b);
-    if (r < 4.5) failed++;
-    return { text: r.toFixed(1), ok: r >= 4.5 };
-  });
-  if (cells.some((c) => c.missing)) {
+function cell(theme, fg, bg, label) {
+  const a = resolve(theme[fg], theme);
+  const b = resolve(theme[bg], theme);
+  if (!a || !b) {
     console.error(`cannot resolve ${label} (${fg} on ${bg})`);
     failed++;
+    return 'n/a';
   }
-  rows.push(`| ${label} | ${cells[0].text}${cells[0].ok ? '' : ' FAIL'} | ${cells[1].text}${cells[1].ok ? '' : ' FAIL'} |`);
+  const r = ratio(a, b);
+  if (r < 4.5) failed++;
+  return `${r.toFixed(1)}${r >= 4.5 ? '' : ' FAIL'}`;
 }
+
+const rows = PAIRS.map(([label, fg, bg]) => {
+  const [d, l] = ['dark', 'light'].map((t) => cell(withAccent(t, ACCENTS.Amber), fg, bg, label));
+  return `| ${label} | ${d} | ${l} |`;
+});
+const accentRows = [];
+for (const [name, value] of Object.entries(ACCENTS)) {
+  for (const [label, fg, bg] of ACCENT_PAIRS) {
+    const [d, l] = ['dark', 'light'].map((t) => cell(withAccent(t, value), fg, bg, `${label} (${name})`));
+    accentRows.push(`| ${name} | ${label} | ${d} | ${l} |`);
+  }
+}
+
+const toHex = (c) => '#' + c.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+if (process.argv.includes('--tokens')) {
+  // Resolved colour tokens for the default accent: the table in docs/ui-overhaul/phase-3-design-system.md.
+  const names = [...new Set([...Object.keys(themes.dark), ...Object.keys(themes.light)])];
+  for (const n of names) {
+    const [d, l] = ['dark', 'light'].map((t) => {
+      const th = withAccent(t, ACCENTS.Amber);
+      const c = resolve(th[n], th);
+      return c ? toHex(c) : null;
+    });
+    if (d || l) console.log(`| \`${n}\` | ${d ?? '-'} | ${l ?? '-'} |`);
+  }
+  process.exit(0);
+}
+
 const table = [
   '# Contrast',
   '',
-  'Generated by `tool/contrast-report.mjs` from `apps/web/src/styles/tokens.css` with the default amber accent. Text needs 4.5:1.',
-  'Other accents are checked in the browser: `lib/theme.ts` picks black or white text for each, and the end-to-end axe run covers the default.',
+  'Generated by `tool/contrast-report.mjs` from `apps/web/src/styles/tokens.css`. Text needs 4.5:1 (WCAG AA).',
+  '',
+  '## With the default amber accent',
   '',
   '| Pair | Dark | Light |',
   '| --- | --- | --- |',
   ...rows,
+  '',
+  '## Accent-dependent pairs, for every accent preset',
+  '',
+  '| Accent | Pair | Dark | Light |',
+  '| --- | --- | --- | --- |',
+  ...accentRows,
   '',
 ].join('\n');
 console.log(table);

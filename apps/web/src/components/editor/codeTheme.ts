@@ -20,7 +20,7 @@ export const codeTheme = [
       { tag: t.keyword, color: 'var(--secondary)' },
       { tag: [t.string, t.attributeName], color: 'var(--success)' },
       { tag: [t.number, t.bool], color: 'var(--warning)' },
-      { tag: t.comment, color: 'var(--text-faint)', fontStyle: 'italic' },
+      { tag: t.comment, color: 'var(--text-muted)', fontStyle: 'italic' },
     ]),
   ),
 ];

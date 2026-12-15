@@ -21,6 +21,12 @@ const qc = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
 });
 
+// Until the library's settings load, follow the system light/dark preference so the first paint never flashes the
+// wrong theme. ThemeSync in App.tsx takes over once the saved theme is known.
+if (!document.documentElement.dataset.theme && typeof matchMedia === 'function') {
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+
 // In the Wails app, build window.cipherkeep from the Go bindings before the first render.
 void installWailsBridge()
   .catch(() => undefined)

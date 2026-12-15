@@ -37,7 +37,7 @@ const theme = EditorView.theme({
   '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': {
     background: 'var(--selection) !important',
   },
-  '.cm-placeholder': { color: 'var(--text-faint)' },
+  '.cm-placeholder': { color: 'var(--text-muted)' },
   '.cm-fat-cursor': {
     background: 'var(--accent) !important',
     color: 'var(--on-accent) !important',
@@ -56,8 +56,8 @@ const highlight = HighlightStyle.define([
   { tag: [t.emphasis], fontStyle: 'italic' },
   { tag: [t.link, t.url], color: 'var(--secondary)' },
   { tag: [t.monospace], color: 'var(--warning)' },
-  { tag: [t.quote], color: 'var(--text-muted)' },
-  { tag: [t.processingInstruction, t.meta], color: 'var(--text-faint)' },
+  { tag: [t.quote], color: 'var(--text-secondary)' },
+  { tag: [t.processingInstruction, t.meta], color: 'var(--text-muted)' },
 ]);
 
 export default function SourceEditor(p: EditorProps) {

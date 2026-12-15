@@ -25,8 +25,8 @@
   --crepe-color-surface: var(--surface-2);
   --crepe-color-surface-low: var(--code-bg);
   --crepe-color-on-surface: var(--text);
-  --crepe-color-on-surface-variant: var(--text-muted);
-  --crepe-color-outline: var(--text-muted);
+  --crepe-color-on-surface-variant: var(--text-secondary);
+  --crepe-color-outline: var(--text-secondary);
   --crepe-color-primary: var(--accent-text);
   --crepe-color-secondary: var(--surface-2);
   --crepe-color-on-secondary: var(--text);
@@ -106,8 +106,8 @@
 }
 .block-editor .milkdown .milkdown-list-item-block li .label-wrapper,
 .block-editor .milkdown .milkdown-list-item-block li .label-wrapper svg {
-  color: var(--text-muted);
-  fill: var(--text-muted);
+  color: var(--text-secondary);
+  fill: var(--text-secondary);
 }
 .block-editor .milkdown .milkdown-table-block th,
 .block-editor .milkdown .milkdown-table-block td {
@@ -198,7 +198,7 @@
   left: 4px;
   width: 2px;
   border-radius: var(--radius-sm);
-  background: var(--text-muted);
+  background: var(--text-secondary);
   opacity: 0.55;
 }
 .ck-col-resize:hover::after,

@@ -41,10 +41,19 @@ export function luminance([r, g, b]: [number, number, number]): number {
   return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
 }
 
-/** Text colour that stays readable on a solid accent background. */
+/** Dark label colour for bright accents (tokens.css uses the same value as the static default). */
+export const ON_ACCENT_DARK = '#04110e';
+
+/**
+ * Text colour that stays readable on a solid accent background: whichever of the dark label colour and white has the
+ * higher contrast. A fixed luminance cut-off picked white for Rose (2.7:1); comparing both always picks the better one.
+ */
 export function onAccent(hex: string): string {
   const rgb = hexToRgb(hex);
-  return rgb && luminance(rgb) > 0.4 ? '#04110e' : '#ffffff';
+  if (!rgb) return ON_ACCENT_DARK;
+  const l = luminance(rgb);
+  const dark = luminance(hexToRgb(ON_ACCENT_DARK)!);
+  return (l + 0.05) / (dark + 0.05) >= 1.05 / (l + 0.05) ? ON_ACCENT_DARK : '#ffffff';
 }
 
 export function resolveTheme(theme: Settings['theme'], systemDark: boolean): 'dark' | 'light' {

@@ -89,7 +89,7 @@ export function GraphPage() {
       const B = toScreen(b);
       g.strokeStyle =
         e.kind === 'wikilink'
-          ? css.getPropertyValue('--text-faint')
+          ? css.getPropertyValue('--text-muted')
           : css.getPropertyValue('--border');
       g.setLineDash(e.kind === 'wikilink' ? [3, 3] : []);
       g.globalAlpha = match && !(match.has(e.source) || match.has(e.target)) ? 0.15 : 0.9;

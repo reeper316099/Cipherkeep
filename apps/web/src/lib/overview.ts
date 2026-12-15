@@ -84,7 +84,7 @@ export function useTokens() {
       accent: g('--accent', '#fbbf24'),
       secondary: g('--secondary', '#8b5cf6'),
       text: g('--text', '#e8edf6'),
-      muted: g('--text-muted', '#94a1b8'),
+      muted: g('--text-secondary', '#94a1b8'),
       border: g('--border', '#243044'),
       surface: g('--surface', '#0f141d'),
       success: g('--success', '#4ade80'),
