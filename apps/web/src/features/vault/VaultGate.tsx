@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { APP_NAME } from '@cipherkeep/shared';
 import { ApiError, LOCKED_EVENT, api } from '../../lib/api';
+import { IconLogo } from '../../components/Icons';
 import {
   dropCached,
   useForgetEverything,
@@ -70,11 +71,11 @@ function UnlockScreen() {
 
   return (
     <main className="gate" id="main">
-      <form className="card gate-card" onSubmit={submit} aria-labelledby="gate-title">
+      <form className="card gate-card enter" onSubmit={submit} aria-labelledby="gate-title">
         <div className="brand-mark" aria-hidden="true">
-          ck
+          <IconLogo />
         </div>
-        <h1 id="gate-title" style={{ margin: 0, fontSize: 18 }}>
+        <h1 id="gate-title" className="gate-title">
           {APP_NAME} is locked
         </h1>
         <span className="faint">Your library is encrypted on this computer.</span>

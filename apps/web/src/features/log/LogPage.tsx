@@ -12,6 +12,7 @@ import { countByDate, isoDate, longDate, monthGrid } from '../../lib/calendar';
 import { useEntities, useEntityMutations } from '../../lib/entities';
 import { useSettings } from '../../lib/queries';
 import { useUI } from '../../lib/store';
+import { IconPlus, TypeIcon } from '../../components/Icons';
 import { useDraft } from '../../lib/useDraft';
 
 const minutesLabel = (m: number | null) =>
@@ -110,7 +111,7 @@ function QuickLog({ onCreated }: { onCreated(id: string): void }) {
   if (!open)
     return (
       <button className="btn primary" style={{ flex: '1 1 100%' }} onClick={() => setOpen(true)}>
-        + Log today
+        <IconPlus /> Log today
       </button>
     );
   return (
@@ -191,6 +192,7 @@ export function LogPage() {
   return (
     <MasterDetail
       label="Learning log"
+      emptyIcon={<TypeIcon type="log" />}
       items={list}
       rowHeight={56}
       getId={(e) => e.id}

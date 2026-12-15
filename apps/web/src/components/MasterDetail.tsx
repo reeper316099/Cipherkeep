@@ -16,6 +16,7 @@ export function MasterDetail<T>({
   footer,
   label,
   onMove,
+  emptyIcon,
 }: {
   tools: ReactNode;
   items: T[];
@@ -29,6 +30,8 @@ export function MasterDetail<T>({
   footer?: ReactNode;
   label: string;
   onMove?(delta: number): void;
+  /** Icon for the 'nothing selected' panel; defaults to an inbox. Pages pass their item type's icon. */
+  emptyIcon?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const virt = useVirtualizer({
@@ -81,7 +84,7 @@ export function MasterDetail<T>({
       ) : (
         <div className="empty detail-empty" style={{ alignContent: 'center' }}>
           <span className="empty-icon" aria-hidden="true">
-            <IconInbox />
+            {emptyIcon ?? <IconInbox />}
           </span>
           <h3>Nothing selected</h3>
           <span>Pick an item on the left, or create a new one.</span>

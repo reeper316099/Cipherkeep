@@ -112,7 +112,7 @@ li a,
 }
 /* Entrance motion: fade and rise. Lists set --i on each row for a short stagger (capped at 8 rows, so long lists do not crawl). */
 .enter {
-  animation: enter var(--dur-slow) var(--ease-out) both;
+  animation: enter var(--dur-slow) var(--ease-out) backwards;
   animation-delay: calc(min(var(--i, 0), 8) * var(--stagger));
 }
 @keyframes enter {
@@ -122,7 +122,7 @@ li a,
   }
 }
 .fade-in {
-  animation: fade-in var(--dur) var(--ease-out) both;
+  animation: fade-in var(--dur) var(--ease-out) backwards;
 }
 @keyframes fade-in {
   from {

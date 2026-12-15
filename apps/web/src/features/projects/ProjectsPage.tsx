@@ -13,6 +13,7 @@ import { SaveBar } from '../../components/SaveBar';
 import { useEntities, useEntityMutations } from '../../lib/entities';
 import { useSettings } from '../../lib/queries';
 import { useUI } from '../../lib/store';
+import { IconAlert, IconPlus, IconSearch, TypeIcon } from '../../components/Icons';
 import { useDraft } from '../../lib/useDraft';
 
 const STATUSES = ['Not started', 'In progress', 'Done'] as const;
@@ -54,6 +55,7 @@ export function ProjectsPage() {
     <>
       <MasterDetail
         label="Projects"
+        emptyIcon={<TypeIcon type="projects" />}
         items={list}
         getId={(p) => p.id}
         selectedId={id}
@@ -61,15 +63,17 @@ export function ProjectsPage() {
         onMove={move}
         tools={
           <>
-            <input
-              className="input"
-              style={{ flex: '1 1 100%' }}
-              type="search"
-              aria-label="Search projects"
-              placeholder="Search projects…"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-            />
+            <div className="search" style={{ flex: '1 1 100%' }}>
+              <IconSearch />
+              <input
+                className="input"
+                type="search"
+                aria-label="Search projects"
+                placeholder="Search projects…"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
             <select
               className="select"
               aria-label="Status"
@@ -82,7 +86,7 @@ export function ProjectsPage() {
               ))}
             </select>
             <button className="btn primary" onClick={() => setCreating(true)}>
-              + New project
+              <IconPlus /> New project
             </button>
           </>
         }
@@ -136,6 +140,11 @@ function ProjectEditor({ project }: { project: Project }) {
   const settings = useSettings();
   const { draft, set, dirty, reset, markSaved } = useDraft(project);
   const p = draft ?? project;
+  // Checked as you type, so the problem shows next to the field rather than only when you save. A value that is still
+  // on its way to "https://" (h, htt, https:/) is not flagged yet.
+  const repoText = p.repoUrl?.trim().toLowerCase() ?? '';
+  const repoBad =
+    !!repoText && !isHttp(repoText) && !'https://'.startsWith(repoText) && !'http://'.startsWith(repoText);
   const save = async () => {
     if (!draft) return;
     const repo = draft.repoUrl?.trim();
@@ -228,6 +237,8 @@ function ProjectEditor({ project }: { project: Project }) {
             value={p.repoUrl ?? ''}
             onChange={(e) => set('repoUrl', e.target.value)}
             placeholder="https://…"
+            aria-invalid={repoBad}
+            aria-describedby={repoBad ? 'repo-error' : undefined}
           />
           {isHttp(p.repoUrl) && (
             <button className="btn" onClick={() => openExternal(p.repoUrl!)}>
@@ -235,6 +246,11 @@ function ProjectEditor({ project }: { project: Project }) {
             </button>
           )}
         </span>
+        {repoBad && (
+          <span className="field-error" id="repo-error">
+            <IconAlert /> Must start with http:// or https://
+          </span>
+        )}
       </label>
       <section className="stack u-gap-sm">
         <h2 className="u-m0">Notes</h2>

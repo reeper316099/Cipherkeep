@@ -1,4 +1,5 @@
-import { Loading } from '../../components/ui';
+import { EmptyState, Loading } from '../../components/ui';
+import { IconHelp } from '../../components/Icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -26,7 +27,7 @@ export function QuestionsPage() {
     throwOnError: true,
   });
 
-  const toggle = async (q: Q) => {
+  const toggle = async (q: Q, undoable = true) => {
     const concept = await api<{ sections: { key: string; markdown: string }[] }>(
       `/concepts/${q.conceptId}`,
     );
@@ -40,7 +41,10 @@ export function QuestionsPage() {
     });
     void qc.invalidateQueries({ queryKey: ['questions'] });
     void qc.invalidateQueries({ queryKey: ['overview'] });
-    toast(q.done ? 'Marked open again' : 'Marked answered');
+    // toggleQuestion flips the line, so running it again is the undo.
+    toast(q.done ? 'Marked open again' : 'Marked answered', {
+      action: undoable ? { label: 'Undo', run: () => void toggle({ ...q, done: !q.done }, false) } : undefined,
+    });
   };
 
   const groups = new Map<string, Q[]>();
@@ -48,54 +52,53 @@ export function QuestionsPage() {
 
   return (
     <div className="pad">
-      <div className="rowflex" style={{ marginBottom: 'var(--space-4)' }}>
-        <h1 className="page-title u-m0">
-          Open questions
-        </h1>
+      <header className="page-head">
+        <div>
+          <h1 className="page-title">Open questions</h1>
+          <p className="page-sub">Things you still want to answer, gathered from your concepts.</p>
+        </div>
         <span className="u-fill" />
         <label className="rowflex u-gap-sm">
           <input
             type="checkbox"
+            className="switch"
             checked={showDone}
             onChange={(e) => setShowDone(e.target.checked)}
           />{' '}
-          show answered
+          Show answered
         </label>
-      </div>
+      </header>
       {isLoading ? (
         <Loading />
       ) : data.length === 0 ? (
-        <div className="card empty">
-          <h3>No open questions</h3>
-          <span>Questions you jot under “Questions I still have” in a concept collect here.</span>
+        <div className="card">
+          <EmptyState
+            icon={<IconHelp />}
+            title={showDone ? 'No questions yet' : 'No open questions'}
+            hint="Questions you jot under “Questions I still have” in a concept collect here."
+            action={
+              <Link className="btn" to="/concepts">
+                Go to concepts
+              </Link>
+            }
+          />
         </div>
       ) : (
         <div className="stack" style={{ maxWidth: 760 }}>
-          {[...groups].map(([id, qs]) => (
-            <section key={id} className="card panel">
+          {[...groups].map(([id, qs], i) => (
+            <section key={id} className="card panel enter" style={{ ['--i' as string]: i }}>
               <h2>
                 <Link to={`/concepts/${id}`}>{qs[0]!.concept}</Link>
               </h2>
               {qs.map((q) => (
-                <label
-                  key={q.line}
-                  className="rowflex"
-                  style={{ gap: 8, alignItems: 'flex-start', flexWrap: 'nowrap' }}
-                >
+                <label key={q.line} className="question">
                   <input
                     type="checkbox"
                     checked={q.done}
                     onChange={() => void toggle(q)}
                     aria-label={q.text}
                   />
-                  <span
-                    style={{
-                      textDecoration: q.done ? 'line-through' : 'none',
-                      color: q.done ? 'var(--text-muted)' : undefined,
-                    }}
-                  >
-                    {q.text}
-                  </span>
+                  <span className={q.done ? 'done' : undefined}>{q.text}</span>
                 </label>
               ))}
             </section>

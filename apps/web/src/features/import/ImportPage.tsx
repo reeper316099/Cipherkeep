@@ -123,7 +123,12 @@ export function ImportPage() {
 
   return (
     <div className="pad">
-      <h1 className="page-title">{SCREEN.importExport}</h1>
+      <header className="page-head">
+        <div>
+          <h1 className="page-title">{SCREEN.importExport}</h1>
+          <p className="page-sub">Bring notes in, or take a copy of everything out. Nothing leaves without you.</p>
+        </div>
+      </header>
       <div className="settings-grid" style={{ maxWidth: 820 }}>
         <section className="card">
           <p className="muted u-m0">

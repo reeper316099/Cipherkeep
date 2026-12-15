@@ -103,7 +103,7 @@ test('a whole session survives a restart', async ({ browser }) => {
 
     // --- log a lab ---
     await page.getByRole('link', { name: 'Labs' }).click();
-    await page.getByRole('button', { name: '+ New lab' }).click();
+    await page.getByRole('button', { name: 'New lab' }).click();
     await page.getByRole('dialog', { name: 'New lab' }).getByRole('textbox').fill('E2E Bandit 0');
     await page.getByRole('button', { name: 'Create' }).click();
     const editor = page.getByRole('dialog', { name: 'E2E Bandit 0' });

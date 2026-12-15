@@ -1,6 +1,6 @@
 import { copy } from '../../lib/copy';
 import { Loading } from '../../components/ui';
-import { IconFolder, IconStar } from '../../components/Icons';
+import { IconFolder, IconPlus, IconSearch, IconStar, TypeIcon } from '../../components/Icons';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { Note } from '@cipherkeep/shared';
@@ -85,6 +85,7 @@ export function NotesPage() {
     <>
       <MasterDetail
         label="Notes"
+        emptyIcon={<TypeIcon type="notes" />}
         items={list}
         getId={(n) => n.id}
         selectedId={id}
@@ -92,17 +93,19 @@ export function NotesPage() {
         onMove={move}
         tools={
           <>
-            <input
-              className="input"
-              style={{ flex: '1 1 100%' }}
-              type="search"
-              aria-label="Search notes"
-              placeholder="Search notes and tags…"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-            />
+            <div className="search" style={{ flex: '1 1 100%' }}>
+              <IconSearch />
+              <input
+                className="input"
+                type="search"
+                aria-label="Search notes"
+                placeholder="Search notes and tags…"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
             <button className="btn primary" onClick={() => setCreating(true)}>
-              + New note{folder ? ` in ${folder}` : ''}
+              <IconPlus /> New note{folder ? ` in ${folder}` : ''}
             </button>
             {folder && (
               <button className="btn ghost" onClick={() => setFolder('')}>

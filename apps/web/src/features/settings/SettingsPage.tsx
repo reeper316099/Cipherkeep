@@ -48,7 +48,12 @@ export function SettingsPage() {
   );
   return (
     <div className="pad">
-      <h1 className="page-title">{SCREEN.settings}</h1>
+      <header className="page-head">
+        <div>
+          <h1 className="page-title">{SCREEN.settings}</h1>
+          <p className="page-sub">Appearance, privacy, encryption and where your library lives.</p>
+        </div>
+      </header>
       <div className="settings-grid">
         <section className="card">
           <h2 className="u-m0-md">Appearance</h2>

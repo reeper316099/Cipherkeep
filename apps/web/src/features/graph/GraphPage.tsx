@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { COLLECTIONS } from '@cipherkeep/shared';
 import { api } from '../../lib/api';
+import { IconSearch } from '../../components/Icons';
 import { layoutGraph } from '../../lib/graphLayout';
 
 interface GNodeData {
@@ -146,28 +147,38 @@ export function GraphPage() {
       className="pad"
       style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}
     >
-      <div className="rowflex">
-        <h1 className="page-title u-m0">
-          Knowledge graph
-        </h1>
+      <header className="page-head u-m0">
+        <div>
+          <h1 className="page-title">Knowledge graph</h1>
+          <p className="page-sub">How your commands, concepts, labs and notes connect.</p>
+        </div>
         <span className="u-fill" />
-        <input
-          className="input"
-          style={{ width: 220 }}
-          type="search"
-          aria-label="Highlight nodes"
-          placeholder="Highlight by title…"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <label className="rowflex u-gap-sm">
-          <input type="checkbox" className="switch" checked={orphans} onChange={(e) => setOrphans(e.target.checked)} />{' '}
-          Show unlinked
-        </label>
-        <button className="btn ghost" onClick={() => setView({ x: 0, y: 0, k: 1 })}>
-          Reset view
-        </button>
-      </div>
+        <div className="toolbar">
+          <div className="search" style={{ width: 240 }}>
+            <IconSearch />
+            <input
+              className="input"
+              type="search"
+              aria-label="Highlight nodes"
+              placeholder="Highlight by title…"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </div>
+          <label className="rowflex u-gap-sm">
+            <input
+              type="checkbox"
+              className="switch"
+              checked={orphans}
+              onChange={(e) => setOrphans(e.target.checked)}
+            />{' '}
+            Show unlinked
+          </label>
+          <button className="btn ghost" onClick={() => setView({ x: 0, y: 0, k: 1 })}>
+            Reset view
+          </button>
+        </div>
+      </header>
       <div className="rowflex" role="group" aria-label="Filter by type">
         {COLLECTIONS.map((c) => (
           <button

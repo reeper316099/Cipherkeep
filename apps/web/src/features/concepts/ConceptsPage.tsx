@@ -24,7 +24,7 @@ import {
 import { useEntities, useEntityMutations } from '../../lib/entities';
 import { useSettings } from '../../lib/queries';
 import { useDraft } from '../../lib/useDraft';
-import { IconBook, TypeIcon } from '../../components/Icons';
+import { IconBook, IconPlus, IconSearch, TypeIcon } from '../../components/Icons';
 import { useUI } from '../../lib/store';
 
 /** Tab value for concepts that have no source. */
@@ -100,6 +100,7 @@ export function ConceptsPage() {
     <>
       <MasterDetail
         label="Concepts"
+        emptyIcon={<TypeIcon type="concepts" />}
         items={list}
         getId={(c) => c.id}
         selectedId={id}
@@ -107,15 +108,17 @@ export function ConceptsPage() {
         onMove={move}
         tools={
           <>
-            <input
-              className="input"
-              style={{ flex: '1 1 100%' }}
-              type="search"
-              aria-label="Search concepts"
-              placeholder="Search concepts or tags…"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-            />
+            <div className="search" style={{ flex: '1 1 100%' }}>
+              <IconSearch />
+              <input
+                className="input"
+                type="search"
+                aria-label="Search concepts"
+                placeholder="Search concepts or tags…"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
             <select
               className="select"
               aria-label="Category"
@@ -128,7 +131,7 @@ export function ConceptsPage() {
               ))}
             </select>
             <button className="btn primary" onClick={() => setCreating(true)}>
-              + New concept
+              <IconPlus /> New concept
             </button>
             {sources.length > 0 && (
               <div style={{ flex: '1 1 100%', minWidth: 0 }}>

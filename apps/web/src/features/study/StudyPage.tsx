@@ -101,7 +101,12 @@ export function StudyPage() {
   const s = stats.data;
   return (
     <div className="pad">
-      <h1 className="page-title">{SCREEN.review}</h1>
+      <header className="page-head">
+        <div>
+          <h1 className="page-title">{SCREEN.review}</h1>
+          <p className="page-sub">Spaced-repetition cards from your commands and concepts.</p>
+        </div>
+      </header>
       <div className="kpis">
         <div className="card kpi">
           <div className="n">{s?.due ?? '–'}</div>
@@ -465,7 +470,12 @@ function Summary({
   const s = summarize(answers, ms);
   return (
     <div className="pad">
-      <h1 className="page-title">Session complete</h1>
+      <header className="page-head">
+        <div>
+          <h1 className="page-title">Session complete</h1>
+          <p className="page-sub">Nice work. Cards you found hard come back sooner.</p>
+        </div>
+      </header>
       <div className="kpis">
         <div className="card kpi">
           <div className="n">{s.total}</div>

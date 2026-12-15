@@ -11,7 +11,7 @@ import { SaveBar } from '../../components/SaveBar';
 import { copyText } from '../../lib/clipboard';
 import { useEntities, useEntityMutations } from '../../lib/entities';
 import { useUI } from '../../lib/store';
-import { IconPaperclip } from '../../components/Icons';
+import { IconPaperclip, IconPlus, IconSearch, TypeIcon } from '../../components/Icons';
 import { useDraft } from '../../lib/useDraft';
 
 const LANGS = ['bash', 'python', 'javascript', 'powershell', 'sql', 'c', 'text'];
@@ -62,6 +62,7 @@ export function SnippetsPage() {
     <>
       <MasterDetail
         label="Snippets"
+        emptyIcon={<TypeIcon type="snippets" />}
         items={list}
         getId={(s) => s.id}
         selectedId={id}
@@ -69,15 +70,17 @@ export function SnippetsPage() {
         onMove={move}
         tools={
           <>
-            <input
-              className="input"
-              style={{ flex: '1 1 100%' }}
-              type="search"
-              aria-label="Search snippets"
-              placeholder="Search title, tag or code…"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-            />
+            <div className="search" style={{ flex: '1 1 100%' }}>
+              <IconSearch />
+              <input
+                className="input"
+                type="search"
+                aria-label="Search snippets"
+                placeholder="Search title, tag or code…"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+            </div>
             <select
               className="select"
               aria-label="Language"
@@ -90,7 +93,7 @@ export function SnippetsPage() {
               ))}
             </select>
             <button className="btn primary" onClick={() => setCreating(true)}>
-              + New snippet
+              <IconPlus /> New snippet
             </button>
           </>
         }

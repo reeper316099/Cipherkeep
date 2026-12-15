@@ -72,6 +72,15 @@ function screenName(pathname: string): string {
   return names[first] ?? 'Page not found';
 }
 
+/** The sidebar group a screen belongs to, shown before its name in the top bar so you always know where you are. */
+function screenGroup(pathname: string): string | null {
+  const first = pathname.split('/')[1] ?? '';
+  if (['commands', 'concepts', 'notes', 'snippets'].includes(first)) return 'Library';
+  if (['labs', 'projects', 'log', 'questions', 'graph'].includes(first)) return 'Practice';
+  if (['import', 'settings'].includes(first)) return 'Data';
+  return null;
+}
+
 const RAIL_KEY = 'ck.rail';
 
 export function Shell() {
@@ -101,12 +110,22 @@ export function Shell() {
   // Narrow windows (the browser build on a phone or tablet) hide the sidebar behind a menu button, as a drawer.
   const [drawer, setDrawer] = useState(false);
   useEffect(() => setDrawer(false), [loc.pathname]);
+  // Widening the window past the drawer breakpoint closes the drawer, so it never lingers behind the sidebar.
+  useEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const mq = matchMedia('(min-width: 641px)');
+    const on = () => mq.matches && setDrawer(false);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
   useEffect(() => {
     if (!drawer) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawer(false);
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [drawer]);
+  const toggleRailRef = useRef(toggleRail);
+  toggleRailRef.current = toggleRail;
   const renderNav = (items: NavItem[]) =>
     items.map((n) => (
       <NavLink key={n.to} to={n.to} end={n.end} aria-label={n.label} data-tip={n.label} data-tip-side="right">
@@ -127,6 +146,7 @@ export function Shell() {
     () => ({
       'mod+k': () => setPalette(!useUI.getState().paletteOpen),
       '?': () => setHelp(true),
+      '[': () => toggleRailRef.current(),
       'shift+?': () => setHelp(true),
       // Ctrl/Cmd+Shift+B toggles blur for screen sharing.
       'mod+b': (e: KeyboardEvent) => {
@@ -208,7 +228,17 @@ export function Shell() {
           >
             <IconMenu />
           </button>
-          <div className="crumb">{screenName(loc.pathname)}</div>
+          <nav className="crumb" aria-label="Location">
+            {screenGroup(loc.pathname) && (
+              <>
+                <span className="group">{screenGroup(loc.pathname)}</span>
+                <span className="sep" aria-hidden="true">
+                  /
+                </span>
+              </>
+            )}
+            <b aria-current="page">{screenName(loc.pathname)}</b>
+          </nav>
           <span className="u-fill" />
           <button className="cmdk" onClick={() => setPalette(true)} aria-label="Open command palette">
             <IconSearch />

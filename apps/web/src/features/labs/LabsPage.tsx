@@ -1,6 +1,6 @@
-import { IconLock } from '../../components/Icons';
+import { IconLock, IconPlus, IconSearch, TypeIcon } from '../../components/Icons';
 import { copy } from '../../lib/copy';
-import { Loading } from '../../components/ui';
+import { EmptyState, Loading } from '../../components/ui';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import type { Lab } from '@cipherkeep/shared';
@@ -83,43 +83,48 @@ export function LabsPage() {
 
   return (
     <div className="pad">
-      <div className="rowflex" style={{ marginBottom: 'var(--space-4)' }}>
-        <h1 className="page-title u-m0">
-          Labs & CTFs
-        </h1>
+      <header className="page-head">
+        <div>
+          <h1 className="page-title">Labs & CTFs</h1>
+          <p className="page-sub">Boxes, challenges and CTFs, from first look to writeup.</p>
+        </div>
         <span className="u-fill" />
-        <input
-          className="input"
-          style={{ width: 220 }}
-          type="search"
-          aria-label="Search labs"
-          placeholder="Search labs…"
-          value={f.q}
-          onChange={(e) => setF({ ...f, q: e.target.value })}
-        />
-        <select
-          className="select"
-          aria-label="Difficulty"
-          value={f.difficulty}
-          onChange={(e) => setF({ ...f, difficulty: e.target.value })}
-        >
-          <option value="">Any difficulty</option>
-          {DIFFS.map((p) => (
-            <option key={p}>{p}</option>
-          ))}
-        </select>
-        <div className="seg" role="group" aria-label="View">
-          <button aria-pressed={view === 'board'} onClick={() => setView('board')}>
-            Board
-          </button>
-          <button aria-pressed={view === 'table'} onClick={() => setView('table')}>
-            Table
+        <div className="toolbar">
+          <div className="search" style={{ width: 240 }}>
+            <IconSearch />
+            <input
+              className="input"
+              type="search"
+              aria-label="Search labs"
+              placeholder="Search labs…"
+              value={f.q}
+              onChange={(e) => setF({ ...f, q: e.target.value })}
+            />
+          </div>
+          <select
+            className="select"
+            aria-label="Difficulty"
+            value={f.difficulty}
+            onChange={(e) => setF({ ...f, difficulty: e.target.value })}
+          >
+            <option value="">Any difficulty</option>
+            {DIFFS.map((p) => (
+              <option key={p}>{p}</option>
+            ))}
+          </select>
+          <div className="seg" role="group" aria-label="View">
+            <button aria-pressed={view === 'board'} onClick={() => setView('board')}>
+              Board
+            </button>
+            <button aria-pressed={view === 'table'} onClick={() => setView('table')}>
+              Table
+            </button>
+          </div>
+          <button className="btn primary" onClick={() => setCreating(true)}>
+            <IconPlus /> New lab
           </button>
         </div>
-        <button className="btn primary" onClick={() => setCreating(true)}>
-          + New lab
-        </button>
-      </div>
+      </header>
 
       {live.length > 0 && (
         <>
@@ -150,9 +155,17 @@ export function LabsPage() {
       {isLoading ? (
         <Loading />
       ) : live.length === 0 ? (
-        <div className="card empty">
-          <h3>No labs logged yet</h3>
-          <span>Track picoCTF, TryHackMe, Bandit and more. Add your first one.</span>
+        <div className="card">
+          <EmptyState
+            icon={<TypeIcon type="labs" />}
+            title="No labs logged yet"
+            hint="Track picoCTF, TryHackMe, Bandit and more. Add your first one."
+            action={
+              <button className="btn primary" onClick={() => setCreating(true)}>
+                <IconPlus /> New lab
+              </button>
+            }
+          />
         </div>
       ) : view === 'board' ? (
         <div className="board">
@@ -170,10 +183,11 @@ export function LabsPage() {
               <h2>
                 {s} <span className="chip">{groups[s].length}</span>
               </h2>
-              {groups[s].map((l) => (
+              {groups[s].map((l, i) => (
                 <div
                   key={l.id}
-                  className="cmd-card"
+                  className="cmd-card lab-card enter"
+                  style={{ ['--i' as string]: i }}
                   draggable
                   onDragStart={(e) => e.dataTransfer.setData('text/lab', l.id)}
                   onClick={() => nav(`/labs/${l.id}`)}
@@ -193,7 +207,7 @@ export function LabsPage() {
                       {l.title}
                     </button>
                     {l.writeupPrivate && (
-                      <span className="faint" title="Private writeup" aria-label="Private writeup">
+                      <span className="faint" data-tip="Private writeup" aria-label="Private writeup">
                         <IconLock />
                       </span>
                     )}
@@ -209,20 +223,14 @@ export function LabsPage() {
                         .filter(Boolean)
                         .join(' · ')}
                     </span>
-                    <span
-                      className="rowflex"
-                      style={{ gap: 2 }}
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <span className="lab-moves" onClick={(e) => e.stopPropagation()}>
                       {LAB_STATUSES.filter((x) => x !== s).map((x) => {
                         const back = LAB_STATUSES.indexOf(x) < LAB_STATUSES.indexOf(s);
                         return (
                           <button
                             key={x}
-                            className="btn ghost"
-                            style={{ padding: '2px 6px', fontSize: 11 }}
+                            className="btn ghost sm"
                             aria-label={`Move ${l.title} to ${x}`}
-                            title={`Move to ${x}`}
                             onClick={() => move(l, x)}
                           >
                             {back ? '←' : '→'}{' '}

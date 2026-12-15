@@ -14,7 +14,7 @@ import {
   YAxis,
 } from 'recharts';
 import { APP_NAME } from '@cipherkeep/shared';
-import { IconFlame } from '../../components/Icons';
+import { IconFlame, TypeIcon } from '../../components/Icons';
 import { EmptyState, Loading } from '../../components/ui';
 import { buildHeatGrid } from '../../lib/heatmap';
 import { useOverview, useTokens, type Overview } from '../../lib/overview';
@@ -30,6 +30,15 @@ const verb: Record<string, string> = {
   import: 'Imported',
 };
 const ROUTE = (c?: string, id?: string) => (c && id ? `/${c}/${id}` : undefined);
+
+/** "Good morning" and today's date for the top of Home. */
+function greeting(now = new Date()): { hello: string; date: string } {
+  const h = now.getHours();
+  return {
+    hello: h < 5 ? 'Working late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening',
+    date: now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
+  };
+}
 
 export function Heatmap({ heat }: { heat: Overview['heatmap'] }) {
   const cols = buildHeatGrid(heat.days, heat.from, heat.to);
@@ -53,7 +62,7 @@ export function Heatmap({ heat }: { heat: Overview['heatmap'] }) {
           </div>
         ))}
       </div>
-      <div className="rowflex faint" style={{ fontSize: 11, gap: 4, marginTop: 4 }}>
+      <div className="heat-legend faint">
         less{' '}
         {[0, 1, 2, 3, 4].map((l) => (
           <i key={l} className={`heat-cell l${l}`} />
@@ -99,13 +108,18 @@ export function Dashboard() {
     borderRadius: 'var(--radius-lg)',
     color: tk.text,
     fontSize: 12,
+    boxShadow: 'var(--shadow-raised)',
   };
+  const hi = greeting();
 
   return (
     <div className="pad">
       <div className="dash">
         <section className="card span-12 hero" aria-label="Overview">
-          <div>
+          <div className="hero-main">
+            <div className="hero-kicker">
+              {hi.hello} · {hi.date}
+            </div>
             <div className="hero-eyebrow">
               <span className="status-pill" aria-label="Status banner" title={o.banner.threat.explanation}>
                 <span className="dot" aria-hidden="true" />
@@ -128,9 +142,9 @@ export function Dashboard() {
               · longest {o.streak.longest} · {o.study.reviewedToday} cards reviewed today
             </div>
           </div>
-          <div className="rowflex" style={{ gap: 'var(--space-5)' }}>
+          <div className="hero-side">
             <div className="hero-stat">
-              <div className="big">{o.study.due}</div>
+              <div className="big num">{o.study.due}</div>
               <div className="faint u-text-sm">
                 cards due{o.study.newAvailable > 0 ? ` · ${o.study.newAvailable} new` : ''}
               </div>
@@ -183,8 +197,11 @@ export function Dashboard() {
             ] as [string, number, string, string, number][]
           ).map(([l, n, sub, to, of]) => (
             <Link key={l} to={to} className="card kpi">
-              <div className="n">{n}</div>
-              <div>{l}</div>
+              <div className="n num">{n}</div>
+              <div className="kpi-label">
+                {l}
+                <TypeIcon type={to.slice(1)} />
+              </div>
               <div className="l">{sub}</div>
               {of > 0 && (
                 <div className="meter" aria-hidden="true">
@@ -206,14 +223,20 @@ export function Dashboard() {
           <div style={{ width: '100%', height: 320 }}>
             <ResponsiveContainer>
               <RadarChart data={radar} outerRadius="72%">
+                <defs>
+                  <linearGradient id="ck-radar" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor={tk.accent} stopOpacity={0.45} />
+                    <stop offset="100%" stopColor={tk.secondary} stopOpacity={0.25} />
+                  </linearGradient>
+                </defs>
                 <PolarGrid stroke={tk.border} />
                 <PolarAngleAxis dataKey="domain" tick={{ fill: tk.muted, fontSize: 11 }} />
                 <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
                 <Radar
                   dataKey="score"
                   stroke={tk.accent}
-                  fill={tk.accent}
-                  fillOpacity={0.22}
+                  fill="url(#ck-radar)"
+                  fillOpacity={1}
                   strokeWidth={2}
                   isAnimationActive={false}
                 />
@@ -289,7 +312,10 @@ export function Dashboard() {
                     {fmtDay(r.ts.slice(0, 10))}{' '}
                     {new Date(r.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
-                  <span>{verb[r.type] ?? r.type}</span>
+                  <span className="activity-what">
+                    {r.collection ? <TypeIcon type={r.collection} /> : null}
+                    {verb[r.type] ?? r.type}
+                  </span>
                   {r.title ? (
                     to ? (
                       <Link to={to}>{r.title}</Link>
@@ -312,13 +338,19 @@ export function Dashboard() {
           <div style={{ width: '100%', height: 200 }}>
             <ResponsiveContainer>
               <BarChart data={weeks}>
+                <defs>
+                  <linearGradient id="ck-bar" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={tk.accent} />
+                    <stop offset="100%" stopColor={tk.secondary} stopOpacity={0.75} />
+                  </linearGradient>
+                </defs>
                 <CartesianGrid stroke={tk.border} strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="week" tick={{ fill: tk.muted, fontSize: 10 }} interval={1} />
                 <YAxis tick={{ fill: tk.muted, fontSize: 10 }} width={28} allowDecimals={false} />
                 <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: tk.text }} cursor={{ fill: 'transparent' }} />
                 <Bar
                   dataKey="hours"
-                  fill={tk.accent}
+                  fill="url(#ck-bar)"
                   radius={[4, 4, 0, 0]}
                   isAnimationActive={false}
                 />
