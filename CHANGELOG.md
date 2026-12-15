@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.0 - 2026-12-14
 
 - **A new look.** The terminal-style "Console" theme is replaced by a calmer, professional design: one clean sans-serif
   typeface (monospace only for commands and code), layered surfaces, softer corners, and the accent kept for what is
