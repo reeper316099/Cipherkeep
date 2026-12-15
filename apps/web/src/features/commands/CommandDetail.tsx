@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { detectPlaceholders, fillPlaceholders, type Command } from '@cipherkeep/shared';
-import { IconAlert, IconArchive, IconCopy, IconEdit, IconStar } from '../../components/Icons';
+import { IconAlert, IconArchive, IconCopy, IconEdit, IconStar, TypeIcon } from '../../components/Icons';
 import { copyText } from '../../lib/clipboard';
 import { primaryExample } from '../../lib/commandFilters';
 import { useConcepts, useLabs, usePatchCommand } from '../../lib/queries';
@@ -285,12 +285,12 @@ export function CommandDetail({ cmd }: { cmd: Command }) {
           <div className="rowflex u-gap-sm">
             {relConcepts.map((c) => (
               <Link key={c.id} className="chip" to={`/concepts/${c.id}`}>
-                📚 {c.title}
+                <TypeIcon type="concepts" /> {c.title}
               </Link>
             ))}
             {relLabs.map((l) => (
               <Link key={l.id} className="chip" to={`/labs/${l.id}`}>
-                🧪 {l.title}
+                <TypeIcon type="labs" /> {l.title}
               </Link>
             ))}
           </div>

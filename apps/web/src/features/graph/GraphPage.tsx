@@ -161,8 +161,8 @@ export function GraphPage() {
           onChange={(e) => setQ(e.target.value)}
         />
         <label className="rowflex u-gap-sm">
-          <input type="checkbox" checked={orphans} onChange={(e) => setOrphans(e.target.checked)} />{' '}
-          show unlinked
+          <input type="checkbox" className="switch" checked={orphans} onChange={(e) => setOrphans(e.target.checked)} />{' '}
+          Show unlinked
         </label>
         <button className="btn ghost" onClick={() => setView({ x: 0, y: 0, k: 1 })}>
           Reset view
@@ -209,7 +209,7 @@ export function GraphPage() {
           <div className="empty">
             <h3>Nothing linked yet</h3>
             <span>
-              Relate commands to concepts or labs, or write [[wiki links]]. Turn on “show unlinked”
+              Relate commands to concepts or labs, or write [[wiki links]]. Turn on “Show unlinked”
               to see every item.
             </span>
           </div>

@@ -1,15 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useBacklinks, useOutgoing, type LinkRef } from '../lib/entities';
-
-const ICON: Record<string, string> = {
-  commands: '›_',
-  concepts: '📚',
-  labs: '🧪',
-  projects: '🛠',
-  log: '📅',
-  notes: '📝',
-  snippets: '</>',
-};
+import { TypeIcon } from './Icons';
 
 function Group({ title, items }: { title: string; items: LinkRef[] }) {
   if (!items.length) return null;
@@ -22,9 +13,9 @@ function Group({ title, items }: { title: string; items: LinkRef[] }) {
             key={`${l.id}${l.kind}`}
             className="chip"
             to={`/${l.type}/${l.id}`}
-            title={l.kind === 'wikilink' ? 'via [[wiki link]]' : 'via relation'}
+            data-tip={l.kind === 'wikilink' ? 'Linked with [[wiki link]]' : 'Linked as related item'}
           >
-            {ICON[l.type]} {l.title}
+            <TypeIcon type={l.type} /> {l.title}
           </Link>
         ))}
       </div>

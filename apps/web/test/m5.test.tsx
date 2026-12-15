@@ -83,7 +83,7 @@ describe('StudyPage', () => {
     expect(await screen.findByText('Type the command: long list of home')).toBeInTheDocument();
     await user.type(screen.getByLabelText('Your answer'), 'ls  -la ~');
     await user.keyboard('{Enter}');
-    expect(await screen.findByText('✓ Correct')).toBeInTheDocument();
+    expect(await screen.findByText('Correct')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Good/ })).toHaveClass('suggested');
     await user.keyboard('{Enter}'); // accept the suggested rating
     expect(await screen.findByText('Session complete')).toBeInTheDocument();

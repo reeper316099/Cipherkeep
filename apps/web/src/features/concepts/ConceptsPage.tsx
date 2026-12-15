@@ -24,6 +24,7 @@ import {
 import { useEntities, useEntityMutations } from '../../lib/entities';
 import { useSettings } from '../../lib/queries';
 import { useDraft } from '../../lib/useDraft';
+import { IconBook, TypeIcon } from '../../components/Icons';
 import { useUI } from '../../lib/store';
 
 /** Tab value for concepts that have no source. */
@@ -288,7 +289,11 @@ function ConceptDetail({ concept }: { concept: Concept }) {
           <div className="rowflex u-gap-sm">
             {c.category && <span className="chip">{c.category}</span>}
             <span className="chip">{c.difficulty}</span>
-            {c.source && <span className="chip">📖 {c.source}</span>}
+            {c.source && (
+              <span className="chip">
+                <IconBook /> {c.source}
+              </span>
+            )}
             {c.tags.map((t) => (
               <span key={t} className="chip">
                 #{t}
@@ -423,7 +428,7 @@ function ConceptDetail({ concept }: { concept: Concept }) {
                 .filter(Boolean)
                 .map((x) => (
                   <Link key={x!.id} className="chip" to={`/concepts/${x!.id}`}>
-                    📚 {x!.title}
+                    <TypeIcon type="concepts" /> {x!.title}
                   </Link>
                 ))}
               {!c.relatedCommandIds.length && !c.relatedConceptIds.length && (

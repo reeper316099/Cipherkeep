@@ -26,6 +26,7 @@ import {
   IconHome,
   IconImport,
   IconLogo,
+  IconMenu,
   IconMoon,
   IconNote,
   IconSearch,
@@ -66,7 +67,7 @@ function screenName(pathname: string): string {
     '': SCREEN.home, study: SCREEN.review, commands: SCREEN.commands, concepts: SCREEN.concepts,
     labs: SCREEN.labs, projects: SCREEN.projects, log: SCREEN.log, notes: SCREEN.notes,
     snippets: SCREEN.snippets, questions: SCREEN.questions, graph: SCREEN.graph,
-    import: SCREEN.importExport, settings: SCREEN.settings,
+    import: SCREEN.importExport, settings: SCREEN.settings, gallery: 'Component library',
   };
   return names[first] ?? 'Page not found';
 }
@@ -97,9 +98,18 @@ export function Shell() {
       }
       return !o;
     });
+  // Narrow windows (the browser build on a phone or tablet) hide the sidebar behind a menu button, as a drawer.
+  const [drawer, setDrawer] = useState(false);
+  useEffect(() => setDrawer(false), [loc.pathname]);
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawer(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [drawer]);
   const renderNav = (items: NavItem[]) =>
     items.map((n) => (
-      <NavLink key={n.to} to={n.to} end={n.end} aria-label={n.label} title={n.label}>
+      <NavLink key={n.to} to={n.to} end={n.end} aria-label={n.label} data-tip={n.label} data-tip-side="right">
         {n.icon}
         <span>{n.label}</span>
         {n.key && meta.data && <span className="count">{meta.data.counts[n.key] ?? 0}</span>}
@@ -149,11 +159,12 @@ export function Shell() {
   const s = settings.data;
   const dark = document.documentElement.dataset.theme !== 'light';
   return (
-    <div className={`app${railOpen ? ' rail-open' : ''}`}>
+    <div className={`app${railOpen ? ' rail-open' : ''}${drawer ? ' drawer-open' : ''}`}>
       <a className="skip-link" href="#main">
         Skip to main content
       </a>
-      <aside className={`sidebar${railOpen ? ' open' : ''}`} aria-label="Primary">
+      {drawer && <div className="drawer-scrim" onClick={() => setDrawer(false)} aria-hidden="true" />}
+      <aside id="sidebar" className={`sidebar${railOpen ? ' open' : ''}`} aria-label="Primary">
         <div className="brand">
           <div className="brand-mark">
             <IconLogo />
@@ -178,7 +189,8 @@ export function Shell() {
             onClick={toggleRail}
             aria-expanded={railOpen}
             aria-label={railOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-            title={railOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            data-tip={railOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            data-tip-side="right"
           >
             <IconChevron />
             <span>Collapse</span>
@@ -187,6 +199,15 @@ export function Shell() {
       </aside>
       <div className="main">
         <header className="topbar">
+          <button
+            className="btn ghost icon nav-toggle"
+            aria-label="Open navigation"
+            aria-controls="sidebar"
+            aria-expanded={drawer}
+            onClick={() => setDrawer((d) => !d)}
+          >
+            <IconMenu />
+          </button>
           <div className="crumb">{screenName(loc.pathname)}</div>
           <span className="u-fill" />
           <button className="cmdk" onClick={() => setPalette(true)} aria-label="Open command palette">
@@ -195,7 +216,7 @@ export function Shell() {
             <kbd>⌘K</kbd>
           </button>
           {overview.data && overview.data.study.due > 0 && (
-            <NavLink className="due-pill" to="/study" title="Cards waiting for review">
+            <NavLink className="due-pill" to="/study" data-tip="Cards waiting for review">
               <b>{overview.data.study.due}</b> due
             </NavLink>
           )}
@@ -204,7 +225,8 @@ export function Shell() {
             className="btn ghost icon"
             aria-label="Toggle sensitive-content blur"
             aria-pressed={!!s?.blurSensitive}
-            title="Blur sensitive content (screen sharing)"
+            data-tip="Blur sensitive content"
+            data-tip-align="end"
             onClick={() => s && save.mutate({ ...s, blurSensitive: !s.blurSensitive })}
           >
             <IconEye off={!!s?.blurSensitive} />
@@ -212,7 +234,8 @@ export function Shell() {
           <button
             className="btn ghost icon"
             aria-label="Toggle light/dark theme"
-            title="Toggle theme"
+            data-tip={dark ? 'Light theme' : 'Dark theme'}
+            data-tip-align="end"
             onClick={() => s && save.mutate({ ...s, theme: dark ? 'light' : 'dark' })}
           >
             {dark ? <IconSun /> : <IconMoon />}
@@ -220,7 +243,8 @@ export function Shell() {
           <button
             className="btn ghost icon"
             aria-label="Keyboard shortcuts"
-            title="Shortcuts (?)"
+            data-tip="Keyboard shortcuts (?)"
+            data-tip-align="end"
             onClick={() => setHelp(true)}
           >
             <IconHelp />

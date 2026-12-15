@@ -275,3 +275,47 @@ export const IconLock = () => (
     }
   />
 );
+export const IconPaperclip = () => (
+  <P d={<path d="m21 11-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4L15.5 7" />} />
+);
+export const IconPlay = () => <P d={<path d="M7 4.5v15l12-7.5z" />} />;
+export const IconMenu = () => <P d={<path d="M4 7h16M4 12h16M4 17h16" />} />;
+export const IconContrast = () => (
+  <P
+    d={
+      <>
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor" />
+      </>
+    }
+  />
+);
+
+/** One icon per kind of item, so every list, chip and search hit speaks the same visual language as the sidebar. */
+const TYPE_ICONS: Record<string, () => JSX.Element> = {
+  commands: IconTerminal,
+  concepts: IconBook,
+  notes: IconNote,
+  snippets: IconCode,
+  labs: IconFlask,
+  projects: IconFolder,
+  log: IconCalendar,
+};
+export function TypeIcon({ type }: { type: string }) {
+  const I = TYPE_ICONS[type] ?? IconNote;
+  return (
+    <span className="type-icon" data-type={type} aria-hidden="true">
+      <I />
+    </span>
+  );
+}
+export const IconKeyboard = () => (
+  <P
+    d={
+      <>
+        <rect x="2.5" y="6" width="19" height="12" rx="2" />
+        <path d="M6.5 10h1M10.5 10h1M14.5 10h1M8 14h8" />
+      </>
+    }
+  />
+);

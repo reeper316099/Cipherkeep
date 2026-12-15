@@ -106,7 +106,7 @@ test('a filled library, then every page passes axe in dark and light', async ({ 
         await page.evaluate((r) => {
           window.location.hash = `#${r}`;
         }, route);
-        await page.waitForTimeout(400);
+        await page.waitForTimeout(800);
         expect(await page.evaluate(() => window.location.hash), route).toBe(`#${route}`);
         await expect(page.locator('#main')).toBeVisible();
         const summary = await audit(page);

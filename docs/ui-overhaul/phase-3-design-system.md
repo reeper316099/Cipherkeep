@@ -31,7 +31,7 @@ in dark and light. Every later phase builds only on these tokens.
   - `--skeleton` and `--skeleton-hi` for loaders.
   - Soft versions of each status colour: `--success-soft`, `--warning-soft`, `--danger-soft`, `--info-soft`.
 - Motion moved into the 150–280ms range, with `--ease-in-out`, `--ease-spring`, `--stagger` and `--lift`.
-  - `base.css` gained `.enter`: fade and rise, with an optional `--i` index for a staggered list, capped at 12 steps.
+  - `base.css` gained `.enter`: fade and rise, with an optional `--i` index for a staggered list, capped at 8 steps.
   - It also gained `.fade-in`.
   - The existing reduced-motion rule still turns all of it off.
 - **Fixed a contrast bug:** with the Rose accent, the main button's label was 2.7:1, and with Violet it was 4.2:1.
@@ -194,7 +194,7 @@ palette and dialogs.
 | `--dur-fast` | 150ms | hover, press, colour changes |
 | `--dur` | 200ms | toggles, tabs, dropdowns |
 | `--dur-slow` | 280ms | entrances, dialogs, page transitions |
-| `--stagger` | 35ms | delay per list row (max 12 rows) |
+| `--stagger` | 30ms | delay per list row (max 8 rows) |
 | `--ease` | `cubic-bezier(0.2, 0.7, 0.2, 1)` | general |
 | `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | entrances |
 | `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | moving things |

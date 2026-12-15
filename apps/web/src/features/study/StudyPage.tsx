@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { checkFill, checkTask, type Rating } from '@cipherkeep/shared';
 import { MarkdownView } from '../../components/MarkdownView';
 import { api } from '../../lib/api';
+import { IconCheck, IconX, TypeIcon } from '../../components/Icons';
 import {
   RATING_KEYS,
   RATING_LABEL,
@@ -321,7 +322,8 @@ function Session({
         <section className="card study-card" aria-label="Flashcard">
           <div className="rowflex u-between">
             <span className="chip">
-              {card.collection === 'commands' ? '›_ command' : '📚 concept'}
+              <TypeIcon type={card.collection} />
+              {card.collection === 'commands' ? 'Command' : 'Concept'}
             </span>
             <span className="rowflex u-gap-sm">
               {item.isNew && (
@@ -375,7 +377,10 @@ function Session({
               )}
               {result && (
                 <div role="status" className="study-result" data-correct={result.correct}>
-                  <b>{result.correct ? '✓ Correct' : '✗ Not quite'}</b>
+                  <b className="study-verdict">
+                    {result.correct ? <IconCheck /> : <IconX />}
+                    {result.correct ? 'Correct' : 'Not quite'}
+                  </b>
                   <div className="mono" style={{ marginTop: 4 }}>
                     {card.answer}
                   </div>

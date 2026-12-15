@@ -11,6 +11,7 @@ import { SaveBar } from '../../components/SaveBar';
 import { copyText } from '../../lib/clipboard';
 import { useEntities, useEntityMutations } from '../../lib/entities';
 import { useUI } from '../../lib/store';
+import { IconPaperclip } from '../../components/Icons';
 import { useDraft } from '../../lib/useDraft';
 
 const LANGS = ['bash', 'python', 'javascript', 'powershell', 'sql', 'c', 'text'];
@@ -98,7 +99,11 @@ export function SnippetsPage() {
             <span className="title">{s.title}</span>
             <span className="sub">
               <span className="chip">{s.language}</span>
-              {s.filePath && <span title={s.filePath}>📎 file</span>}
+              {s.filePath && (
+                <span className="rowflex u-gap-xs" title={s.filePath}>
+                  <IconPaperclip /> file
+                </span>
+              )}
               <span>{s.description.slice(0, 60)}</span>
             </span>
           </>

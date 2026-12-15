@@ -110,10 +110,10 @@ li a,
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
-/* Entrance motion: fade and rise. Lists set --i on each row for a short stagger (capped, so long lists do not crawl). */
+/* Entrance motion: fade and rise. Lists set --i on each row for a short stagger (capped at 8 rows, so long lists do not crawl). */
 .enter {
   animation: enter var(--dur-slow) var(--ease-out) both;
-  animation-delay: calc(min(var(--i, 0), 12) * var(--stagger));
+  animation-delay: calc(min(var(--i, 0), 8) * var(--stagger));
 }
 @keyframes enter {
   from {

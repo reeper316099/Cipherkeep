@@ -73,4 +73,38 @@ export function applyTheme(
   root.style.setProperty('--accent-rgb', rgb.join(' '));
   root.style.setProperty('--on-accent', onAccent(s.accent));
   root.classList.toggle('blur-sensitive', s.blurSensitive);
+  try {
+    localStorage.setItem(
+      APPEARANCE_KEY,
+      JSON.stringify({ theme: s.theme, accent: s.accent, density: s.density }),
+    );
+  } catch {
+    /* storage unavailable: the next start just paints the defaults until settings load */
+  }
+}
+
+/**
+ * The appearance is saved with the library (settings.json), which loads a moment after the window opens. A copy in
+ * localStorage lets the very first paint use the right theme and accent, so nothing flashes amber or dark.
+ */
+export const APPEARANCE_KEY = 'ck.appearance';
+
+/** Applies the last-used appearance before React renders. Falls back to the system light/dark preference. */
+export function applyCachedAppearance(root = document.documentElement): void {
+  let cached: Partial<Pick<Settings, 'theme' | 'accent' | 'density'>> = {};
+  try {
+    cached = JSON.parse(localStorage.getItem(APPEARANCE_KEY) ?? '{}') ?? {};
+  } catch {
+    cached = {};
+  }
+  const theme = cached.theme === 'dark' || cached.theme === 'light' ? cached.theme : 'system';
+  applyTheme(
+    {
+      theme,
+      accent: typeof cached.accent === 'string' && hexToRgb(cached.accent) ? cached.accent : DEFAULT_ACCENT,
+      density: cached.density === 'compact' ? 'compact' : 'comfortable',
+      blurSensitive: false,
+    },
+    root,
+  );
 }

@@ -1,14 +1,25 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fillPlaceholders } from '@cipherkeep/shared';
 import { primaryExample } from '../lib/commandFilters';
 import { copyText } from '../lib/clipboard';
 import { useCommands, useSearch, useSaveSettings, useSettings } from '../lib/queries';
 import { useUI } from '../lib/store';
+import {
+  IconContrast,
+  IconGear,
+  IconHelp,
+  IconHome,
+  IconImport,
+  IconKeyboard,
+  IconPlay,
+  IconPlus,
+  TypeIcon,
+} from './Icons';
 
 interface Item {
   key: string;
-  icon: string;
+  icon: ReactNode;
   title: string;
   sub: string;
   hint: string;
@@ -16,17 +27,17 @@ interface Item {
 }
 
 const ACTIONS = [
-  { title: 'Go to Commands', sub: 'Command library', to: '/commands', icon: '›_' },
-  { title: 'Start review', sub: 'Spaced-repetition flashcards', to: '/study', icon: '▶' },
-  { title: 'Go to Home', sub: 'Dashboard', to: '/', icon: '⌂' },
-  { title: 'Open questions', sub: 'Things you still want to answer', to: '/questions', icon: '?' },
+  { title: 'Go to Commands', sub: 'Command library', to: '/commands', icon: <TypeIcon type="commands" /> },
+  { title: 'Start review', sub: 'Spaced-repetition flashcards', to: '/study', icon: <IconPlay /> },
+  { title: 'Go to Home', sub: 'Dashboard', to: '/', icon: <IconHome /> },
+  { title: 'Open questions', sub: 'Things you still want to answer', to: '/questions', icon: <IconHelp /> },
   {
     title: 'Import data',
     sub: 'Notion export, CSV, Markdown, JSON backup',
     to: '/import',
-    icon: '⇩',
+    icon: <IconImport />,
   },
-  { title: 'Settings', sub: 'Theme, accent, density', to: '/settings', icon: '⚙' },
+  { title: 'Settings', sub: 'Theme, accent, density', to: '/settings', icon: <IconGear /> },
 ];
 
 export function Palette({ onClose }: { onClose: () => void }) {
@@ -51,7 +62,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
         const c = byId.get(h.id);
         out.push({
           key: `c:${h.id}`,
-          icon: '›_',
+          icon: <TypeIcon type="commands" />,
           title: h.title,
           sub: c ? primaryExample(c) : h.highlight,
           hint: 'Enter: copy example · ⇧Enter: open',
@@ -64,7 +75,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
       } else {
         out.push({
           key: `${h.type}:${h.id}`,
-          icon: h.type[0]!.toUpperCase(),
+          icon: <TypeIcon type={h.type} />,
           title: h.title,
           sub: `${h.type} · ${h.highlight}`,
           hint: 'Enter: open',
@@ -84,7 +95,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
       })),
       {
         key: 'a:new',
-        icon: '+',
+        icon: <IconPlus />,
         title: 'New command',
         sub: 'Create a command entry',
         hint: '',
@@ -92,7 +103,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
       },
       {
         key: 'a:help',
-        icon: '?',
+        icon: <IconKeyboard />,
         title: 'Keyboard shortcuts',
         sub: '',
         hint: '',
@@ -100,7 +111,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
       },
       {
         key: 'a:theme',
-        icon: '◐',
+        icon: <IconContrast />,
         title: 'Toggle light / dark',
         sub: '',
         hint: '',
@@ -173,7 +184,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
               onMouseMove={() => setSel(i)}
               onClick={() => run(i, false)}
             >
-              <span className="faint mono">{it.icon}</span>
+              <span className="pal-icon">{it.icon}</span>
               <span style={{ minWidth: 0 }}>
                 <div className="t">{it.title}</div>
                 {it.sub && <div className="s mono">{it.sub}</div>}

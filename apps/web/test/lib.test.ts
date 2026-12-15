@@ -8,7 +8,7 @@ import {
   textToExamples,
   textToOptions,
 } from '../src/lib/commandForm';
-import { hexToRgb, luminance, onAccent, resolveTheme, applyTheme } from '../src/lib/theme';
+import { APPEARANCE_KEY, applyCachedAppearance, applyTheme, hexToRgb, luminance, onAccent, resolveTheme } from '../src/lib/theme';
 import { isSensitiveName, useUI } from '../src/lib/store';
 import { makeCommand } from './helpers';
 
@@ -115,6 +115,23 @@ describe('theme', () => {
     expect(onAccent('#8b5cf6')).toBe('#04110e');
     expect(luminance(hexToRgb('#ffffff')!)).toBeCloseTo(1, 2);
     expect(hexToRgb('nope')).toBeNull();
+  });
+  it('remembers the appearance so the next start paints it before settings load', () => {
+    const root = document.createElement('div');
+    applyTheme({ theme: 'light', accent: '#fb7185', density: 'compact', blurSensitive: false }, root);
+    expect(JSON.parse(localStorage.getItem(APPEARANCE_KEY)!)).toEqual({
+      theme: 'light',
+      accent: '#fb7185',
+      density: 'compact',
+    });
+    const next = document.createElement('div');
+    applyCachedAppearance(next);
+    expect(next.dataset.theme).toBe('light');
+    expect(next.dataset.density).toBe('compact');
+    expect(next.style.getPropertyValue('--accent-rgb')).toBe('251 113 133');
+    localStorage.setItem(APPEARANCE_KEY, 'not json');
+    expect(() => applyCachedAppearance(document.createElement('div'))).not.toThrow();
+    localStorage.removeItem(APPEARANCE_KEY);
   });
   it('resolves system theme and applies accent variables', () => {
     expect(resolveTheme('system', false)).toBe('light');

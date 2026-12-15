@@ -286,8 +286,12 @@ export function LabsPage() {
                 onClick={() => nav(`/labs/${l.id}`)}
                 onKeyDown={(e) => e.key === 'Enter' && nav(`/labs/${l.id}`)}
               >
-                <td style={{ font: 'inherit', color: 'inherit', fontWeight: 600 }}>
-                  {l.writeupPrivate ? '🔒 ' : ''}
+                <td>
+                  {l.writeupPrivate ? (
+                    <span className="inline-icon" aria-label="Private writeup">
+                      <IconLock />
+                    </span>
+                  ) : null}
                   {l.title}
                 </td>
                 <td>{l.platform}</td>
@@ -579,10 +583,11 @@ function LabEditor({
           <label className="rowflex u-gap-sm">
             <input
               type="checkbox"
+              className="switch"
               checked={l.writeupPrivate}
               onChange={(e) => set('writeupPrivate', e.target.checked)}
             />{' '}
-            🔒 Private writeup{' '}
+            <IconLock /> Private writeup{' '}
             <span className="faint">(left out of exports unless you include it)</span>
           </label>
           <span className="rowflex">

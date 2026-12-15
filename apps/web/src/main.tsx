@@ -9,6 +9,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { installWailsBridge } from './lib/wails-bridge';
 import { useUI } from './lib/store';
+import { applyCachedAppearance } from './lib/theme';
 
 const qc = new QueryClient({
   // A save, create or delete that fails must say so. Without this the button just seems to do nothing.
@@ -21,11 +22,9 @@ const qc = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
 });
 
-// Until the library's settings load, follow the system light/dark preference so the first paint never flashes the
-// wrong theme. ThemeSync in App.tsx takes over once the saved theme is known.
-if (!document.documentElement.dataset.theme && typeof matchMedia === 'function') {
-  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-}
+// Until the library's settings load, paint with the last-used theme and accent (or the system light/dark preference
+// on a first start), so nothing flashes. ThemeSync in App.tsx takes over once the saved settings are known.
+applyCachedAppearance();
 
 // In the Wails app, build window.cipherkeep from the Go bindings before the first render.
 void installWailsBridge()

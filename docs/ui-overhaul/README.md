@@ -7,3 +7,4 @@ A phase-by-phase record of the Cipherkeep UI overhaul. Each phase file says what
 | 1 | [phase-1-audit.md](phase-1-audit.md) | Stack, every screen and flow, ranked UI problems, must-keep features, proposed direction. |
 | 2 | [phase-2-safety-setup.md](phase-2-safety-setup.md) | `ui-redesign` branch from `main` at `575f03e`; how to revert. |
 | 3 | [phase-3-design-system.md](phase-3-design-system.md) | Full token set (colour, type, spacing, radii, depth, motion), accent contrast fix, system theme on first load. |
+| 4 | [phase-4-component-library.md](phase-4-component-library.md) | Every component restyled with variants and states, SVG icons replace emoji, tooltips, toasts, switches, mobile drawer, live gallery. |

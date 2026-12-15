@@ -87,6 +87,7 @@ export function SettingsPage() {
           <label className="rowflex">
             <input
               type="checkbox"
+              className="switch"
               checked={s.blurSensitive}
               onChange={(e) => upd({ blurSensitive: e.target.checked })}
             />{' '}
@@ -95,6 +96,7 @@ export function SettingsPage() {
           <label className="rowflex">
             <input
               type="checkbox"
+              className="switch"
               checked={s.storeFlagsInLabs}
               onChange={(e) => upd({ storeFlagsInLabs: e.target.checked })}
             />{' '}
@@ -104,6 +106,7 @@ export function SettingsPage() {
           <label className="rowflex">
             <input
               type="checkbox"
+              className="switch"
               checked={s.notionApiEnabled}
               onChange={(e) => upd({ notionApiEnabled: e.target.checked })}
             />{' '}
@@ -145,6 +148,7 @@ export function SettingsPage() {
           <label className="rowflex">
             <input
               type="checkbox"
+              className="switch"
               checked={s.vimMode}
               onChange={(e) => upd({ vimMode: e.target.checked })}
             />{' '}
