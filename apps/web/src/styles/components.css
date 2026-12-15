@@ -10,7 +10,7 @@
   grid-template-columns: var(--rail-w) minmax(0, 1fr);
   height: 100%;
   overflow: hidden;
-  background: var(--bg);
+  background: transparent; /* the page colour is on body; the state glow (.ambient) paints between the two */
   transition: grid-template-columns var(--dur-slow) var(--ease-out);
 }
 .app.rail-open {

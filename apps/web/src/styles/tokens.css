@@ -28,6 +28,8 @@
   --text-caption: 12px;
   --text-micro: 11px;
   --text-code: 13px;
+  --text-state: clamp(64px, 7.5vw, 112px); /* the one-word state headline on Home */
+  --text-stat: 30px;
   --text-xs: var(--text-micro);
   --text-sm: var(--text-small);
   --text-md: var(--text-body);
@@ -36,10 +38,12 @@
   --text-2xl: var(--text-h1);
   --text-3xl: var(--text-display);
 
+  --leading-state: 0.95;
   --leading-display: 1.1;
   --leading-tight: 1.25;
   --leading-snug: 1.4;
   --leading-body: 1.55;
+  --tracking-state: -0.045em;
   --tracking-display: -0.028em;
   --tracking-tight: -0.016em;
   --tracking-normal: 0;
@@ -63,8 +67,10 @@
   /* Shape: small for marks (kbd, inline code, chips), medium for controls, large for cards, xl for dialogs. */
   --radius-sm: 6px;
   --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-lg: 16px;
+  --radius-xl: 28px;
+  --radius-card: 28px; /* Modern Cyber: cards and panels */
+  --radius-control: 16px; /* buttons and fields */
   --radius-full: 999px;
   --radius-pill: var(--radius-full);
 
@@ -88,8 +94,16 @@
   /* Glass, used only on the top bar, palette and dialogs. */
   --blur: saturate(160%) blur(16px);
 
+  /*
+   * Effects. Every effect reads these, so one switch turns them all off: html[data-effects='off'] (set from the
+   * "Reduce effects" choice, or automatically for prefers-reduced-transparency). They only ever animate opacity and transform.
+   */
+  --fx-ambient: 1; /* 0 hides the state glow */
+  --fx-art: 1; /* 0 hides the Home constellation */
+  --glass-blur: 18px;
+
   /* Shell sizes (components/Shell.tsx). */
-  --rail-w: 64px;
+  --rail-w: 72px;
   --rail-w-open: 240px;
   --topbar-h: 56px;
   --row-h: 40px;
@@ -111,18 +125,18 @@
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0b0c10;
-  --sidebar: #08090c;
-  --surface: #111318;
-  --surface-elevated: #171a20;
+  --bg: #070a09;
+  --sidebar: #0a0f0d;
+  --surface: #111715;
+  --surface-elevated: #161d1a;
   --surface-2: var(--surface-elevated);
-  --surface-3: #1f232b;
-  --border: #282c35;
-  --border-soft: #1c1f26;
-  --hairline: rgb(255 255 255 / 0.06);
-  --text: #eceef2;
-  --text-secondary: #a6abb7;
-  --text-muted: #8b909c;
+  --surface-3: #1f2724;
+  --border: #2a332f;
+  --border-soft: #1c2420;
+  --hairline: rgb(255 255 255 / 0.07);
+  --text: #f2f5f4;
+  --text-secondary: #d3dad7;
+  --text-muted: #a7b1ad;
 
   --violet: #8b7bff;
   --primary: var(--accent);
@@ -131,8 +145,14 @@
   --accent-soft: rgb(var(--accent-rgb) / 0.12);
   --accent-line: rgb(var(--accent-rgb) / 0.35);
 
-  --success: #34d399;
-  --warning: #fbbf24;
+  /* The four app states. They are fixed (the accent never changes them) and each has a text-safe variant. */
+  --state-ok: #34e0a1;
+  --state-attention: #f2b33d;
+  --state-alert: #8ed2ff; /* ice: the colour of a long gap */
+  --state-danger: #ff5a4d; /* dots, borders and large text only */
+  --state-danger-text: #ff7a6e; /* small text */
+  --success: var(--state-ok);
+  --warning: var(--state-attention);
   --danger: #fb7185;
   --info: #60a5fa;
   --success-soft: rgb(52 211 153 / 0.12);
@@ -156,13 +176,15 @@
   --gradient-hero:
     radial-gradient(120% 140% at 0% 0%, rgb(var(--accent-rgb) / 0.16), transparent 52%),
     radial-gradient(90% 120% at 100% 0%, color-mix(in oklab, var(--violet) 22%, transparent), transparent 58%);
-  --glass: rgb(11 12 16 / 0.74);
-  --glass-border: rgb(255 255 255 / 0.07);
+  --glass: rgb(17 23 21 / 0.66);
+  --glass-solid: #161d1a; /* fallback when backdrop-filter is missing or effects are off */
+  --glass-border: rgb(255 255 255 / 0.08);
+  --scrim: rgb(7 10 9 / 0.72); /* sits behind text that is drawn over art */
   --overlay: rgb(4 5 8 / 0.62);
-  --code-bg: #0e1014;
+  --code-bg: #0a0e0d;
   --selection: rgb(var(--accent-rgb) / 0.26);
-  --skeleton: #1c1f26;
-  --skeleton-hi: #262a33;
+  --skeleton: #1c2420;
+  --skeleton-hi: #26302b;
 }
 
 /*
@@ -191,8 +213,13 @@
   --accent-soft: rgb(var(--accent-rgb) / 0.14);
   --accent-line: rgb(var(--accent-rgb) / 0.5);
 
-  --success: #047857;
-  --warning: #92400e;
+  --state-ok: #047857;
+  --state-attention: #92400e;
+  --state-alert: #0b5f9a;
+  --state-danger: #c2281c;
+  --state-danger-text: #b42318;
+  --success: var(--state-ok);
+  --warning: var(--state-attention);
   --danger: #be123c;
   --info: #1d4ed8;
   --success-soft: rgb(4 120 87 / 0.1);
@@ -216,11 +243,47 @@
   --gradient-hero:
     radial-gradient(120% 140% at 0% 0%, rgb(var(--accent-rgb) / 0.16), transparent 52%),
     radial-gradient(90% 120% at 100% 0%, color-mix(in oklab, var(--violet) 12%, transparent), transparent 58%);
-  --glass: rgb(246 247 249 / 0.78);
+  --glass: rgb(255 255 255 / 0.72);
+  --glass-solid: #ffffff;
+  --scrim: rgb(246 247 249 / 0.78);
   --glass-border: rgb(17 19 26 / 0.08);
   --overlay: rgb(17 19 26 / 0.32);
   --code-bg: #f3f4f7;
   --selection: rgb(var(--accent-rgb) / 0.3);
   --skeleton: #eceef2;
   --skeleton-hi: #f6f7f9;
+}
+
+/*
+ * Ambient state. The shell sets data-state on <html> from the real threat level (lib/mood.ts):
+ *   calm = LOW, attention = MODERATE or ELEVATED, alert = HIGH, contained = vault locked, neutral = nothing to judge yet.
+ * --mood is the colour of the moment; --mood-soft is its glow. The glow, the headline accent and the timeline all read these,
+ * so the screen can never show a mood the data does not have.
+ */
+:root {
+  --mood: var(--state-ok);
+  --mood-text: var(--state-ok);
+}
+:root[data-state='attention'] {
+  --mood: var(--state-attention);
+  --mood-text: var(--state-attention);
+}
+:root[data-state='alert'] {
+  --mood: var(--state-alert);
+  --mood-text: var(--state-alert);
+}
+:root[data-state='contained'] {
+  --mood: var(--state-alert);
+  --mood-text: var(--state-alert);
+}
+:root[data-state='neutral'] {
+  --mood: var(--text-muted);
+  --mood-text: var(--text-secondary);
+}
+:root,
+:root[data-theme='dark'] {
+  --mood-soft: color-mix(in oklab, var(--mood) 20%, transparent);
+}
+:root[data-theme='light'] {
+  --mood-soft: color-mix(in oklab, var(--mood) 12%, transparent);
 }

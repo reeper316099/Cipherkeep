@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { APP_NAME } from '@cipherkeep/shared';
 import { useHotkeys } from '../lib/hotkeys';
+import { applyMood, moodOf } from '../lib/mood';
 import { useOverview } from '../lib/overview';
 import { useLiveEvents, useMeta, useSaveSettings, useSettings } from '../lib/queries';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -87,6 +88,13 @@ export function Shell() {
   const { paletteOpen, setPalette, helpOpen, setHelp, editor, setEditor } = useUI();
   const meta = useMeta();
   const overview = useOverview();
+  // The ambient state follows the real threat level, never anything decorative (see lib/mood.ts).
+  const mood = moodOf(overview.data?.banner.threat, {
+    empty: overview.data ? Object.values(overview.data.counts).every((n) => n === 0) : false,
+  });
+  useEffect(() => {
+    applyMood(mood);
+  }, [mood]);
   const nav = useNavigate();
   const loc = useLocation();
   const [about, setAbout] = useState<string | null>(null);
@@ -180,6 +188,7 @@ export function Shell() {
   const dark = document.documentElement.dataset.theme !== 'light';
   return (
     <div className={`app${railOpen ? ' rail-open' : ''}${drawer ? ' drawer-open' : ''}`}>
+      <div className="ambient" aria-hidden="true" />
       <a className="skip-link" href="#main">
         Skip to main content
       </a>

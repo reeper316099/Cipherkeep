@@ -1,3 +1,4 @@
+import { applyMood } from '../../lib/mood';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { APP_NAME } from '@cipherkeep/shared';
@@ -23,6 +24,12 @@ export function VaultGate({ children }: { children: ReactNode }) {
     window.addEventListener(LOCKED_EVENT, on);
     return () => window.removeEventListener(LOCKED_EVENT, on);
   }, [qc, forget]);
+
+  const locked = status.data?.locked === true;
+  // A locked vault is its own mood ("contained"); unlocking hands the mood back to the shell, which sets it from the data.
+  useEffect(() => {
+    if (locked) applyMood('contained');
+  }, [locked]);
 
   if (status.isLoading) return <div className="gate" aria-busy="true" />;
   if (status.data?.locked) return <UnlockScreen />;

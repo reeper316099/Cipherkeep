@@ -9,6 +9,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { installWailsBridge } from './lib/wails-bridge';
 import { useUI } from './lib/store';
+import { applyEffects } from './lib/mood';
 import { applyCachedAppearance } from './lib/theme';
 
 const qc = new QueryClient({
@@ -25,6 +26,7 @@ const qc = new QueryClient({
 // Until the library's settings load, paint with the last-used theme and accent (or the system light/dark preference
 // on a first start), so nothing flashes. ThemeSync in App.tsx takes over once the saved settings are known.
 applyCachedAppearance();
+applyEffects();
 
 // In the Wails app, build window.cipherkeep from the Go bindings before the first render.
 void installWailsBridge()

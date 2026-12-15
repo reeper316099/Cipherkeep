@@ -187,3 +187,77 @@ li a,
     scrollbar-width: thin;
   }
 }
+
+/* ---- Modern Cyber foundations ---- */
+.t-state {
+  font-family: var(--font-display);
+  font-size: var(--text-state);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-state);
+  line-height: var(--leading-state);
+  margin: 0;
+}
+.t-stat {
+  font-size: var(--text-stat);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-tight);
+}
+/*
+ * Glass: a translucent surface with a blur behind it. Without backdrop-filter (older webviews) or with effects off it becomes
+ * the solid --glass-solid, so text never sits on something it was not tested against.
+ */
+.glass {
+  background: var(--glass-solid);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-card);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: saturate(150%) blur(var(--glass-blur));
+    backdrop-filter: saturate(150%) blur(var(--glass-blur));
+  }
+}
+/* The state glow behind the page. Opacity and a gradient only (no layout, no filter), so it costs almost nothing to paint. */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--fx-ambient);
+  background:
+    radial-gradient(60% 50% at 78% 0%, var(--mood-soft), transparent 70%),
+    radial-gradient(50% 45% at 0% 100%, color-mix(in oklab, var(--mood) 8%, transparent), transparent 70%);
+  transition: opacity var(--dur-slow) var(--ease);
+}
+/* Reduce effects: the explicit switch, and the system's "reduce transparency" preference. No glow, no art, solid surfaces. */
+:root[data-effects='off'] {
+  --fx-ambient: 0;
+  --fx-art: 0;
+}
+:root[data-effects='off'] .glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--glass-solid);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --fx-ambient: 0;
+    --fx-art: 0;
+  }
+  .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--glass-solid);
+  }
+}
+/* A state shown by colour is also shown by a word or an icon wherever it appears; this is the shared dot that accompanies it. */
+.mood-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--mood);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--mood) 22%, transparent);
+}

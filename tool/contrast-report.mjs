@@ -99,6 +99,14 @@ const PAIRS = [
   ['Warning text on card', '--warning', '--surface'],
   ['Danger text on card', '--danger', '--surface'],
   ['Info text on card', '--info', '--surface'],
+  ['State ok text on page', '--state-ok', '--bg'],
+  ['State ok text on card', '--state-ok', '--surface'],
+  ['State attention text on page', '--state-attention', '--bg'],
+  ['State attention text on card', '--state-attention', '--surface'],
+  ['State alert (ice) text on page', '--state-alert', '--bg'],
+  ['State alert (ice) text on card', '--state-alert', '--surface'],
+  ['State danger small text on page', '--state-danger-text', '--bg'],
+  ['State danger small text on card', '--state-danger-text', '--surface'],
 ];
 // The accent presets in apps/web/src/lib/theme.ts. Pairs that depend on the accent are checked for each one.
 const ACCENTS = { Amber: '#fbbf24', Mint: '#38e8c6', Cyan: '#22d3ee', Violet: '#8b5cf6', Rose: '#fb7185', Green: '#4ade80' };
