@@ -35,9 +35,11 @@ error toasts, the desktop menu and the packaged app (rebuild needed), 200% text 
 | Notion API import (off by default) | Go tests | ◐ |
 | Export: vault zip, JSON, per-collection CSV, private writeups | none | ⬜ |
 | Settings: theme and density persist | parity | ✅ |
-| Settings: accent presets and custom, blur sensitive, flags, Notion toggle, study limit, editor, data folder, backups | unit (part) | ◐ |
+| Settings: accent presets and custom, blur sensitive, study limit | settings e2e (survives a restart) | ✅ |
+| Settings: flags, Notion toggle, editor, data folder, backups | unit (part) | ◐ |
 | Encryption: enable, unlock, wrong passphrase, recovery key | vault e2e, unit | ✅ |
 | Status pill, KPI cards, skill map, domains, next up, activity | app, unit | ✅ |
+| Home states: each threat level, due count, empty library, load failure | home-states unit | ✅ |
 | Home action when nothing is due ("Add a note") | unit (partly) | ◐ |
 | Error screen, error toasts | none yet | ⬜ |
 
