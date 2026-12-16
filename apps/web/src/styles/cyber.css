@@ -537,27 +537,22 @@ a.card:hover {
 .constellation .orb-sat {
   fill: color-mix(in oklab, var(--mood) 60%, var(--text));
 }
-.constellation .orbit-node {
-  transform-origin: 560px 250px;
-  animation: orbit-spin 180s linear infinite;
+/* The art is still. Spinning SVG groups repaint every frame (measured: ~30 fps in Chromium next to the glass cards), so the only
+   motion is a very slow opacity breath on the whole element, which the compositor handles without repainting. */
+.constellation {
+  will-change: opacity;
+  animation: constellation-breathe 14s ease-in-out infinite alternate;
 }
-.constellation .orbit-b {
-  animation-duration: 260s;
-  animation-direction: reverse;
-}
-.constellation .orbit-c {
-  animation-duration: 340s;
-}
-@keyframes orbit-spin {
-  to {
-    transform: rotate(360deg);
+@keyframes constellation-breathe {
+  from {
+    opacity: 0.82;
   }
 }
 :root[data-effects='off'] .constellation {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .constellation .orbit-node {
+  .constellation {
     animation: none;
   }
 }
@@ -685,6 +680,7 @@ a.card:hover {
   }
 }
 .ambient {
+  will-change: opacity;
   animation: ambient-in 500ms var(--ease) both;
 }
 .ambient.ambient-out {
@@ -731,4 +727,25 @@ a.card:hover {
 }
 :root[data-effects='off'] .ambient.ambient-out {
   display: none;
+}
+
+/* The top bar names the current state (same word and colour as Home, same source: lib/mood.ts). */
+.state-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: var(--space-4);
+  padding: 2px var(--space-3);
+  border: 1px solid color-mix(in oklab, var(--mood) 40%, var(--hairline));
+  border-radius: var(--radius-full);
+  background: color-mix(in oklab, var(--mood) 10%, transparent);
+  color: var(--mood-text);
+  font-size: var(--text-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .state-chip {
+    display: none;
+  }
 }

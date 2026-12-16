@@ -4,7 +4,9 @@ Every feature, setting, shortcut and flow that exists today, and how it is check
 when a test or a screenshot shows it working in the new layout. `parity` is `e2e/parity.spec.ts`; `app` and `a11y` are the
 other e2e specs; "unit" is a vitest file. Updated at the end of each phase.
 
-Status after Phase 8 (all screens restyled, Labs tabs added): CI green on e692042. Not checked by a test or by hand yet: export files,
+Modern Cyber Phase 8 (2026-12-15): exports and the error states are now checked by `e2e/verify.spec.ts`; the desktop menu and the remembered window size still need a hand check on a packaged build, so the map is not 100%.
+
+Status after the earlier redesign Phase 8 (all screens restyled, Labs tabs added): CI green on e692042. Not checked by a test or by hand yet: export files,
 error toasts, the desktop menu and the packaged app (rebuild needed), 200% text zoom.
 
 ## Navigation
@@ -33,7 +35,7 @@ error toasts, the desktop menu and the packaged app (rebuild needed), 200% text 
 | Graph: filters, highlight, unlinked, zoom and pan, list alternative | unit (layout), a11y | ◐ |
 | Import: Notion zip, CSV, Markdown, JSON; preview; report; undo | app, a11y | ◐ |
 | Notion API import (off by default) | Go tests | ◐ |
-| Export: vault zip, JSON, per-collection CSV, private writeups | none | ⬜ |
+| Export: vault zip, JSON, per-collection CSV | verify e2e (real downloads: zip signature and entries, JSON parses, CSV has rows); the private-writeups checkbox is not exercised | ◐ |
 | Settings: theme and density persist | parity | ✅ |
 | Settings: accent presets and custom, blur sensitive, study limit | settings e2e (survives a restart) | ✅ |
 | Settings: flags, Notion toggle, editor, data folder, backups | unit (part) | ◐ |
@@ -41,7 +43,7 @@ error toasts, the desktop menu and the packaged app (rebuild needed), 200% text 
 | Status pill, KPI cards, skill map, domains, next up, activity | app, unit | ✅ |
 | Home states: each threat level, due count, empty library, load failure | home-states unit | ✅ |
 | Home action when nothing is due ("Add a note") | unit (partly) | ◐ |
-| Error screen, error toasts | none yet | ⬜ |
+| Error screen, error toasts, inline export error | verify e2e | ✅ |
 
 ## Platform
 

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { APP_NAME } from '@cipherkeep/shared';
 import { useHotkeys } from '../lib/hotkeys';
-import { applyMood, moodOf, type Mood } from '../lib/mood';
+import { applyMood, MOOD_WORD, moodOf, type Mood } from '../lib/mood';
 import { useOverview } from '../lib/overview';
 import { useLiveEvents, useMeta, useSaveSettings, useSettings } from '../lib/queries';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -270,6 +270,10 @@ export function Shell() {
             )}
             <b aria-current="page">{screenName(loc.pathname)}</b>
           </nav>
+          <span className="state-chip" aria-label={`Current state: ${MOOD_WORD[mood].replace('.', '')}`}>
+            <i className="mood-dot" aria-hidden="true" />
+            {MOOD_WORD[mood].replace('.', '')}
+          </span>
           <span className="u-fill" />
           <button className="cmdk" onClick={() => setPalette(true)} aria-label="Open command palette">
             <IconSearch />
