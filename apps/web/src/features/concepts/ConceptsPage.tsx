@@ -171,7 +171,7 @@ export function ConceptsPage() {
           ) : (
             <div className="empty">
               <h3>No concepts yet</h3>
-              <span>Create one from your template, or import your Notion export.</span>
+              <span>Write one from your template, or bring in a Notion export.</span>
             </div>
           )
         }

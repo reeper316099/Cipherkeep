@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { APP_NAME } from '@cipherkeep/shared';
 import { useHotkeys } from '../lib/hotkeys';
-import { applyMood, moodOf } from '../lib/mood';
+import { applyMood, moodOf, type Mood } from '../lib/mood';
 import { useOverview } from '../lib/overview';
 import { useLiveEvents, useMeta, useSaveSettings, useSettings } from '../lib/queries';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -83,6 +83,28 @@ function screenGroup(pathname: string): string | null {
 }
 
 const RAIL_KEY = 'ck.rail';
+
+/**
+ * The state glow. When the mood changes, the new colour fades in while the old one fades out (about 500 ms, opacity only), then
+ * the old layer is removed. Each layer carries its own data-state, so no colour is ever animated.
+ */
+function Ambient({ mood }: { mood: Mood }) {
+  const [prev, setPrev] = useState<Mood | null>(null);
+  const last = useRef(mood);
+  useEffect(() => {
+    if (last.current === mood) return;
+    setPrev(last.current);
+    last.current = mood;
+    const t = window.setTimeout(() => setPrev(null), 600);
+    return () => window.clearTimeout(t);
+  }, [mood]);
+  return (
+    <>
+      {prev && <div key={`out-${prev}`} className="ambient ambient-out" data-state={prev} aria-hidden="true" />}
+      <div key={mood} className="ambient" data-state={mood} aria-hidden="true" />
+    </>
+  );
+}
 
 export function Shell() {
   const { paletteOpen, setPalette, helpOpen, setHelp, editor, setEditor } = useUI();
@@ -188,7 +210,7 @@ export function Shell() {
   const dark = document.documentElement.dataset.theme !== 'light';
   return (
     <div className={`app${railOpen ? ' rail-open' : ''}${drawer ? ' drawer-open' : ''}`}>
-      <div className="ambient" aria-hidden="true" />
+      <Ambient mood={mood} />
       <a className="skip-link" href="#main">
         Skip to main content
       </a>

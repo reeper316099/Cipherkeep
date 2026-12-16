@@ -654,3 +654,81 @@ a.card:hover {
 .card > h2 + label.rowflex {
   margin-top: 0;
 }
+
+/* ======================================================================== motion (phase 7) */
+/* Opacity and transform only. Each one is off under reduced motion and under "Reduce effects". */
+.ambient[data-state] {
+  --mood-soft: color-mix(in oklab, var(--mood) 20%, transparent);
+}
+:root[data-theme='light'] .ambient[data-state] {
+  --mood-soft: color-mix(in oklab, var(--mood) 12%, transparent);
+}
+@keyframes ambient-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ambient-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes state-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes tl-light {
+  from {
+    opacity: 0.25;
+  }
+}
+.ambient {
+  animation: ambient-in 500ms var(--ease) both;
+}
+.ambient.ambient-out {
+  animation: ambient-out 500ms var(--ease) forwards;
+}
+.home-state {
+  animation: state-in 220ms var(--ease-out) both;
+}
+.timeline.intro .tl-ev {
+  animation: tl-light 420ms var(--ease) both;
+}
+.timeline.intro .tl-ev:nth-child(2) {
+  animation-delay: 90ms;
+}
+.timeline.intro .tl-ev:nth-child(3) {
+  animation-delay: 180ms;
+}
+.timeline.intro .tl-ev:nth-child(4) {
+  animation-delay: 270ms;
+}
+.timeline.intro .tl-ev:nth-child(5) {
+  animation-delay: 360ms;
+}
+.timeline.intro .tl-ev:nth-child(6) {
+  animation-delay: 450ms;
+}
+.timeline.intro .tl-ev:nth-child(7) {
+  animation-delay: 540ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient,
+  .home-state,
+  .timeline.intro .tl-ev {
+    animation: none;
+  }
+  .ambient.ambient-out {
+    display: none;
+  }
+}
+:root[data-effects='off'] .ambient,
+:root[data-effects='off'] .home-state,
+:root[data-effects='off'] .timeline.intro .tl-ev {
+  animation: none;
+}
+:root[data-effects='off'] .ambient.ambient-out {
+  display: none;
+}

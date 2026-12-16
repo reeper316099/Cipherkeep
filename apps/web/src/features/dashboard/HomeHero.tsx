@@ -7,10 +7,10 @@ import { Constellation } from './Constellation';
 
 /** "today", "yesterday" or "4 days ago", from the real days-since-activity (null when nothing was ever done). */
 export function lastPractised(days: number | null | undefined): string {
-  if (days === null || days === undefined) return 'Nothing practised yet.';
-  if (days <= 0) return 'Last practised today.';
-  if (days === 1) return 'Last practised yesterday.';
-  return `Last practised ${days} days ago.`;
+  if (days === null || days === undefined) return 'Nothing practiced yet.';
+  if (days <= 0) return 'Last practiced today.';
+  if (days === 1) return 'Last practiced yesterday.';
+  return `Last practiced ${days} days ago.`;
 }
 
 /** The one sentence under the state word. Every number in it comes from the overview. */
@@ -33,13 +33,13 @@ export function stateCallout(mood: Mood, o: Overview): { lead: string; rest: str
         overdue > 0
           ? `${overdue} ${overdue === 1 ? 'card is' : 'cards are'} overdue.`
           : days
-            ? `It has been ${days} days since you practised.`
+            ? `${days} days since your last session.`
             : 'A little time has passed.',
       rest: 'Short, regular sessions beat long gaps.',
     };
   }
   if (mood === 'alert') {
-    return { lead: 'The longer cards wait, the more you forget.', rest: 'One short session today starts to turn it around.' };
+    return { lead: 'Cards left waiting fade from memory.', rest: 'One short session today starts to turn it around.' };
   }
   return null;
 }
@@ -82,7 +82,7 @@ export function HomeHero({
         {empty ? (
           <h1 className="hero-title">{`Welcome to ${APP_NAME}`}</h1>
         ) : (
-          <h1 className="t-state home-state">{MOOD_WORD[mood]}</h1>
+          <h1 key={mood} className="t-state home-state">{MOOD_WORD[mood]}</h1>
         )}
         {!empty && (
           <p className="home-sentence">
@@ -134,7 +134,7 @@ export function HomeHero({
           </Link>
         </div>
         <p className="home-helper">
-          {nothingToReview ? 'Nothing is due, so adding a note is the best next step.' : 'Start review opens the cards that are due today.'}{' '}
+          {nothingToReview ? 'Nothing is due, so a new note is the best next step.' : 'Start review opens today\'s due cards. A few minutes is enough.'}{' '}
           The other two are shortcuts.
         </p>
         {!empty && pills.length > 0 && (

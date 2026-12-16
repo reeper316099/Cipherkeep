@@ -144,7 +144,7 @@ export function NotesPage() {
           ) : (
             <div className="empty">
               <h3>No notes here</h3>
-              <span>Cheat sheets, guides and writeup notes live here as Markdown files.</span>
+              <span>Cheat sheets, guides and writeups live here as plain Markdown files that you own.</span>
             </div>
           )
         }

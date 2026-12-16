@@ -117,6 +117,7 @@ export function SnippetsPage() {
           ) : (
             <div className="empty">
               <h3>No snippets yet</h3>
+              <span>Short bits of code you reuse, kept where you can find them.</span>
               <span>
                 Store one-liners and scripts here. They are displayed and copied, never executed.
               </span>

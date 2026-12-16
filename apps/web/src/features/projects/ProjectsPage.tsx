@@ -106,7 +106,7 @@ export function ProjectsPage() {
           ) : (
             <div className="empty">
               <h3>No projects yet</h3>
-              <span>Websites, tools and scripts you’re building.</span>
+              <span>Websites, tools and scripts you are building. Add one to see where it stands.</span>
             </div>
           )
         }

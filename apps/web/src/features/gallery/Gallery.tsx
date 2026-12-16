@@ -21,7 +21,7 @@ const ROWS = [
 ];
 
 const MOODS: { mood: Mood; badge: string; lead: string; rest: string; days: [string, string, string, boolean][] }[] = [
-  { mood: 'calm', badge: 'ok', lead: '8 cards due.', rest: 'A 6-day streak, last practised today.', days: [['-2 d', 'Review', '14 cards', false], ['-1 d', 'Lab', 'Bandit 2', false], ['', 'Quiet', '', true]] },
+  { mood: 'calm', badge: 'ok', lead: '8 cards due.', rest: 'A 6-day streak, last practiced today.', days: [['-2 d', 'Review', '14 cards', false], ['-1 d', 'Lab', 'Bandit 2', false], ['', 'Quiet', '', true]] },
   { mood: 'attention', badge: 'attention', lead: '5 cards have waited more than 3 days.', rest: 'Short, regular sessions beat long gaps.', days: [['-4 d', 'Review', '6 cards', false], ['', 'Quiet', '', true], ['', 'Quiet', '', true]] },
   { mood: 'alert', badge: 'alert', lead: 'The longer cards wait, the more you forget.', rest: 'One short session today starts to turn it around.', days: [['-9 d', 'Review', '5 cards', false], ['', 'Quiet', '', true], ['', 'Quiet', '', true]] },
   { mood: 'contained', badge: 'alert', lead: 'Your library is locked.', rest: 'Unlock it to see what is due.', days: [['', 'Quiet', '', true]] },

@@ -60,8 +60,8 @@ export function NotFound() {
       <h1 className="page-title">Page not found</h1>
       <div className="card">
         <EmptyState
-          title="There is nothing at this address"
-          hint="The link may be old, or the item may have been deleted."
+          title="This page is not here"
+          hint="The link may be old, or the item was deleted. Home still has everything that is left."
           action={
             <Link className="btn primary" to="/">
               Go to Home

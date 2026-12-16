@@ -8,7 +8,9 @@ remember what you learn, with spaced-repetition review, a skill map and a dashbo
 computer. The only optional thing that uses the internet is the Notion API import, and it is off by
 default.
 
-![Cipherkeep Home in dark and the notes editor](docs/images/home-dark.png)
+![Cipherkeep Home in dark: a state word, a skill constellation and the last seven days](docs/images/home-dark.png)
+
+The screenshots use invented demo data, never a real library.
 
 ## What it does
 
@@ -36,6 +38,25 @@ default.
   See [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 The app never runs commands or scripts you store.
+
+## The look
+
+A dark, calm "security product" style (the Modern Cyber restyle), original to this app:
+
+- **Home tells you the truth.** The big word (Sharp, Drifting, Rusty, and so on), the glow behind the page and the
+  constellation all come from your real practice: cards due, overdue cards and days since you last practiced. If
+  there is nothing to judge, Home says so instead of inventing a mood.
+- **Floating glass sidebar and top bar**, rounded cards, one sans font, mono only for code. Pick any accent colour;
+  the state colours stay fixed so a warning never looks like a theme choice.
+- **Light, Dark or System** themes.
+- **Motion is short and optional.** The glow and headline change state with a quick fade, and the week timeline lights
+  up once per session. Everything respects the system's reduced-motion setting.
+- **Reduce effects** (Settings, Appearance) turns off the glow, the background art and the glass blur, and
+  nothing else changes. The system's "reduce transparency" setting does the same.
+
+The full set of tokens, components and rules is in [docs/DESIGN.md](docs/DESIGN.md).
+
+![Command detail in light theme](docs/images/commands-detail-light.png)
 
 ## Install
 
@@ -90,6 +111,15 @@ In dev the Vite server proxies `/api` to the Go dev server (`go/cmd/ck-server`) 
 
 Cipherkeep was a Node + Electron app until version 1.1; [docs/go-migration](docs/go-migration/README.md) describes the
 move to Go + Wails and measures it against the old version.
+
+## Limitations
+
+- The glow, glass blur and background art depend on the system web view (WKWebView, WebView2, WebKitGTK). They fall back
+  to solid surfaces where a feature is missing, but only macOS (WebKit) and Chromium were exercised in automated tests.
+  Windows and Linux visuals have not been looked at by a person.
+- The frame rate of the effects has not been profiled yet; the design only animates opacity and transform.
+- The Home timeline shows actions per day, not cards per day, because the app does not record the second number.
+- There is no GIF or video of the motion yet, only stills.
 
 ## Docs
 

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { Overview } from '../../lib/overview';
 
 const key = (d: Date) =>
@@ -9,6 +10,9 @@ const verb: Record<string, string> = { create: 'Created', update: 'Edited', stud
  * from the activity heatmap (cards per day are not recorded, so the timeline never claims them); a day with none is drawn
  * as a dashed "Quiet" marker.
  */
+// The nodes light up one after another the first time Home is shown in a session, and never again until the app restarts.
+let introPlayed = false;
+
 export function WeekTimeline({ o, now = new Date() }: { o: Overview; now?: Date }) {
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (6 - i));
@@ -17,8 +21,12 @@ export function WeekTimeline({ o, now = new Date() }: { o: Overview; now?: Date 
     return { ago: 6 - i, count, what: first ? (verb[first.type] ?? first.type) : '' };
   });
   const today = days[6]!;
+  const intro = !introPlayed;
+  useEffect(() => {
+    introPlayed = true;
+  }, []);
   return (
-    <section className="timeline span-8" aria-label="Your last 7 days">
+    <section className={`timeline span-8${intro ? ' intro' : ''}`} aria-label="Your last 7 days">
       <div className="timeline-head">
         <span>Your last 7 days</span>
         <span>{now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>

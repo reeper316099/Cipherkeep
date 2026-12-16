@@ -220,8 +220,8 @@ export function GraphPage() {
           <div className="empty">
             <h3>Nothing linked yet</h3>
             <span>
-              Relate commands to concepts or labs, or write [[wiki links]]. Turn on “Show unlinked”
-              to see every item.
+              Connect a command to a concept or a lab, or write [[wiki links]]. “Show unlinked” lists
+              every item.
             </span>
           </div>
         )}

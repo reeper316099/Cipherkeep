@@ -158,8 +158,8 @@ export function LabsPage() {
         <div className="card">
           <EmptyState
             icon={<TypeIcon type="labs" />}
-            title="No labs logged yet"
-            hint="Track picoCTF, TryHackMe, Bandit and more. Add your first one."
+            title="No labs yet"
+            hint="Log the boxes and CTFs you try, from first look to writeup. Start with one."
             action={
               <button className="btn" onClick={() => setCreating(true)}>
                 Add your first lab

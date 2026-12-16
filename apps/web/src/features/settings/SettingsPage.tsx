@@ -98,6 +98,7 @@ export function SettingsPage() {
             />{' '}
             Reduce effects (no glow, no background art, no blur)
           </label>
+          <p className="muted u-m0">Everything still works the same. Turn this on if the window feels slow.</p>
         </section>
         <section className="card">
           <h2 className="u-m0-md">Privacy</h2>

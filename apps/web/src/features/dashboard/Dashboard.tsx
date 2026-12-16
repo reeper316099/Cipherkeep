@@ -173,8 +173,8 @@ export function Dashboard() {
           <h2>Skill map</h2>
           {ranked.every((s) => s.score === 0) ? (
             <EmptyState
-              title="No skills scored yet"
-              hint="Study concepts, practice commands and finish labs, and each domain fills in here."
+              title="Nothing to chart yet"
+              hint="Review a few cards or finish a lab, and your domains fill in here."
             />
           ) : (
           <div style={{ width: '100%', height: 320 }}>

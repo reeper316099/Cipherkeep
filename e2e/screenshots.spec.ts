@@ -70,6 +70,8 @@ test('screenshots of every screen', async ({ browser, browserName }) => {
     const page = await openApp(context, server);
     await expect(page.getByText(/Welcome to Cipherkeep/)).toBeVisible();
 
+    // Toasts from the demo-data setup would sit in every picture.
+    await page.addStyleTag({ content: '.toasts{display:none!important}' });
     let n = 0;
     const shot = async (name: string) => {
       for (const theme of ['dark', 'light'] as const) {
