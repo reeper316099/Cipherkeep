@@ -76,7 +76,9 @@ describe('Home states', () => {
     const start = screen.getAllByRole('link', { name: 'Start review' });
     expect(start).toHaveLength(1);
     expect(start[0]).toHaveAttribute('href', '/study');
-    expect(screen.queryByRole('link', { name: 'Add a note' })).toBeNull();
+    // Add a note and Open questions are shortcuts beside the main action (Modern Cyber Home).
+    expect(screen.getByRole('link', { name: 'Add a note' })).toHaveAttribute('href', '/notes');
+    expect(screen.getByRole('link', { name: 'Open questions' })).toHaveAttribute('href', '/questions');
   });
 
   it('with nothing due and nothing new, the main action is to add a note', async () => {

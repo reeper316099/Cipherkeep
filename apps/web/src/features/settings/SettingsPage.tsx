@@ -6,6 +6,7 @@ import { Dialog } from '../../components/Dialog';
 import { api, type Settings } from '../../lib/api';
 import { keys, useSaveSettings, useSettings } from '../../lib/queries';
 import { ACCENT_PRESETS, DEFAULT_ACCENT } from '../../lib/theme';
+import { effectsOff, setEffectsOff } from '../../lib/mood';
 import { useUI } from '../../lib/store';
 import { SecurityCard } from '../vault/SecurityCard';
 
@@ -23,6 +24,7 @@ export function SettingsPage() {
   const qc = useQueryClient();
   const backups = useQuery({ queryKey: keys.backups, queryFn: () => api<Backup[]>('/backups') });
   const [custom, setCustom] = useState('');
+  const [fxOff, setFxOff] = useState(effectsOff);
   const [move, setMove] = useState<{ target: string; copy: boolean; error?: string } | null>(null);
   const desktop = window.cipherkeep;
   const s = settings.data;
@@ -87,6 +89,15 @@ export function SettingsPage() {
               />
             </div>
           </div>
+          <label className="rowflex">
+            <input
+              type="checkbox"
+              className="switch"
+              checked={fxOff}
+              onChange={(e) => (setFxOff(e.target.checked), setEffectsOff(e.target.checked))}
+            />{' '}
+            Reduce effects (no glow, no background art, no blur)
+          </label>
         </section>
         <section className="card">
           <h2 className="u-m0-md">Privacy</h2>

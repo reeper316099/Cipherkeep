@@ -13,11 +13,14 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { APP_NAME } from '@cipherkeep/shared';
-import { IconFlame, TypeIcon } from '../../components/Icons';
+import { TypeIcon } from '../../components/Icons';
 import { EmptyState, Loading } from '../../components/ui';
 import { buildHeatGrid } from '../../lib/heatmap';
+import { moodOf } from '../../lib/mood';
 import { useOverview, useTokens, type Overview } from '../../lib/overview';
+import { HomeHero } from './HomeHero';
+import { HomeSide } from './HomeSide';
+import { WeekTimeline } from './WeekTimeline';
 
 const fmtDay = (d: string) =>
   new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -111,60 +114,14 @@ export function Dashboard() {
     boxShadow: 'var(--shadow-raised)',
   };
   const hi = greeting();
+  const mood = moodOf(o.banner.threat, { empty });
 
   return (
     <div className="pad">
       <div className="dash">
-        <section className="card span-12 hero" aria-label="Overview">
-          <div className="hero-main">
-            <div className="hero-kicker">
-              {hi.hello} · {hi.date}
-            </div>
-            <div className="hero-eyebrow">
-              <span className="status-pill" aria-label="Status banner" title={o.banner.threat.explanation}>
-                <span className="dot" aria-hidden="true" />
-                <span>
-                  Status: <b>{o.banner.status}</b> · Mode: <b>{o.banner.mode}</b> · Threat level:{' '}
-                  <b className={`threat threat-${o.banner.threat.level}`}>{o.banner.threat.level}</b>
-                </span>
-              </span>
-            </div>
-            <h1 className="hero-title">{empty ? `Welcome to ${APP_NAME}` : 'Pick up where you left off'}</h1>
-            <div className="hero-sub">
-              {o.streak.current > 0 ? (
-                <span className="streak">
-                  <IconFlame />
-                  {o.streak.current}-day streak
-                </span>
-              ) : (
-                'No streak yet. One action today starts it'
-              )}{' '}
-              · longest {o.streak.longest} · {o.study.reviewedToday} cards reviewed today
-            </div>
-          </div>
-          <div className="hero-side">
-            <div className="hero-stat">
-              <div className="big num">{o.study.due}</div>
-              <div className="faint u-text-sm">
-                cards due{o.study.newAvailable > 0 ? ` · ${o.study.newAvailable} new` : ''}
-              </div>
-            </div>
-            {nothingToReview ? (
-              <>
-                <Link className="btn" to="/study">
-                  Start review
-                </Link>
-                <Link className="btn primary lg" to="/notes">
-                  Add a note
-                </Link>
-              </>
-            ) : (
-              <Link className="btn primary lg" to="/study">
-                Start review
-              </Link>
-            )}
-          </div>
-        </section>
+        <HomeHero o={o} mood={mood} empty={empty} nothingToReview={nothingToReview} hello={hi} />
+        <HomeSide o={o} />
+        <WeekTimeline o={o} />
 
         {empty && (
           <section
@@ -282,23 +239,7 @@ export function Dashboard() {
           ))}
         </section>
 
-        <section className="card panel span-5" aria-label="Next up">
-          <h2>Next up</h2>
-          {o.recommendations.length === 0 && (
-            <span className="muted">
-              Nothing to suggest right now. Add commands, concepts or labs and recommendations
-              appear here, each with its reason.
-            </span>
-          )}
-          {o.recommendations.map((r) => (
-            <Link key={r.id} className="reco" to={r.route}>
-              <b>{r.title}</b>
-              <span>{r.why}</span>
-            </Link>
-          ))}
-        </section>
-
-        <section className="card panel span-7" aria-label="Activity">
+        <section className="card panel span-12" aria-label="Activity">
           <h2>Activity</h2>
           <Heatmap heat={o.heatmap} />
           <h2 style={{ marginTop: 'var(--space-3)' }}>Recent activity</h2>

@@ -49,3 +49,24 @@ export function applyEffects(root: HTMLElement = document.documentElement): void
   if (v === 'off') root.dataset.effects = 'off';
   else delete root.dataset.effects;
 }
+
+/** True when the "Reduce effects" choice is on (read from this computer's storage). */
+export function effectsOff(): boolean {
+  try {
+    return localStorage.getItem(EFFECTS_KEY) === 'off';
+  } catch {
+    return false;
+  }
+}
+
+/** Saves the choice on this computer and applies it at once. */
+export function setEffectsOff(off: boolean, root: HTMLElement = document.documentElement): void {
+  try {
+    if (off) localStorage.setItem(EFFECTS_KEY, 'off');
+    else localStorage.removeItem(EFFECTS_KEY);
+  } catch {
+    /* storage unavailable: the choice lasts until the window closes */
+  }
+  if (off) root.dataset.effects = 'off';
+  else delete root.dataset.effects;
+}
