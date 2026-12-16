@@ -6,6 +6,7 @@ import { mkdtempSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { removeDir } from './cleanup';
+import { contrastFailures } from './contrast-helper';
 import { openApp, startGo } from './go-app';
 
 const day = (n: number) => {
@@ -45,7 +46,6 @@ test('Home text is readable in every state and theme', async ({ browser }) => {
       await route.fulfill({ response: r, json: j });
     });
     const failures: string[] = [];
-    let lowest = 99;
     for (const name of Object.keys(SCENES) as (keyof typeof SCENES)[]) {
       for (const theme of ['dark', 'light']) {
         scene = name;
@@ -53,71 +53,9 @@ test('Home text is readable in every state and theme', async ({ browser }) => {
         await page.getByLabel('Status banner').waitFor();
         await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
         await page.waitForTimeout(500);
-        const items = await page.evaluate(() => {
-          const out: { t: string; x: number; y: number; w: number; h: number; col: string; size: number; bold: boolean }[] = [];
-          const w = document.createTreeWalker(document.querySelector('.dash')!, NodeFilter.SHOW_TEXT);
-          for (let n = w.nextNode(); n; n = w.nextNode()) {
-            const el = n.parentElement!;
-            if (!n.nodeValue!.trim() || el.closest('svg')) continue;
-            const cs = getComputedStyle(el);
-            if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-            const r = document.createRange();
-            r.selectNodeContents(n);
-            const b = r.getBoundingClientRect();
-            if (b.width < 2 || b.height < 2 || b.top > 1000 || b.bottom < 0) continue;
-            // The state word is gradient text (transparent fill): judge it by the page text colour it fades from.
-            const probe = document.createElement('i');
-            probe.style.color = 'var(--text)';
-            document.body.append(probe);
-            const textCol = getComputedStyle(probe).color;
-            probe.remove();
-            const col = cs.webkitTextFillColor === 'rgba(0, 0, 0, 0)' ? textCol : cs.color;
-            out.push({ t: n.nodeValue!.trim().slice(0, 30), x: b.left, y: b.top, w: b.width, h: b.height, col, size: parseFloat(cs.fontSize), bold: parseInt(cs.fontWeight) >= 600 });
-          }
-          return out;
-        });
-        // CK_HOME_SHOTS=<dir> also saves what Home looks like in each state (for reviewing a change by eye).
         if (process.env.CK_HOME_SHOTS) await page.screenshot({ path: path.join(process.env.CK_HOME_SHOTS, `home-${name}-${theme}.png`) });
-        // Hide the text only (the heading's gradient text is judged as white), keep everything else as painted.
-        await page.addStyleTag({ content: '*{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}.home-state{background-image:none!important}' });
-        await page.waitForTimeout(250);
-        const shot = (await page.screenshot()).toString('base64');
-        const res = await page.evaluate(
-          async ({ shot, items }) => {
-            const img = new Image();
-            img.src = 'data:image/png;base64,' + shot;
-            await img.decode();
-            const c = document.createElement('canvas');
-            c.width = img.naturalWidth;
-            c.height = img.naturalHeight;
-            const g = c.getContext('2d')!;
-            g.drawImage(img, 0, 0);
-            const k = c.width / 1600;
-            const L = (r: number, gg: number, b: number) => {
-              const f = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-              return 0.2126 * f(r) + 0.7152 * f(gg) + 0.0722 * f(b);
-            };
-            return items.map((it) => {
-              const x = Math.max(0, Math.floor(it.x * k)), y = Math.max(0, Math.floor(it.y * k));
-              const w = Math.min(c.width - x, Math.ceil(it.w * k)), h = Math.min(c.height - y, Math.ceil(it.h * k));
-              const d = g.getImageData(x, y, w, h).data;
-              const ls: number[] = [];
-              for (let i = 0; i < d.length; i += 4) ls.push(L(d[i]!, d[i + 1]!, d[i + 2]!));
-              ls.sort((a, b) => a - b);
-              const bg = ls[Math.floor(ls.length * 0.98)] ?? 0;
-              const m = it.col.match(/[\d.]+/g)!.map(Number);
-              const fl = L(m[0]!, m[1]!, m[2]!);
-              const ratio = (Math.max(fl, bg) + 0.05) / (Math.min(fl, bg) + 0.05);
-              const large = it.size >= 24 || (it.size >= 18.66 && it.bold);
-              return { t: it.t, ratio, need: large ? 3 : 4.5, col: it.col, bg: bg.toFixed(3), box: `${x},${y},${w},${h}` };
-            });
-          },
-          { shot, items },
-        );
-        for (const r of res) {
-          lowest = Math.min(lowest, r.ratio / (r.need / 4.5));
-          if (r.ratio < r.need) failures.push(`${name}/${theme}: "${r.t}" ${r.ratio.toFixed(1)}:1 (needs ${r.need}) col=${r.col} bgL=${r.bg} box=${r.box}`);
-        }
+        const r = await contrastFailures(page, '.dash', `${name}/${theme}`);
+        failures.push(...r.failures);
       }
     }
     expect(failures, failures.join('\n')).toEqual([]);

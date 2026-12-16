@@ -622,3 +622,35 @@ a.card:hover {
   color: var(--state-alert);
   background: color-mix(in oklab, var(--state-alert) 14%, transparent);
 }
+
+/* ======================================================================== other screens (phase 6) */
+/* Two-pane screens: the list is a rounded card with a gap to the detail, like every other card. */
+@media (min-width: 901px) {
+  .library {
+    gap: var(--space-4);
+    padding: 0 var(--space-3) var(--space-3) 0;
+  }
+  .lib-left {
+    overflow: hidden;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+    background: var(--glass-solid);
+  }
+}
+.lib-tools {
+  border-bottom-color: var(--hairline);
+}
+.lib-foot {
+  border-top-color: var(--hairline);
+}
+/* Rows of stat cards sit a card-gap above whatever follows them. */
+.pad > .kpis {
+  margin-bottom: var(--space-4);
+}
+/* Switch rows in a settings card get room, so a switch never touches the control above it. */
+.card > label.rowflex {
+  margin-top: var(--space-3);
+}
+.card > h2 + label.rowflex {
+  margin-top: 0;
+}
