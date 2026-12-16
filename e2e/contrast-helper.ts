@@ -4,6 +4,11 @@
 import type { Page } from '@playwright/test';
 
 export async function contrastFailures(page: Page, root: string, label: string): Promise<{ failures: string[]; texts: number }> {
+  // A theme switch eases colours over a moment. On a slow runner the text colour read below could still be the old theme's
+  // while the screenshot is already the new one, so stop all transitions and animations, then let two frames pass.
+  const settle = await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
+  await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+  await page.waitForTimeout(150);
   const items = await page.evaluate((sel) => {
     const out: { t: string; x: number; y: number; w: number; h: number; col: string; size: number; bold: boolean }[] = [];
     const rootEl = document.querySelector(sel);
@@ -78,6 +83,7 @@ export async function contrastFailures(page: Page, root: string, label: string):
     },
     { shot, items },
   );
+  await settle.evaluate((el) => (el as unknown as { remove(): void }).remove());
   const failures = res.filter((r) => r.ratio < r.need).map((r) => `${label}: "${r.t}" ${r.ratio.toFixed(1)}:1 (needs ${r.need}) colour ${r.col}`);
   return { failures, texts: res.length };
 }
