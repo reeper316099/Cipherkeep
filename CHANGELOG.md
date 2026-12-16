@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased: Modern Cyber
+## 1.8.0 - 2026-12-15: Modern Cyber
 
 A new look for the whole app. No behavior or data changed.
 
