@@ -1,5 +1,41 @@
 # Changelog
 
+## Unreleased: Modern Cyber
+
+A new look for the whole app. No behavior or data changed.
+
+### What's new
+
+- **Home leads with how you are doing.** One big word (Sharp, Drifting or Rusty) with a plain sentence under it, a glow
+  behind the page and a constellation of your skill domains, all drawn from your real practice. With nothing to judge it
+  says Ready, and a locked library says Locked.
+- **The top bar names the state** with a small chip, and the last seven days appear as a timeline on Home.
+- **Reduce effects** (Settings, Appearance) turns off the glow, the background art and the glass blur.
+- **A short crossfade when the state changes**, and a timeline that lights up once per session. Both respect your
+  system's reduced-motion setting.
+- **Clearer words.** Empty screens, the "page not found" screen and the Home helper lines were rewritten to say what to do
+  next, and "practised" became "practiced" on Home.
+
+### What changed
+
+- A floating glass sidebar and a pill-shaped top bar (all 13 screens stay), rounded glass cards, bigger radii, and a new
+  dark palette. Light and Dark themes and the accent picker stay; the state colours are fixed so a warning never looks like
+  a theme choice.
+- Two-pane screens (Commands, Concepts, Notes, and the rest) show the list as a rounded card beside the detail.
+- Buttons, chips, segmented controls, tiles and callouts were rebuilt as one component set (`docs/DESIGN.md`).
+
+### What stayed the same
+
+- Every feature, setting, shortcut, file format and number. Your library is untouched.
+- No new fonts, icons or libraries; no network use; no telemetry.
+- Still readable: 5,954 texts on 16 screens, in both themes and all three moods, pass the contrast ratio in the test suite.
+
+### Known gaps
+
+- "Next up" cards on Home still say "Practise" (the text comes from the study engine and is recorded in test fixtures).
+- Frame rate was measured in headless browsers only; the packaged app's web view has not been profiled.
+- The desktop menu and window-size memory were not re-checked on a packaged build.
+
 ## 1.7.0 - 2026-12-15
 
 - **A complete UI overhaul.** Every screen now shares one design system: a type scale, spacing grid, corner radii,
