@@ -50,8 +50,12 @@ type QueueOptions struct {
 	Collection string // "commands", "concepts" or both
 	Limit      int    // default 20
 	OnlyID     string // practise one entity on demand
-	Now        time.Time
-	TzOffset   int
+	// Drill lists the cards of every command in Category (all of them when Category is empty), due or not, for practice
+	// that is not scheduled. The caller does not record answers.
+	Drill    bool
+	Category string
+	Now      time.Time
+	TzOffset int
 	// CountOnly skips ordering the cards: only Due, NewAvailable and NewToday are filled in (what the stats need).
 	CountOnly bool
 }
@@ -200,6 +204,9 @@ func (s *StudyService) Queue(o QueueOptions) (Queue, error) {
 			if e.Archived() || (o.OnlyID != "" && e.ID() != o.OnlyID) {
 				continue
 			}
+			if o.Drill && (collection != "commands" || (o.Category != "" && e.Str("category") != o.Category)) {
+				continue
+			}
 			st, has := items[e.ID()]
 			var stp *study.SrsState
 			if has {
@@ -210,7 +217,7 @@ func (s *StudyService) Queue(o QueueOptions) (Queue, error) {
 				continue
 			}
 			switch {
-			case o.OnlyID != "":
+			case o.OnlyID != "" || o.Drill:
 				srs := study.NewSrs()
 				if has {
 					srs = st
@@ -245,7 +252,9 @@ func (s *StudyService) Queue(o QueueOptions) (Queue, error) {
 	}
 	fresh = sortedFresh
 	picked := due
-	if o.OnlyID == "" {
+	if o.Drill {
+		picked = picked[:min(limit, len(picked))]
+	} else if o.OnlyID == "" {
 		picked = append(append([]QueueItem{}, due...), fresh[:min(quota, len(fresh))]...)
 		picked = picked[:min(limit, len(picked))]
 	}

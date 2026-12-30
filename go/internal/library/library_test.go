@@ -171,6 +171,20 @@ func TestStudyQueueAnswersStatsQuestionsAndOverview(t *testing.T) {
 		t.Fatalf("%+v", on.Items)
 	}
 
+	// drill: every card of a category, due or not, without touching the schedule
+	fsDrill := must(lib.Study.Queue(QueueOptions{Drill: true, Category: "File System", Limit: 50}))
+	if len(fsDrill.Items) == 0 {
+		t.Fatal("a drill lists the cards of the category")
+	}
+	for _, i := range fsDrill.Items {
+		if i.Card.Collection != "commands" {
+			t.Fatalf("a drill is commands only: %+v", i.Card)
+		}
+	}
+	if none := must(lib.Study.Queue(QueueOptions{Drill: true, Category: "No Such Category"})); len(none.Items) != 0 {
+		t.Fatalf("%+v", none.Items)
+	}
+
 	// stats and the daily new-card limit
 	s := must(lib.Study.Stats(time.Time{}, 0))
 	if s.ReviewedToday != 3 || s.NewToday != 3 || s.NewPerDay != 10 {

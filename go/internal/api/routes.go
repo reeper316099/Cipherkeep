@@ -594,7 +594,8 @@ func (s *Server) openHandler(lib *library.Library) http.Handler {
 			return err
 		}
 		q, err := lib.Study.Queue(library.QueueOptions{Collection: c, Limit: limit,
-			OnlyID: r.URL.Query().Get("onlyId"), Now: time.Now(), TzOffset: tz})
+			OnlyID: r.URL.Query().Get("onlyId"), Drill: r.URL.Query().Get("drill") == "1",
+			Category: r.URL.Query().Get("category"), Now: time.Now(), TzOffset: tz})
 		if err != nil {
 			return err
 		}

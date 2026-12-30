@@ -234,3 +234,28 @@ func TestNewIDIsUniqueAndSortable(t *testing.T) {
 		seen[id], prev = true, id
 	}
 }
+
+func TestLabStepsAreOptionalAndValidated(t *testing.T) {
+	labs := Schemas["labs"]
+	base := map[string]any{"title": "Box", "platform": "HTB"}
+	e, err := labs.Parse(base, ModeCreate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, has := e["steps"]; has {
+		t.Fatal("a lab without steps stays without the field, so old files are not rewritten")
+	}
+	base["steps"] = []any{map[string]any{"stage": "Recon", "text": "nmap -sV", "minutes": float64(12)}}
+	base["retro"] = "Scan all ports first."
+	if e, err = labs.Parse(base, ModeCreate); err != nil || len(e["steps"].([]any)) != 1 || e["retro"] != "Scan all ports first." {
+		t.Fatalf("%v %v", e, err)
+	}
+	base["steps"] = []any{map[string]any{"stage": "Recon", "text": "x", "minutes": float64(-1)}}
+	if _, err = labs.Parse(base, ModeCreate); err == nil {
+		t.Fatal("negative minutes must be rejected")
+	}
+	base["steps"] = []any{map[string]any{"text": "no stage"}}
+	if _, err = labs.Parse(base, ModeCreate); err == nil {
+		t.Fatal("a step needs a stage")
+	}
+}

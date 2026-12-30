@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Lab timeline.** Each lab can now hold a step-by-step story: pick a stage (recon, foothold, privilege escalation,
+  solve, cleanup), note what happened and how long it took, reorder or remove steps, and write what you would do
+  differently. One button adds the timeline to the writeup as Markdown. Labs without steps are untouched on disk.
+- **Command drill.** Review has a new Command drill card: practice the commands of one category (or all) right now, even
+  when nothing is due. You type each command from its description. A drill never changes your schedule, mastery or
+  review counts.
+- The lab CSV export and template gained two columns, `steps` and `retro`.
+
 ## 1.8.0 - 2026-12-15: Modern Cyber
 
 A new look for the whole app. No behavior or data changed.

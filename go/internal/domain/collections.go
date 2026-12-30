@@ -34,6 +34,12 @@ func fObjList(n string, props ...Field) Field {
 	return Field{Name: n, Kind: KList, Item: &item, Default: func() any { return []any{} }}
 }
 
+// fObjListOpt is a list of objects that stays absent until the user adds one (so existing files are not rewritten).
+func fObjListOpt(n string, props ...Field) Field {
+	item := Field{Kind: KObject, Fields: props}
+	return Field{Name: n, Kind: KList, Item: &item}
+}
+
 // commonFields are shared by every entity.
 func commonFields() []Field {
 	return []Field{
@@ -104,6 +110,9 @@ var Schemas = map[string]*Schema{
 		fStrD("writeup", ""),
 		fBoolD("writeupPrivate", true),
 		fStrList("scriptIds"),
+		// The step-by-step timeline of a lab (recon, foothold, ...) and the "what I would do differently" note.
+		fObjListOpt("steps", fStr("stage"), fStr("text"), fNumOpt("minutes", true), fStrOpt("at")),
+		fStrOpt("retro"),
 	),
 	"projects": schema("projects",
 		fStrD("type", "Script"),

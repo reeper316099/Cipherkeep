@@ -7,6 +7,8 @@ import type { Lab } from '@cipherkeep/shared';
 import { Dialog } from '../../components/Dialog';
 import { EntityPicker } from '../../components/EntityPicker';
 import { MarkdownEditor } from '../../components/MarkdownEditor';
+import { LabTimeline } from './LabTimeline';
+import { timelineMarkdown } from '../../lib/labTimeline';
 import { QuickCreate } from '../../components/QuickCreate';
 import { SaveBar } from '../../components/SaveBar';
 import { Tabs } from '../../components/Tabs';
@@ -415,6 +417,8 @@ function LabEditor({
       conceptIds: draft.conceptIds,
       writeup: draft.writeup,
       writeupPrivate: draft.writeupPrivate,
+      steps: draft.steps,
+      retro: draft.retro,
       tags: draft.tags,
     };
     const saved = await m.patch.mutateAsync({ id: draft.id, payload });
@@ -619,6 +623,20 @@ function LabEditor({
             placeholder="Goal, process, solution, what I learned…"
           />
         </section>
+        <LabTimeline
+          steps={l.steps ?? []}
+          retro={l.retro ?? ''}
+          timeSpentMin={l.timeSpentMin}
+          onSteps={(v) => set('steps', v)}
+          onRetro={(v) => set('retro', v)}
+          onUseTotal={(min) => set('timeSpentMin', min)}
+          onInsert={() => {
+            const md = timelineMarkdown(l.steps, l.retro);
+            if (!md) return;
+            set('writeup', l.writeup.trim() ? `${l.writeup.replace(/\s+$/, '')}\n\n${md}\n` : `${md}\n`);
+            toast('Added to the writeup. Save to keep it.');
+          }}
+        />
         <BacklinksPanel id={lab.id} />
         <SaveBar
           dirty={dirty}

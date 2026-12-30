@@ -83,6 +83,19 @@ export const LabSchema = CommonSchema.extend({
   writeup: z.string().default(''),
   writeupPrivate: z.boolean().default(true),
   scriptIds: z.array(z.string()).default([]),
+  /** The step-by-step timeline (recon, foothold, ...). Absent until the first step is added. */
+  steps: z
+    .array(
+      z.object({
+        stage: z.string(),
+        text: z.string(),
+        minutes: z.number().nonnegative().optional(),
+        at: z.string().optional(),
+      }),
+    )
+    .optional(),
+  /** "What I would do differently". */
+  retro: z.string().optional(),
 });
 export type Lab = z.infer<typeof LabSchema>;
 

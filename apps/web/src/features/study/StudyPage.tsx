@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { checkFill, checkTask, type Rating } from '@cipherkeep/shared';
 import { MarkdownView } from '../../components/MarkdownView';
 import { api } from '../../lib/api';
+import { useEntities } from '../../lib/entities';
 import { IconCheck, IconX, TypeIcon } from '../../components/Icons';
 import {
   RATING_KEYS,
@@ -42,6 +43,13 @@ export function StudyPage() {
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [answers, setAnswers] = useState<{ rating: Rating }[]>([]);
   const [started, setStarted] = useState(0);
+  const [practice, setPractice] = useState(false); // a drill: nothing is scheduled or recorded
+  const [category, setCategory] = useState('');
+  const commands = useEntities('commands');
+  const categories = useMemo(
+    () => [...new Set((commands.data ?? []).filter((c) => !c.archived).map((c) => c.category).filter(Boolean))].sort(),
+    [commands.data],
+  );
   const [error, setError] = useState('');
   const qc = useQueryClient();
 
@@ -66,10 +74,27 @@ export function StudyPage() {
       setQueue(r.items);
       setAnswers([]);
       setStarted(Date.now());
+      setPractice(false);
       setPhase('run');
     },
     [collection, size],
   );
+
+  /** On-demand practice of the commands in one category, due or not. It never changes the schedule. */
+  const drill = async () => {
+    setError('');
+    const qs = new URLSearchParams({ collection: 'commands', drill: '1', limit: String(size), tzOffset: String(TZ()) });
+    if (category) qs.set('category', category);
+    const r = await api<QueueResponse>(`/study/queue?${qs}`);
+    if (!r.items.length) return setError('No command cards there yet. Add an explanation, examples or options to a command.');
+    // a fresh order each time, so a drill never feels like the same list
+    const items = [...r.items].sort(() => Math.random() - 0.5);
+    setQueue(items);
+    setAnswers([]);
+    setStarted(Date.now());
+    setPractice(true);
+    setPhase('run');
+  };
 
   useEffect(() => {
     if (only) void start(only);
@@ -77,6 +102,7 @@ export function StudyPage() {
 
   const finish = () => {
     setPhase('done');
+    if (practice) return;
     void qc.invalidateQueries({ queryKey: ['overview'] });
     void qc.invalidateQueries({ queryKey: ['study-stats'] });
     void qc.invalidateQueries({ queryKey: ['coll'] });
@@ -91,6 +117,7 @@ export function StudyPage() {
         answers={answers}
         onFinish={finish}
         started={started}
+        practice={practice}
       />
     );
   if (phase === 'done')
@@ -186,6 +213,27 @@ export function StudyPage() {
           an SM-2 schedule, and your mastery updates as intervals grow.
         </span>
       </section>
+      <section className="card stack" style={{ padding: 'var(--space-5)', maxWidth: 560 }} aria-label="Command drill">
+        <h2 className="u-m0-md">Command drill</h2>
+        <span className="muted">
+          Practice the commands in one category right now, even when nothing is due. You type each command from its
+          description. A drill never changes your schedule or mastery.
+        </span>
+        <div className="rowflex">
+          <label className="field">
+            <span>Category</span>
+            <select className="select" value={category} onChange={(e) => setCategory(e.target.value)}>
+              <option value="">All commands</option>
+              {categories.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+          <button className="btn" onClick={() => void drill()} disabled={commands.isLoading}>
+            Start drill
+          </button>
+        </div>
+      </section>
     </div>
   );
 }
@@ -197,6 +245,7 @@ function Session({
   onAnswer,
   onFinish,
   started,
+  practice,
 }: {
   queue: QueueItem[];
   setQueue(q: QueueItem[]): void;
@@ -204,6 +253,7 @@ function Session({
   onAnswer(a: { rating: Rating }): void;
   onFinish(): void;
   started: number;
+  practice: boolean;
 }) {
   const nav = useNavigate();
   const item = queue[0];
@@ -237,7 +287,8 @@ function Session({
       setBusy(true);
       setErr('');
       try {
-        await api('/study/answer', {
+        if (!practice)
+          await api('/study/answer', {
           method: 'POST',
           json: {
             id: item.card.entityId,
@@ -259,7 +310,7 @@ function Session({
         setBusy(false);
       }
     },
-    [item, busy, queue, onAnswer, onFinish, setQueue],
+    [item, busy, queue, onAnswer, onFinish, setQueue, practice],
   );
 
   const check = useCallback(() => {
@@ -309,6 +360,7 @@ function Session({
           >
             ← End session
           </button>
+          {practice && <span className="chip">Drill: nothing is scheduled</span>}
           <span className="faint mono" aria-live="off">
             {answers.length}/{total} · {mmss(Date.now() - started)}
           </span>
