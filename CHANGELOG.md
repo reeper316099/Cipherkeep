@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.0 - 2026-12-30
 
 - **Lab timeline.** Each lab can now hold a step-by-step story: pick a stage (recon, foothold, privilege escalation,
   solve, cleanup), note what happened and how long it took, reorder or remove steps, and write what you would do
