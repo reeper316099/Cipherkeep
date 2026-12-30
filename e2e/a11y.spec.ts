@@ -34,6 +34,9 @@ let context: BrowserContext | undefined;
 
 /** Injects axe into the page and runs the WCAG 2 A and AA rules. */
 async function audit(page: Page): Promise<string[]> {
+  // A theme switch eases colours over a moment; on a slow runner axe could read a colour half way between themes.
+  await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });
+  await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
   await page.evaluate(axe.source);
   return page.evaluate(async () => {
     const res = await (
